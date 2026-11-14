@@ -160,6 +160,10 @@ def main() -> None:
     if a.claude and not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
                          or (Path.home() / ".config/anthropic").exists()):
         sys.exit("Clé Claude absente. Dans ce terminal : read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY")
+    base = os.environ.get("ANTHROPIC_BASE_URL", "")
+    if a.claude and base and "anthropic.com" not in base:
+        sys.exit(f"ANTHROPIC_BASE_URL={base} : les requêtes Claude iraient vers ce serveur (Ollama ?), pas vers Anthropic.\n"
+                 "Pour ce terminal : unset ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN")
     engines = moteurs(a)
     if not engines:
         sys.exit("Aucun moteur : ajouter --claude et/ou --local-model … (voir --help).")
