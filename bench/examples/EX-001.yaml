@@ -27,7 +27,7 @@ attendu:
       unite: cp
       frequence: 3/j
       duree: 5 j
-      voie: orale
+      voie: null
   - produit_id: 15ea9ae5-c6d6-42b1-8b77-7c96997b6c2b
     marque: AUGMENTIN
     dosage: 1G/125MG
@@ -37,4 +37,4 @@ attendu:
       unite: sachet
       frequence: 2/j
       duree: 7 j
-      voie: orale
+      voie: null

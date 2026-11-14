@@ -13,7 +13,9 @@ data/ORD-001.yaml :
           marque: AUGMENTIN
           dosage: 1G/125MG
           forme: COMPRIME
-          posologie: {dose_par_prise: 1, unite: cp, frequence: 2/j, duree: 7 j, voie: orale}
+          posologie: {dose_par_prise: 1, unite: cp, frequence: 2/j, duree: 7 j, voie: null}  # voie : seulement si écrite
+          produits_acceptes: []      # optionnel : autres identifiants également justes
+          incertain_accepte: false   # optionnel : true si l'ordonnance ne permet pas de trancher
 """
 from __future__ import annotations
 
@@ -32,6 +34,10 @@ class Attendu:
     dosage: str | None
     forme: str | None
     posologie: dict
+    # Plusieurs présentations également justes (ex. « SMECTA » sans arôme : fraise ou orange-vanille).
+    acceptes: list[str] = field(default_factory=list)
+    # L'ordonnance ne permet pas de trancher : « incertain » est alors la bonne réponse.
+    incertain_accepte: bool = False
 
 
 @dataclass
@@ -70,7 +76,8 @@ def load(folder: Path) -> list[Ordonnance]:
             type=meta["type"],
             masques=[tuple(m) for m in meta.get("masques") or []],
             zone=tuple(meta["zone"]) if meta.get("zone") else None,
-            lignes=[Attendu(l.get("produit_id"), l["marque"], l.get("dosage"), l.get("forme"), l.get("posologie") or {})
+            lignes=[Attendu(l.get("produit_id"), l["marque"], l.get("dosage"), l.get("forme"), l.get("posologie") or {},
+                            list(l.get("produits_acceptes") or []), bool(l.get("incertain_accepte")))
                     for l in att.get("lignes") or []],
             age=att.get("age"),
             poids=att.get("poids"),

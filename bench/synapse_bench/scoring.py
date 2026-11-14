@@ -78,11 +78,15 @@ def apparier(attendues: list, lues: list, seuil: int = 60) -> list[tuple[int, in
 
 
 def verdict_produit(attendu, produit_choisi: dict | None) -> str:
-    """exact | incertain | erreur — une erreur (mauvais produit avec assurance) est le pire cas."""
+    """exact | incertain | erreur — une erreur (mauvais produit avec assurance) est le pire cas.
+
+    « exact » = bonne réponse : produit attendu, autre présentation acceptée, ou « incertain » quand
+    l'ordonnance ne permet pas de trancher (incertain_accepte)."""
     if produit_choisi is None:
-        return "incertain"
+        return "exact" if getattr(attendu, "incertain_accepte", False) else "incertain"
     if attendu.produit_id:
-        return "exact" if produit_choisi["id"] == attendu.produit_id else "erreur"
+        justes = {attendu.produit_id, *getattr(attendu, "acceptes", [])}
+        return "exact" if produit_choisi["id"] in justes else "erreur"
     same = (norm(produit_choisi["marque"]) == norm(attendu.marque)
             and norm_dosage(produit_choisi["dosage"]) == norm_dosage(attendu.dosage)
             and (not attendu.forme or norm(attendu.forme) in norm(produit_choisi["forme"])))

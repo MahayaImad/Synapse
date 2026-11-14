@@ -38,3 +38,6 @@ attendu:
       frequence: 3/j
       duree: null
       voie: null
+    produits_acceptes:
+    - 6e868a35-622b-41af-a71a-d4f5302c3f71
+    incertain_accepte: true

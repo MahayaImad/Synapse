@@ -127,3 +127,15 @@ def test_scoring_helpers():
     assert apparier(a, lues) == [(0, 1), (1, 0)]
     assert verdict_produit(a[0], None) == "incertain"
     assert verdict_produit(Attendu("x", "A", None, None, {}), {"id": "y", "marque": "A", "dosage": "", "forme": ""}) == "erreur"
+
+
+def test_verdict_presentations_acceptees_et_incertain_accepte():
+    from synapse_bench.scoring import verdict_produit
+    a = Attendu("fraise", "SMECTA", "3G/SACHET", None, {}, ["orange"], True)
+    assert verdict_produit(a, {"id": "fraise"}) == "exact"
+    assert verdict_produit(a, {"id": "orange"}) == "exact"
+    assert verdict_produit(a, None) == "exact"
+    assert verdict_produit(a, {"id": "autre"}) == "erreur"
+    b = Attendu("fraise", "SMECTA", "3G/SACHET", None, {})
+    assert verdict_produit(b, None) == "incertain"
+    assert verdict_produit(b, {"id": "orange"}) == "erreur"

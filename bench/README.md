@@ -18,7 +18,7 @@ petit modèle « mobile », ou OCR local + structuration du texte). Ce n'est pas
 cd bench
 uv sync
 uv run python examples/make_examples.py      # 3 ordonnances FICTIVES pour essayer
-uv run pytest                                # 16 tests, sans réseau
+uv run pytest                                # tests, sans réseau
 ```
 
 ## Annoter une ordonnance réelle
@@ -37,8 +37,20 @@ attendu:
       marque: DOLIPRANE
       dosage: 1000MG
       forme: COMPRIME
-      posologie: {dose_par_prise: 1, unite: cp, frequence: 3/j, duree: 5 j, voie: orale}
+      posologie: {dose_par_prise: 1, unite: cp, frequence: 3/j, duree: 5 j, voie: null}
+    - produit_id: a510e119-db6e-4aa9-a78c-a0cb3a670f5d   # SMECTA FRAISE
+      marque: SMECTA
+      dosage: 3G/SACHET
+      forme: null
+      posologie: {dose_par_prise: 1, unite: sachet, frequence: 3/j, duree: null, voie: null}
+      produits_acceptes: [6e868a35-622b-41af-a71a-d4f5302c3f71]   # SMECTA ORANGE-VANILLE, aussi juste
+      incertain_accepte: true     # « Smecta » sans arôme : « incertain » est une bonne réponse
 ```
+
+**Annoter seulement ce qui est écrit** : le banc juge la lecture, pas la connaissance du médecin.
+Si l'ordonnance n'écrit pas la voie (« orale »), la durée ou la dose, mettez `null` ; un moteur qui les
+devine est noté faux. Quand l'ordonnance ne permet pas de choisir entre plusieurs présentations (arôme,
+conditionnement), listez-les dans `produits_acceptes` et mettez `incertain_accepte: true`.
 
 `uv run python banc.py --apercu --data data` écrit, sans aucun appel, l'original et l'image envoyée côte à côte
 (`results/<horodatage>/envoyees/`) : vérifiez chaque masque avant d'exécuter.

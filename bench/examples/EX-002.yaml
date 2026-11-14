@@ -27,7 +27,10 @@ attendu:
       unite: sachet
       frequence: 3/j
       duree: 3 j
-      voie: orale
+      voie: null
+    produits_acceptes:
+    - 6e868a35-622b-41af-a71a-d4f5302c3f71
+    incertain_accepte: true
   - produit_id: 9c38ffaf-f71d-49c5-bc4c-8de1de9cc7c3
     marque: VENTOLINE
     dosage: 100µG/DOSE
@@ -37,4 +40,4 @@ attendu:
       unite: bouffée
       frequence: si besoin
       duree: null
-      voie: inhalée
+      voie: null
