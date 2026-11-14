@@ -40,15 +40,19 @@ attendu:
       posologie: {dose_par_prise: 1, unite: cp, frequence: 3/j, duree: 5 j, voie: orale}
 ```
 
-Le notebook (section 2) montre côte à côte l'original et l'image envoyée : vérifiez chaque masque avant d'exécuter.
+`uv run python banc.py --apercu --data data` écrit, sans aucun appel, l'original et l'image envoyée côte à côte
+(`results/<horodatage>/envoyees/`) : vérifiez chaque masque avant d'exécuter.
 
-## Moteurs (variables d'environnement)
+## Moteurs (options de `banc.py`)
 
-| Moteur | Variables |
+| Moteur | Options |
 | --- | --- |
-| Claude (API Anthropic) | `ANTHROPIC_API_KEY` (ou `ant auth login` + `SYNAPSE_CLAUDE=1`), `SYNAPSE_CLAUDE_MODEL` (défaut `claude-opus-5-5`) |
-| Open-weight sur la machine GPU | `SYNAPSE_LOCAL_URL=http://localhost:11434/v1` (Ollama), `SYNAPSE_LOCAL_MODEL=qwen3-vl:8b,qwen3-vl:30b`, `SYNAPSE_LOCAL_STRUCTURED=0` si le serveur refuse le JSON par schéma, `SYNAPSE_LOCAL_THINK=1` pour réactiver le raisonnement (désactivé par défaut) |
-| OCR local + structuration du texte | `SYNAPSE_OCR_MODEL=deepseek-ocr`, `SYNAPSE_OCR_PROMPT="Free OCR."`, `SYNAPSE_STRUCTURER_MODEL=qwen3-coder:30b` (modèle texte local ; sans lui, le premier moteur configuré structure le texte) |
+| Claude (API Anthropic) | `--claude` (clé dans `ANTHROPIC_API_KEY`, jamais en option), `--claude-model claude-sonnet-5-5` pour comparer (défaut `claude-opus-5-5`) |
+| Open-weight sur la machine GPU | `--local-model qwen3-vl:8b` (répétable), `--local-url http://localhost:11434/v1` (défaut, Ollama), `--no-structured` si le serveur refuse le JSON par schéma, `--think` pour réactiver le raisonnement |
+| OCR local + structuration du texte | `--ocr-model deepseek-ocr --ocr-prompt "Free OCR." --structurer-model qwen3-coder:30b` |
+
+Autres options : `--data data` (défaut `data/`, sinon les exemples fictifs), `--only ORD-001 ORD-004`,
+`--diagnostic` (4 appels courts par moteur local avant la lecture), `--apercu`, `--nomenclature …`. Voir `--help`.
 
 Serveurs sur la machine GPU (exemples, à adapter à la mémoire disponible) :
 
@@ -63,19 +67,22 @@ Vérifiez la licence de chaque modèle pour un usage commercial avant de le rete
 `reasoning_effort: "none"` (accepté par Ollama et llama.cpp sur `/v1`). Il multiplie le temps de lecture
 (plusieurs minutes par ordonnance) sans améliorer la transcription. Les balises `<think>…</think>` qu'un modèle
 laisserait dans sa réponse sont retirées avant la lecture du JSON. Pour comparer, relancez avec
-`SYNAPSE_LOCAL_THINK=1`. Si un serveur refuse ce champ (erreur 400), mettez `SYNAPSE_LOCAL_THINK=1`.
+`--think`. Si un serveur refuse ce champ (erreur 400), le banc réessaie sans lui.
 
 ## Lancer
 
 ```bash
 cd bench
-SYNAPSE_DATA=data SYNAPSE_LOCAL_URL=http://GPU:8000/v1 SYNAPSE_LOCAL_MODEL=Qwen/Qwen3-VL-32B-Instruct-FP8 \
-  uv run jupyter lab banc_essai.ipynb
+read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY     # la clé reste dans ce terminal
+uv run python banc.py --claude                            # ordonnances fictives d'abord
+uv run python banc.py --claude --data data                # puis les vraies, masquées
+uv run python banc.py --local-model qwen3-vl:8b --diagnostic --data data
 ```
 
-Le notebook affiche : la synthèse par moteur et par type face aux cibles du cahier des charges, un graphique
-exact / incertain / erreur, le détail ligne par ligne (vert, jaune, rouge), le temps par ordonnance, et
-enregistre la trace complète dans `results/run-*.jsonl` (ignoré par git).
+Le script affiche dans le terminal : les échecs de lecture, la synthèse par moteur et par type face aux cibles
+du cahier des charges, le détail ligne par ligne et le temps par ordonnance. Il écrit aussi
+`results/<horodatage>/` (ignoré par git) : `rapport.html` (tableaux colorés, graphique, images envoyées),
+`synthese.csv`, `lignes.csv`, `ordonnances.csv`, et la trace complète `details.json` / `run-*.jsonl`.
 
 ## Ce que mesure le banc
 
@@ -86,4 +93,3 @@ enregistre la trace complète dans `results/run-*.jsonl` (ignoré par git).
 - **doses inventées** : une dose donnée là où l'ordonnance n'en écrit pas (ou sur une ligne inventée) — cible 0.
 - Le choix du produit se fait toujours **parmi des produits réels** proposés par la recherche Synapse.
 
-Le notebook est généré par `make_notebook.py` (le modifier là, puis relancer le script).

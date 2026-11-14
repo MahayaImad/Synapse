@@ -1,4 +1,4 @@
-"""Affichage pour le notebook : image d'origine / image envoyée, tableaux colorés, graphiques."""
+"""Affichage : image d'origine / image envoyée, graphique de synthèse, couleurs des verdicts."""
 from __future__ import annotations
 
 import io
@@ -24,12 +24,6 @@ def avant_apres(o: Ordonnance, largeur: float = 11):
         a.axis("off")
     fig.tight_layout()
     return fig
-
-
-def tableau_lignes(lignes: pd.DataFrame):
-    cols = ["moteur", "ordonnance", "attendu", "lu", "choisi", "verdict", "posologie_ok", "dose_inventee", "raison"]
-    return lignes[cols].style.apply(
-        lambda r: [f"background-color: {COULEURS.get(r.verdict, '')}"] * len(r), axis=1)
 
 
 def graphique(synthese: pd.DataFrame):

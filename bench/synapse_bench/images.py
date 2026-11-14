@@ -13,7 +13,7 @@ MAX_SIDE = 2000
 @dataclass
 class Prepared:
     png: bytes  # image envoyée au modèle (sans métadonnées)
-    image: Image.Image  # même image, pour l'affichage dans le notebook
+    image: Image.Image  # même image, pour l'aperçu et le rapport
 
 
 def _px(box: Box, w: int, h: int) -> tuple[int, int, int, int]:

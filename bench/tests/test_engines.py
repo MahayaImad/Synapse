@@ -1,7 +1,7 @@
 import json
 from types import SimpleNamespace
 
-import httpx
+import httpx2 as httpx
 import openai
 
 from synapse_bench.engines.claude import ClaudeEngine
@@ -111,7 +111,7 @@ def test_think_block_in_content_is_stripped_before_json():
 
 
 def test_diagnostic_reports_each_capability():
-    import httpx as _h
+    import httpx2 as _h
 
     from synapse_bench.diagnostic import diagnostic
 
@@ -131,7 +131,7 @@ def test_diagnostic_reports_each_capability():
 
 
 def test_model_without_thinking_support_retries_without_reasoning_field():
-    import httpx as _h
+    import httpx2 as _h
     calls = []
 
     def handler(request):
