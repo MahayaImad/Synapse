@@ -38,8 +38,8 @@ pd.set_option("display.max_colwidth", 60)
 
 def options() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Banc d'essai de lecture d'ordonnances (temporaire)")
-    p.add_argument("--data", type=Path, default=Path(os.environ.get("SYNAPSE_DATA", BENCH / "data")),
-                   help="dossier des ordonnances (image + YAML) ; à défaut : examples/ (fictives)")
+    p.add_argument("--data", type=Path, default=Path(os.environ["SYNAPSE_DATA"]) if os.environ.get("SYNAPSE_DATA") else None,
+                   help="dossier des ordonnances (image + YAML) ; sans option : examples/ (fictives)")
     p.add_argument("--nomenclature", type=Path,
                    default=Path(os.environ.get("SYNAPSE_NOMENCLATURE",
                                                BENCH.parent / "app/assets/nomenclature/nomenclature.sqlite")))
@@ -88,6 +88,43 @@ def moteurs(a: argparse.Namespace) -> list:
     return engines
 
 
+MODELE_YAML = """# Créé par banc.py — à vérifier avec : uv run python banc.py --apercu --data {dossier}
+type: manuscrite          # ou imprimee
+# Zones noircies (x0, y0, x1, y1 en fractions 0–1) : en-tête (médecin, patient), bas (cachet, signature)
+masques:
+- [0.0, 0.0, 1.0, 0.20]
+- [0.0, 0.82, 1.0, 1.0]
+zone: [0.0, 0.20, 1.0, 0.82]   # seule bande envoyée : les lignes de médicaments
+attendu:                  # facultatif : à remplir pour noter (voir README, « Annoter seulement ce qui est écrit »)
+  lignes: []
+"""
+
+
+def modeles_yaml(dossier: Path) -> list[str]:
+    """Crée un YAML prudent (masques larges) pour chaque image qui n'en a pas."""
+    crees = []
+    for img in sorted(dossier.iterdir()):
+        if img.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp") and not img.with_suffix(".yaml").exists():
+            img.with_suffix(".yaml").write_text(MODELE_YAML.format(dossier=dossier), encoding="utf-8")
+            crees.append(img.name)
+    return crees
+
+
+def lectures_brutes(details: list[dict]) -> pd.DataFrame:
+    rows = []
+    for d in details:
+        lignes = (d.get("lecture") or {}).get("lignes") or []
+        for l, li in zip(lignes, d.get("liaisons") or []):
+            choisi = next((c for c in li["candidats"] if c["product_id"] == li["produit_id"]), None)
+            p = l.get("posologie") or {}
+            rows.append({"moteur": d["moteur"], "ordonnance": d["ordonnance"], "lu": l.get("texte_brut"),
+                         "lisibilite": l.get("lisibilite"),
+                         "posologie": " · ".join(f"{k}={v}" for k, v in p.items() if v not in (None, "")),
+                         "produit": "incertain" if choisi is None else f"{choisi['marque']} {choisi['dosage']} {choisi['forme']}",
+                         "raison": li.get("raison")})
+    return pd.DataFrame(rows, columns=["moteur", "ordonnance", "lu", "lisibilite", "posologie", "produit", "raison"])
+
+
 def titre(t: str) -> None:
     print(f"\n{'=' * 8} {t} {'=' * max(4, 70 - len(t))}")
 
@@ -128,7 +165,16 @@ def rapport(out: Path, sections: list[tuple[str, str]]) -> Path:
 
 def main() -> None:
     a = options()
-    data = a.data if any(Path(a.data).glob("*.yaml")) else BENCH / "examples"
+    data = a.data or BENCH / "examples"
+    if not data.is_dir():
+        sys.exit(f"Dossier introuvable : {data}")
+    nouveaux = modeles_yaml(data)
+    if nouveaux:
+        print(f"{len(nouveaux)} fichier(s) YAML créé(s) avec des masques par défaut : {', '.join(nouveaux)}")
+        print("  Vérifiez les images envoyées (--apercu) et ajustez masques/zone avant tout envoi à Claude.")
+        print("  Sans « attendu », le banc montre seulement ce que le moteur lit (section « Lectures »).")
+        if not a.apercu:
+            sys.exit("Relancez d'abord avec --apercu pour contrôler les masques.")
     ordonnances = load(data)
     if a.only:
         ordonnances = [o for o in ordonnances if o.id in set(a.only)]
@@ -157,13 +203,14 @@ def main() -> None:
         print(f"Rapport : {rapport(out, sections)}")
         return
 
-    if a.claude and not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
-                         or (Path.home() / ".config/anthropic").exists()):
-        sys.exit("Clé Claude absente. Dans ce terminal : read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY")
-    base = os.environ.get("ANTHROPIC_BASE_URL", "")
-    if a.claude and base and "anthropic.com" not in base:
-        sys.exit(f"ANTHROPIC_BASE_URL={base} : les requêtes Claude iraient vers ce serveur (Ollama ?), pas vers Anthropic.\n"
-                 "Pour ce terminal : unset ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN")
+    if a.claude:
+        # Ces variables servent souvent à brancher Claude Code sur Ollama : ignorées ici (ce processus seulement).
+        for v in ("ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN"):
+            if os.environ.pop(v, None):
+                print(f"{v} ignorée pour ce banc : Claude est appelé sur api.anthropic.com.")
+        if not os.environ.get("ANTHROPIC_API_KEY", "").startswith("sk-ant-"):
+            sys.exit("ANTHROPIC_API_KEY absente ou invalide (doit commencer par sk-ant-). Dans ce terminal :\n"
+                     "  read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY")
     engines = moteurs(a)
     if not engines:
         sys.exit("Aucun moteur : ajouter --claude et/ou --local-model … (voir --help).")
@@ -193,6 +240,11 @@ def main() -> None:
     titre("Temps par ordonnance")
     print(par_ordonnance.round(1).to_string(index=False))
 
+    lectures = lectures_brutes(details)
+    titre("Lectures (ce que chaque moteur a lu, et le produit retenu)")
+    print(lectures.to_string(index=False) if len(lectures) else "aucune")
+    lectures.to_csv(out / "lectures.csv", index=False)
+
     lignes.to_csv(out / "lignes.csv", index=False)
     par_ordonnance.to_csv(out / "ordonnances.csv", index=False)
     resume.to_csv(out / "synthese.csv", index=False)
@@ -209,6 +261,7 @@ def main() -> None:
         ("Échecs de lecture", table_html(echecs)),
         ("Détail ligne par ligne (vert : exact · jaune : incertain/manquée · rouge : erreur)",
          table_html(lignes[cols], couleur_verdict=True)),
+        ("Lectures (ce que chaque moteur a lu, et le produit retenu)", table_html(lectures)),
         ("Temps par ordonnance", table_html(par_ordonnance.round(1))),
     ]
     print(f"\nRapport : {rapport(out, sections)}")
