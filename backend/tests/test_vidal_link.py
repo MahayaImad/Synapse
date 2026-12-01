@@ -1,0 +1,145 @@
+"""Liaison DCI algériennes → molécules VIDAL, sur une mini-base FACTICE au schéma VIDAL (aucune donnée VIDAL)."""
+import sqlite3
+
+import yaml
+from typer.testing import CliRunner
+
+from synapse_admin.cli import app
+from synapse_admin.vidal_link import VidalIndex, components, lier_dci, write_liaison, load_choices
+
+MOLECULES = [  # moleculeId, name, nameWithoutAccent, basemoleculeId
+    (310, "amoxicilline", "amoxicilline", 310),
+    (311, "amoxicilline sodique", "amoxicilline sodique", 310),
+    (400, "acide clavulanique", "acide clavulanique", 400),
+    (20, "acide acétylsalicylique", "acide acetylsalicylique", 20),
+    (500, "salbutamol", "salbutamol", 500),
+    (501, "salbutamol sulfate", "salbutamol sulfate", 500),
+    (600, "darbépoétine alfa", "darbepoetine alfa", 600),
+    (700, "flécaïnide acétate", "flecainide acetate", 701),
+    (701, "flécaïnide", "flecainide", 701),
+    (800, "rosuvastatine calcique", "rosuvastatine calcique", 801),
+    (801, "rosuvastatine", "rosuvastatine", 801),
+    (900, "ézétimibe", "ezetimibe", 900),
+    (1000, "paracétamol", "paracetamol", 1000),
+]
+SYNONYMES = [(1, "acétaminophène", "acetaminophene", 1000)]
+
+
+def vidal_db(path):
+    c = sqlite3.connect(path)
+    c.executescript("""
+        CREATE TABLE molecule (moleculeId INT, name VARCHAR, nameWithoutAccent VARCHAR, mediaVidalIndex BOOLEAN,
+                               role INT, useInComposition BOOLEAN, basemoleculeId INT);
+        CREATE TABLE moleculesynonym (moleculeSynonymId INT, name VARCHAR, nameWithoutAccent VARCHAR);
+        CREATE TABLE molecule_moleculesynonym (moleculeSynonymId INT, moleculeId INT);
+        CREATE TABLE database_info (DateOfData VARCHAR, demo BOOLEAN, version INT, schema REAL, hebdoNumber INT,
+                                    hebdoDate VARCHAR, livraisonNumber INT);
+        INSERT INTO database_info VALUES ('Novembre 2026', 0, 315, 6.0, 3, '2026-11-16', 999);
+    """)
+    c.executemany("INSERT INTO molecule VALUES (?,?,?,1,1,1,?)", MOLECULES)
+    for sid, name, nwa, mid in SYNONYMES:
+        c.execute("INSERT INTO moleculesynonym VALUES (?,?,?)", (sid, name, nwa))
+        c.execute("INSERT INTO molecule_moleculesynonym VALUES (?,?)", (sid, mid))
+    c.commit()
+    c.close()
+    return path
+
+
+def nomenclature_db(path, dcis):
+    c = sqlite3.connect(path)
+    c.execute("CREATE TABLE produit (id TEXT, code_dci TEXT, dci TEXT)")
+    c.executemany("INSERT INTO produit VALUES (?,?,?)", [(str(i), code, dci) for i, (code, dci) in enumerate(dcis)])
+    c.execute("CREATE TABLE meta (cle TEXT, valeur TEXT)")
+    c.execute("INSERT INTO meta VALUES ('version', '2026-08')")
+    c.commit()
+    c.close()
+    return path
+
+
+def test_components_decoupe_associations_sels_et_parentheses():
+    assert components("AMOXICILLINE/ACIDE CLAVULANIQUE") == ["AMOXICILLINE", "ACIDE CLAVULANIQUE"]
+    assert components("SALBUTAMOL SULFATE EXPRIME EN SALBUTAMOL") == ["SALBUTAMOL"]
+    assert components("ACETYLSALICYLATE DE DL LYSINE EXPRIME EN ACIDE ACETYLSALICYLIQUE") == ["ACIDE ACETYLSALICYLIQUE"]
+    assert components("FACTEUR X (F.C.E. HUM. REC.)") == ["FACTEUR X"]
+    assert components("A + B") == ["A", "B"]
+
+
+def test_liaison_sure_par_nom_synonyme_et_ordre_des_mots(tmp_path):
+    idx = VidalIndex.load(vidal_db(tmp_path / "v.db"))
+    r = lier_dci("AMOXICILLINE/ACIDE CLAVULANIQUE", idx)
+    assert [(c.statut, c.molecule_id) for c in r] == [("sur", 310), ("sur", 400)]
+    assert lier_dci("ACETAMINOPHENE", idx)[0].molecule_id == 1000          # synonyme
+    assert lier_dci("ACETATE DE FLECAINIDE", idx)[0].molecule_id == 700     # ordre des mots, « de » ignoré
+    assert lier_dci("FLECAINIDE ACETATE", idx)[0].base_id == 701            # molécule de base pour les interactions
+
+
+def test_variantes_et_sels_sont_a_verifier(tmp_path):
+    idx = VidalIndex.load(vidal_db(tmp_path / "v.db"))
+    darbe = lier_dci("DARBEPOETIN ALFA", idx)[0]
+    assert (darbe.statut, darbe.methode, darbe.molecule_id) == ("a_verifier", "variante", 600)
+    rosu, ezet = lier_dci("ROSUVASTATIN CALCIUM/EZETIMIB", idx)
+    assert (rosu.statut, rosu.molecule_id) == ("a_verifier", 800)
+    assert (ezet.statut, ezet.molecule_id) == ("a_verifier", 900)
+    sel = lier_dci("SALBUTAMOL CHLORHYDRATE", idx)[0]                    # sel absent de VIDAL → molécule de base
+    assert (sel.statut, sel.methode, sel.molecule_id) == ("a_verifier", "sans_sel", 500)
+
+
+def test_introuvable_propose_des_candidats(tmp_path):
+    idx = VidalIndex.load(vidal_db(tmp_path / "v.db"))
+    r = lier_dci("AMOXICILINE", idx)[0]                                   # faute de frappe
+    assert r.statut == "a_verifier" and r.methode == "approche" and r.molecule_id == 310
+    inconnu = lier_dci("MOLECULE INVENTEE", idx)[0]
+    assert inconnu.statut == "introuvable" and inconnu.molecule_id is None and len(inconnu.candidats) <= 3
+
+
+def test_fichier_de_liaison_garde_les_decisions(tmp_path):
+    idx = VidalIndex.load(vidal_db(tmp_path / "v.db"))
+    dcis = {"DARBEPOETIN ALFA": ["12 L 176"], "AMOXICILLINE": ["13 A 001"], "MOLECULE INVENTEE": ["99 Z 001"]}
+    out = tmp_path / "liaison.yaml"
+    resume = write_liaison(out, dcis, idx, nomenclature="2026-08", choix={})
+    assert resume == {"sur": 1, "a_verifier": 1, "introuvable": 1, "valide": 0}
+    doc = yaml.safe_load(out.read_text(encoding="utf-8"))
+    assert doc["vidal"]["livraison"] == 999
+    assert [d["statut"] for d in doc["dci"]] == ["introuvable", "a_verifier", "sur"]   # à revoir d'abord
+    darbe = doc["dci"][1]["composants"][0]
+    darbe.update(choix="m1", par="imad", le="2026-12-01")
+    inconnu = doc["dci"][0]["composants"][0]
+    inconnu.update(choix="aucune", par="imad", le="2026-12-01")
+    out.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+    resume = write_liaison(out, dcis, idx, nomenclature="2026-08", choix=load_choices(out))
+    assert resume == {"sur": 1, "a_verifier": 0, "introuvable": 0, "valide": 2}
+    doc = yaml.safe_load(out.read_text(encoding="utf-8"))
+    par_dci = {d["dci"]: d for d in doc["dci"]}
+    assert par_dci["DARBEPOETIN ALFA"]["composants"][0]["molecule"]["id"] == 600
+    assert par_dci["DARBEPOETIN ALFA"]["composants"][0]["par"] == "imad"
+    assert par_dci["MOLECULE INVENTEE"]["composants"][0]["molecule"] is None   # « aucune » : pas de molécule VIDAL
+
+
+def test_choix_invalide_est_refuse(tmp_path):
+    idx = VidalIndex.load(vidal_db(tmp_path / "v.db"))
+    out = tmp_path / "liaison.yaml"
+    write_liaison(out, {"DARBEPOETIN ALFA": ["12 L 176"]}, idx, nomenclature="2026-08", choix={})
+    doc = yaml.safe_load(out.read_text(encoding="utf-8"))
+    doc["dci"][0]["composants"][0].update(choix="m9", par="imad", le="2026-12-01")
+    out.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    try:
+        write_liaison(out, {"DARBEPOETIN ALFA": ["12 L 176"]}, idx, nomenclature="2026-08", choix=load_choices(out))
+    except ValueError as e:
+        assert "m9" in str(e)
+    else:
+        raise AssertionError("choix m9 accepté")
+
+
+def test_cli_vidal_lier(tmp_path):
+    v = vidal_db(tmp_path / "v.db")
+    n = nomenclature_db(tmp_path / "n.sqlite", [("13 A 001", "AMOXICILLINE/ACIDE CLAVULANIQUE"),
+                                                 ("13 A 001", "AMOXICILLINE/ACIDE CLAVULANIQUE"),
+                                                 ("12 L 176", "DARBEPOETIN ALFA"), ("12 L 175", "DARBEPOETINE ALFA")])
+    out = tmp_path / "liaison.yaml"
+    r = CliRunner().invoke(app, ["vidal", "lier", "--vidal", str(v), "--nomenclature", str(n), "--sortie", str(out)])
+    assert r.exit_code == 0, r.output
+    assert "3 DCI" in r.output and "à vérifier : 1" in r.output
+    doc = yaml.safe_load(out.read_text(encoding="utf-8"))
+    assert doc["nomenclature"] == "2026-08"
+    assert (tmp_path / "liaison-a-verifier.txt").read_text(encoding="utf-8").startswith("DARBEPOETIN ALFA |")

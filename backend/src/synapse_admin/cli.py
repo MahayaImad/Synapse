@@ -125,3 +125,35 @@ def search(ctx: typer.Context, texte: str = typer.Argument(..., help="Marque, DC
     for h in hits:
         typer.echo(f"{h.marque:<35} {h.dosage:<14} {h.forme[:30]:<30} {h.dci[:35]:<35} {h.statut}")
     typer.echo(f"{len(hits)} résultat(s) en {ms:.0f} ms")
+
+
+vidal_app = typer.Typer(help="Liaison avec la base VIDAL (licence de recherche, fichier local au serveur).",
+                        no_args_is_help=True)
+app.add_typer(vidal_app, name="vidal")
+
+
+@vidal_app.command("lier")
+def vidal_lier(ctx: typer.Context,
+               vidal: Path = typer.Option(..., "--vidal", exists=True, dir_okay=False, help="vidalmobile.db (lecture seule)"),
+               nomenclature: Path = typer.Option(None, "--nomenclature", help="Publication SQLite (défaut : la plus récente)"),
+               sortie: Path = typer.Option(None, "--sortie", help="Fichier de liaison (défaut : <workdir>/vidal/liaison-dci.yaml)")):
+    """Relie chaque DCI de la nomenclature aux molécules VIDAL ; conserve les décisions déjà prises."""
+    from .vidal_link import VidalIndex, dcis_de_publication, load_choices, write_liaison
+    workdir = ctx.obj["workdir"]
+    if nomenclature is None:
+        pubs = sorted((workdir / "publications").glob("nomenclature-*.sqlite"))
+        if not pubs:
+            _fail(f"aucune publication dans {workdir / 'publications'} : préciser --nomenclature")
+        nomenclature = pubs[-1]
+    sortie = sortie or workdir / "vidal" / "liaison-dci.yaml"
+    version, dcis = dcis_de_publication(nomenclature)
+    idx = VidalIndex.load(vidal)
+    try:
+        resume = write_liaison(sortie, dcis, idx, nomenclature=version, choix=load_choices(sortie))
+    except ValueError as e:
+        _fail(str(e))
+    typer.echo(f"Nomenclature {version} : {len(dcis)} DCI — VIDAL {idx.info.get('date')} (livraison {idx.info.get('livraison')})")
+    typer.echo(f"  sûres : {resume['sur']}   validées : {resume['valide']}   "
+               f"à vérifier : {resume['a_verifier']}   introuvables : {resume['introuvable']}")
+    typer.echo(f"Fichier de liaison : {sortie}")
+    typer.echo(f"Liste à vérifier   : {sortie.with_name(sortie.stem + '-a-verifier.txt')}")

@@ -128,3 +128,7 @@ nomenclature/publications/
 backend/.venv/
 !backend/uv.lock
 !app/pubspec.lock
+
+# Base VIDAL (licence de recherche) : jamais dans git
+vidal_db/
+*.db
