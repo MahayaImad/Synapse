@@ -295,3 +295,79 @@ def dcis_de_publication(path: Path) -> tuple[str, dict[str, list[str]]]:
     finally:
         c.close()
     return meta.get("version", "?"), out
+
+
+# --- Revue et validation en masse -------------------------------------------------------------------------------
+
+PRIORITES = {1: "à vérifier en priorité (à décider, correction, « à confirmer »)",
+             2: "absent de VIDAL : interactions non couvertes",
+             3: "pas de molécule (absent, fragment, dispositif)",
+             4: "liaison simple (coquille, sel, nom anglais)"}
+_ALERTE = re.compile(r"FAUX|vérifier|à confirmer|à signaler", re.IGNORECASE)
+
+
+def _par_claude(comp: dict) -> bool:
+    return str(comp.get("par") or "").strip().lower().startswith("claude")
+
+
+def priorite(comp: dict) -> int:
+    """Ordre de relecture d'un composant non sûr : 1 = le plus risqué."""
+    raison = comp.get("raison") or ""
+    if comp.get("choix") in (None, "") or comp.get("statut") in ("a_verifier", "introuvable") or _ALERTE.search(raison):
+        return 1
+    if "NON couvert" in raison:
+        return 2
+    if str(comp.get("choix")).strip() == "aucune":
+        return 3
+    return 4
+
+
+def _lire(path: Path) -> tuple[str, dict]:
+    txt = Path(path).read_text(encoding="utf-8")
+    return "".join(l for l in txt.splitlines(True) if l.startswith("#")), yaml.safe_load(txt)
+
+
+def ecrire_revue(liaison: Path, sortie: Path) -> list[dict]:
+    """Liste de relecture (TSV, s'ouvre dans Excel) des composants proposés par Claude ou encore à décider."""
+    _, doc = _lire(liaison)
+    lignes = []
+    for d in doc.get("dci") or []:
+        for c in d.get("composants") or []:
+            if c.get("statut") == "sur" or (c.get("statut") == "valide" and not _par_claude(c)):
+                continue
+            mols = ([c["molecule"]] if c.get("molecule") else []) + (c.get("autres_molecules") or [])
+            prop = " + ".join(f"{m['id']} {m['nom']}" for m in mols) or (c.get("choix") or "")
+            lignes.append({"priorite": priorite(c), "dci": d["dci"], "codes_dci": " ".join(d.get("codes_dci") or []),
+                           "composant": c["texte"], "proposition": prop, "raison": c.get("raison") or ""})
+    lignes.sort(key=lambda l: (l["priorite"], l["dci"], l["composant"]))
+    import csv
+    with open(sortie, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t", lineterminator="\n")
+        w.writerow(["priorite", "dci", "codes_dci", "composant", "proposition", "raison"])
+        w.writerows([l[k] for k in ("priorite", "dci", "codes_dci", "composant", "proposition", "raison")] for l in lignes)
+    return lignes
+
+
+def valider(liaison: Path, par: str, le: str, priorites: set[int] | None = None, composants: set[str] | None = None,
+            simulation: bool = False) -> int:
+    """Signe au nom de `par` les propositions de Claude choisies (par priorité et/ou par composant).
+
+    Ne touche ni aux choix déjà signés par une personne, ni aux composants sans choix. Renvoie le nombre de composants
+    validés ; relancer `vidal lier` ensuite recalcule les statuts."""
+    if not par.strip() or par.strip().lower().startswith("claude"):
+        raise ValueError("`par` doit être le nom de la personne qui valide")
+    if not priorites and not composants:
+        raise ValueError("préciser au moins une priorité ou un composant")
+    entete, doc = _lire(liaison)
+    n = 0
+    for d in doc.get("dci") or []:
+        for c in d.get("composants") or []:
+            if not _par_claude(c) or c.get("choix") in (None, ""):
+                continue
+            if (priorites and priorite(c) in priorites) or (composants and c["texte"] in composants):
+                c.update(par=par.strip(), le=le, statut="valide")
+                n += 1
+    if not simulation:
+        Path(liaison).write_text(entete + yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=200),
+                                 encoding="utf-8")
+    return n

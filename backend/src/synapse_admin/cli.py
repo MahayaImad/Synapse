@@ -158,3 +158,45 @@ def vidal_lier(ctx: typer.Context,
                f"introuvables : {resume['introuvable']}")
     typer.echo(f"Fichier de liaison : {sortie}")
     typer.echo(f"Liste à vérifier   : {sortie.with_name(sortie.stem + '-a-verifier.txt')}")
+
+
+def _liaison_par_defaut(ctx: typer.Context, fichier: Path | None) -> Path:
+    fichier = fichier or ctx.obj["workdir"] / "vidal" / "liaison-dci.yaml"
+    if not fichier.exists():
+        _fail(f"fichier de liaison introuvable : {fichier} (lancer d'abord `synapse-admin vidal lier`)")
+    return fichier
+
+
+@vidal_app.command("revue")
+def vidal_revue(ctx: typer.Context,
+                fichier: Path = typer.Option(None, "--fichier", help="Fichier de liaison (défaut : <workdir>/vidal/liaison-dci.yaml)")):
+    """Écrit la liste de relecture des propositions, triée par priorité (revue-propositions.tsv)."""
+    from .vidal_link import PRIORITES, ecrire_revue
+    fichier = _liaison_par_defaut(ctx, fichier)
+    sortie = fichier.with_name("revue-propositions.tsv")
+    lignes = ecrire_revue(fichier, sortie)
+    for p, libelle in PRIORITES.items():
+        typer.echo(f"  priorité {p} : {sum(l['priorite'] == p for l in lignes):>4}   {libelle}")
+    typer.echo(f"Liste de relecture : {sortie}")
+
+
+@vidal_app.command("valider")
+def vidal_valider(ctx: typer.Context,
+                  par: str = typer.Option(..., "--par", help="Nom de la personne qui valide"),
+                  priorite: list[int] = typer.Option(None, "--priorite", help="Priorité à valider (répétable : --priorite 3 --priorite 4)"),
+                  composant: list[str] = typer.Option(None, "--composant", help="Composant précis à valider (répétable)"),
+                  le: str = typer.Option(None, "--le", help="Date AAAA-MM-JJ (défaut : aujourd'hui)"),
+                  simulation: bool = typer.Option(False, "--simulation", help="Compter sans rien écrire"),
+                  fichier: Path = typer.Option(None, "--fichier", help="Fichier de liaison")):
+    """Valide en masse les propositions de Claude d'une ou plusieurs priorités, ou des composants nommés."""
+    from datetime import date
+    from .vidal_link import valider
+    fichier = _liaison_par_defaut(ctx, fichier)
+    try:
+        n = valider(fichier, par=par, le=le or date.today().isoformat(), priorites=set(priorite or []),
+                    composants=set(composant or []), simulation=simulation)
+    except ValueError as e:
+        _fail(str(e))
+    typer.echo(f"{n} proposition(s) {'à valider (simulation)' if simulation else 'validée(s)'} au nom de {par}.")
+    if not simulation:
+        typer.echo("Relancer `synapse-admin vidal lier` pour recalculer les statuts.")

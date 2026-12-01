@@ -179,3 +179,58 @@ def test_choix_a_plusieurs_molecules(tmp_path):
     write_liaison(out, dcis, idx, nomenclature="2026-08", choix=load_choices(out))
     comp = yaml.safe_load(out.read_text(encoding="utf-8"))["dci"][0]["composants"][0]
     assert comp["molecule"]["id"] == 310 and comp["autres_molecules"] == [{"id": 400, "nom": "acide clavulanique"}]
+
+
+def _liaison_avec_propositions(tmp_path):
+    """Trois propositions de Claude : une liaison simple (4), une « aucune » (3), une à vérifier en priorité (1)."""
+    idx = VidalIndex.load(vidal_db(tmp_path / "v.db"))
+    out = tmp_path / "liaison.yaml"
+    dcis = {"DARBEPOETIN ALFA": ["12 L 176"], "MOLECULE INVENTEE": ["99 Z 001"], "AMOXICILINE": ["13 A 002"]}
+    write_liaison(out, dcis, idx, nomenclature="2026-08", choix={})
+    doc = yaml.safe_load(out.read_text(encoding="utf-8"))
+    par_dci = {d["dci"]: d for d in doc["dci"]}
+    claude = dict(par="claude (proposition)", le="2026-12-01")
+    par_dci["DARBEPOETIN ALFA"]["composants"][0].update(choix="m1", raison="forme anglaise", **claude)
+    par_dci["MOLECULE INVENTEE"]["composants"][0].update(choix="aucune", raison="absent de VIDAL", **claude)
+    par_dci["AMOXICILINE"]["composants"][0].update(choix="m1", raison="coquille — à confirmer", **claude)
+    out.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    write_liaison(out, dcis, idx, nomenclature="2026-08", choix=load_choices(out))
+    return idx, out, dcis
+
+
+def test_priorites_de_revue(tmp_path):
+    from synapse_admin.vidal_link import ecrire_revue
+    _, out, _ = _liaison_avec_propositions(tmp_path)
+    lignes = ecrire_revue(out, tmp_path / "revue.tsv")
+    assert sorted((l["priorite"], l["composant"]) for l in lignes) == [
+        (1, "AMOXICILINE"), (3, "MOLECULE INVENTEE"), (4, "DARBEPOETIN ALFA")]
+    assert (tmp_path / "revue.tsv").read_text(encoding="utf-8").splitlines()[1].startswith("1\t")
+
+
+def test_valider_en_masse_par_priorite(tmp_path):
+    from synapse_admin.vidal_link import valider
+    idx, out, dcis = _liaison_avec_propositions(tmp_path)
+    assert valider(out, par="MAHAYA Imad", le="2026-12-02", priorites={3, 4}, simulation=True) == 2
+    assert "MAHAYA" not in out.read_text(encoding="utf-8")                          # simulation : rien d'écrit
+    assert valider(out, par="MAHAYA Imad", le="2026-12-02", priorites={3, 4}) == 2
+    resume = write_liaison(out, dcis, idx, nomenclature="2026-08", choix=load_choices(out))
+    assert resume["valide"] == 2 and resume["propose"] == 1                         # la priorité 1 reste à relire
+    assert out.read_text(encoding="utf-8").startswith("# Liaison")                  # en-tête conservé
+
+
+def test_valider_un_composant_precis_et_refus_de_signer_claude(tmp_path):
+    import pytest
+    from synapse_admin.vidal_link import valider
+    _, out, _ = _liaison_avec_propositions(tmp_path)
+    assert valider(out, par="MAHAYA Imad", le="2026-12-02", composants={"AMOXICILINE"}) == 1
+    with pytest.raises(ValueError):
+        valider(out, par="claude", le="2026-12-02", priorites={4})
+
+
+def test_cli_vidal_valider(tmp_path):
+    _, out, _ = _liaison_avec_propositions(tmp_path)
+    r = CliRunner().invoke(app, ["vidal", "valider", "--fichier", str(out), "--par", "MAHAYA Imad", "--priorite", "4"])
+    assert r.exit_code == 0, r.output
+    assert "1 proposition(s) validée(s)" in r.output
+    r = CliRunner().invoke(app, ["vidal", "revue", "--fichier", str(out)])
+    assert r.exit_code == 0 and "priorité 1 :    1" in r.output and "priorité 4 :    0" in r.output, r.output
