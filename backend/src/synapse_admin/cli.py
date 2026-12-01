@@ -154,6 +154,7 @@ def vidal_lier(ctx: typer.Context,
         _fail(str(e))
     typer.echo(f"Nomenclature {version} : {len(dcis)} DCI — VIDAL {idx.info.get('date')} (livraison {idx.info.get('livraison')})")
     typer.echo(f"  sûres : {resume['sur']}   validées : {resume['valide']}   "
-               f"à vérifier : {resume['a_verifier']}   introuvables : {resume['introuvable']}")
+               f"proposées par Claude : {resume['propose']}   à vérifier : {resume['a_verifier']}   "
+               f"introuvables : {resume['introuvable']}")
     typer.echo(f"Fichier de liaison : {sortie}")
     typer.echo(f"Liste à vérifier   : {sortie.with_name(sortie.stem + '-a-verifier.txt')}")

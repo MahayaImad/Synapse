@@ -97,7 +97,7 @@ def test_fichier_de_liaison_garde_les_decisions(tmp_path):
     dcis = {"DARBEPOETIN ALFA": ["12 L 176"], "AMOXICILLINE": ["13 A 001"], "MOLECULE INVENTEE": ["99 Z 001"]}
     out = tmp_path / "liaison.yaml"
     resume = write_liaison(out, dcis, idx, nomenclature="2026-08", choix={})
-    assert resume == {"sur": 1, "a_verifier": 1, "introuvable": 1, "valide": 0}
+    assert resume == {"sur": 1, "a_verifier": 1, "introuvable": 1, "valide": 0, "propose": 0}
     doc = yaml.safe_load(out.read_text(encoding="utf-8"))
     assert doc["vidal"]["livraison"] == 999
     assert [d["statut"] for d in doc["dci"]] == ["introuvable", "a_verifier", "sur"]   # à revoir d'abord
@@ -108,7 +108,7 @@ def test_fichier_de_liaison_garde_les_decisions(tmp_path):
     out.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
     resume = write_liaison(out, dcis, idx, nomenclature="2026-08", choix=load_choices(out))
-    assert resume == {"sur": 1, "a_verifier": 0, "introuvable": 0, "valide": 2}
+    assert resume == {"sur": 1, "a_verifier": 0, "introuvable": 0, "valide": 2, "propose": 0}
     doc = yaml.safe_load(out.read_text(encoding="utf-8"))
     par_dci = {d["dci"]: d for d in doc["dci"]}
     assert par_dci["DARBEPOETIN ALFA"]["composants"][0]["molecule"]["id"] == 600
@@ -143,3 +143,18 @@ def test_cli_vidal_lier(tmp_path):
     doc = yaml.safe_load(out.read_text(encoding="utf-8"))
     assert doc["nomenclature"] == "2026-08"
     assert (tmp_path / "liaison-a-verifier.txt").read_text(encoding="utf-8").startswith("DARBEPOETIN ALFA |")
+
+
+def test_proposition_de_claude_ne_vaut_pas_validation(tmp_path):
+    idx = VidalIndex.load(vidal_db(tmp_path / "v.db"))
+    out = tmp_path / "liaison.yaml"
+    dcis = {"DARBEPOETIN ALFA": ["12 L 176"]}
+    write_liaison(out, dcis, idx, nomenclature="2026-08", choix={})
+    doc = yaml.safe_load(out.read_text(encoding="utf-8"))
+    doc["dci"][0]["composants"][0].update(choix="m1", par="claude (proposition)", le="2026-12-01",
+                                          raison="forme anglaise de darbépoétine")
+    out.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    resume = write_liaison(out, dcis, idx, nomenclature="2026-08", choix=load_choices(out))
+    assert resume["propose"] == 1 and resume["valide"] == 0
+    comp = yaml.safe_load(out.read_text(encoding="utf-8"))["dci"][0]["composants"][0]
+    assert comp["statut"] == "propose" and comp["raison"] == "forme anglaise de darbépoétine"

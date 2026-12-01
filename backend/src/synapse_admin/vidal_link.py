@@ -4,7 +4,8 @@ Chaque composant d'une DCI reçoit un statut :
 - sur          : nom ou synonyme VIDAL identique (ordre des mots et « de » ignorés) ;
 - a_verifier   : trouvé par variante (anglais → français), sans le sel, ou par proximité d'écriture ;
 - introuvable  : rien d'assez proche, candidats proposés ;
-- valide       : décision de l'administrateur dans le fichier de liaison (choix, par, le).
+- propose      : choix proposé par Claude (par: « claude … ») ; ne compte pas tant qu'un humain ne l'a pas validé ;
+- valide       : décision d'une personne dans le fichier de liaison (choix, par = son nom, le).
 """
 from __future__ import annotations
 
@@ -30,7 +31,7 @@ SELS = {"chlorhydrate", "hydrochloride", "hcl", "sulfate", "sulphate", "maleate"
         "nitrate", "lactate", "gluconate", "chlorure", "bromure", "iodure", "oxalate", "malate", "hyclate",
         "monosodique", "trometamol", "lysine", "dl", "arginine", "pivalate"}
 SEUIL_APPROCHE = 90
-STATUTS = ("introuvable", "a_verifier", "valide", "sur")
+STATUTS = ("introuvable", "a_verifier", "propose", "valide", "sur")
 
 
 def norm(s: str) -> str:
@@ -183,7 +184,7 @@ def load_choices(path: Path) -> dict[tuple[str, str], dict]:
     for d in doc.get("dci") or []:
         for comp in d.get("composants") or []:
             if comp.get("choix") not in (None, ""):
-                out[(d["dci"], comp["texte"])] = {k: comp.get(k) for k in ("choix", "par", "le")}
+                out[(d["dci"], comp["texte"])] = {k: comp.get(k) for k in ("choix", "par", "le", "raison")}
     return out
 
 
@@ -191,8 +192,9 @@ def _appliquer(c: Composant, decision: dict, dci: str, idx: VidalIndex) -> Compo
     choix = str(decision["choix"]).strip()
     if not decision.get("par") or not decision.get("le"):
         raise ValueError(f"{dci} / {c.texte} : choix « {choix} » sans `par` ou `le`")
+    statut = "propose" if str(decision["par"]).strip().lower().startswith("claude") else "valide"
     if choix == "aucune":
-        return Composant(c.texte, "valide", "decision", None, None, c.candidats)
+        return Composant(c.texte, statut, "decision", None, None, c.candidats)
     if re.fullmatch(r"m\d+", choix):
         n = int(choix[1:])
         if not 1 <= n <= len(c.candidats):
@@ -202,7 +204,7 @@ def _appliquer(c: Composant, decision: dict, dci: str, idx: VidalIndex) -> Compo
         mol = idx.molecules[int(choix)]
     else:
         raise ValueError(f"{dci} / {c.texte} : choix « {choix} » invalide (m1…, aucune, ou un moleculeId VIDAL)")
-    return Composant(c.texte, "valide", "decision", mol, idx.molecules.get(mol.base_id, mol), c.candidats)
+    return Composant(c.texte, statut, "decision", mol, idx.molecules.get(mol.base_id, mol), c.candidats)
 
 
 def _statut_dci(comps: list[Composant]) -> str:
@@ -221,7 +223,7 @@ def write_liaison(path: Path, dcis: dict[str, list[str]], idx: VidalIndex, nomen
             comps.append(c)
         entrees.append((dci, sorted(set(codes)), comps))
     entrees.sort(key=lambda e: (STATUTS.index(_statut_dci(e[2])), e[0]))
-    resume = {"sur": 0, "a_verifier": 0, "introuvable": 0, "valide": 0}
+    resume = {"sur": 0, "a_verifier": 0, "introuvable": 0, "valide": 0, "propose": 0}
     doc_dci, a_verifier = [], []
     for dci, codes, comps in entrees:
         statut = _statut_dci(comps)
@@ -236,13 +238,16 @@ def write_liaison(path: Path, dcis: dict[str, list[str]], idx: VidalIndex, nomen
                                   for i, (m, s) in enumerate(c.candidats, 1)]
                 dec = choix.get((dci, c.texte), {})
                 d.update(choix=dec.get("choix"), par=dec.get("par"), le=dec.get("le"))
-            if c.statut in ("a_verifier", "introuvable"):
+                if dec.get("raison"):
+                    d["raison"] = dec["raison"]
+            if c.statut in ("a_verifier", "introuvable", "propose"):
                 props = " ; ".join(f"m{i} {m.nom} ({s})" for i, (m, s) in enumerate(c.candidats, 1)) or "aucun candidat"
                 a_verifier.append(f"{dci} | {c.texte} | {c.statut}:{c.methode} | {props}")
             cs.append(d)
         doc_dci.append({"dci": dci, "codes_dci": codes, "statut": statut, "composants": cs})
     entete = ("# Liaison DCI algériennes → molécules VIDAL. Pour chaque composant à vérifier ou introuvable :\n"
-              "# choix = m1 | m2 | m3 (un candidat), un moleculeId VIDAL, ou « aucune » ; par = votre nom ; le = AAAA-MM-JJ.\n"
+              "# choix = m1 | m2 | m3 (un candidat), un moleculeId VIDAL, ou « aucune » ; par = votre nom ; le = AAAA-MM-JJ ; raison (facultatif).\n"
+              "# Une proposition de Claude (par: claude …) reste « propose » : la valider = remplacer `par` par votre nom.\n"
               "# Relancer `synapse-admin vidal lier` : les décisions sont conservées.\n")
     doc = {"vidal": idx.info, "nomenclature": nomenclature, "resume": resume, "dci": doc_dci}
     path = Path(path)
