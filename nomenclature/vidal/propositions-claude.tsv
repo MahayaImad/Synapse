@@ -1,0 +1,654 @@
+# texte	choix	raison
+1359417/2021,BV26)	aucune	fragment du nom d'une souche grippale, pas une substance
+17 SS ESTRADIOL	1389	17-bêta-estradiol = estradiol
+4897/2022,IVR-238) HA -A	aucune	fragment du nom d'une souche grippale
+5-FLUOROURACILE	4138	fluorouracile (5-FU)
+7/2009 V NYMCX - 179A	aucune	fragment du nom d'une souche grippale
+70%	aucune	proportion d'insuline (30/70), pas une substance
+9/2021,SAN-010) HA ET B	aucune	fragment du nom d'une souche grippale
+ABCIXIMAB	aucune	absent de VIDAL (retiré du marché français)
+ACECLIDINE	aucune	absent de VIDAL
+ACETATE DE VIT.A ENROBE	3038	acétate de vitamine A = rétinol acétate
+ACIDE ACETYLSALICYTIQUE	20	coquille d'acide acétylsalicylique
+ACIDE ACETYSALICYLIQUE	20	coquille d'acide acétylsalicylique
+ACIDE AMINES	12635	acides aminés (nutrition parentérale)
+ACIDE AMINOCAPROIQUE	aucune	absent de VIDAL ; ne pas confondre avec l'acide caproïque
+ACIDE CLAVULANIQUE POTASSIQUE	51	clavulanate de potassium = acide clavulanique sel de K
+ACIDE FOLINIQUE	3875	acide folinique (racémique), et non l'acide L-folinique
+ACIDE N ACETYL ASPARTYL GLUTAMIQUE	4270	acide N-acétyl-aspartyl-glutamique = acide spaglumique
+ACIDE N-ACETYL ASPARTYL GLUTAMIQUE,SEL DE MAGNESIUM	4270	acide spaglumique ; sel de magnésium absent, molécule de base
+ACIDE OXOLINIQUE	aucune	absent de VIDAL ; le rapprochement automatique (acide folinique) était FAUX
+ACIDE PANTHOTENIQUE	15200	coquille d'acide pantothénique
+ACIDE PIPEMIDIQUE	aucune	absent de VIDAL (quinolone retirée en France)
+ACIDE RIDEDRONIQUE MONOSODIQUE	18917	coquille de risédronate monosodique
+ACIDE RISEDRONIQUE SEL MONOSODIQUE	18917	risédronate sodique
+ACIDE RISEDRONIQUE SODIQUE	18917	risédronate sodique
+ACIDE SALYCYLIQUE	115	coquille d'acide salicylique
+ACIDE TRETINOIQUE	3558	acide trétinoïque = trétinoïne
+ACIDE TRETINOIQUE AVEC ECRANS SOLAIRES	3558	trétinoïne (les écrans solaires sont des excipients)
+ACIDE ZOLEDRONIQUE ANHYDRE	21797	acide zolédronique
+ADHATODA VASICA	aucune	plante absente de VIDAL
+ALCOOL ETHYLIQUE CAMPHRE	772	alcool camphré : substance active = camphre (éthanol = véhicule)
+ALDEHYDE AMMONIUM QUATERNAIRE	aucune	libellé générique (désinfectant), pas une substance identifiable
+ALFENTANYL CHLORHYDRATE	6016	alfentanil chlorhydrate
+ALOGLIPTINE BENZOATE	aucune	absent de VIDAL
+ALUMINE HYDRATE ET TRISILICATE DE MAGNESIUM	19160+2202	deux substances : oxyde d'aluminium hydraté + magnésium trisilicate
+AMINOGLUTETHIMIDE	aucune	absent de VIDAL
+AMOROLFINE HYDROCHLORIDE	5828	amorolfine chlorhydrate
+AMOXICILLINE ANHYDRE	310	amoxicilline
+AMOXICILLINE TRIHYDRAT2E	312	coquille d'amoxicilline trihydrate
+AMOXICILLINE TRIHYDRATEE	312	amoxicilline trihydrate
+AMPICILLINE TRIHYDRATE	315	ampicilline (sel trihydraté absent, molécule de base)
+AMPLODIPINE	6737	coquille d'amlodipine
+AMYLEINE CHLORAL	322	« chloral » est très probablement une coquille de chlorhydrate : amyléine chlorhydrate
+ANTAZOLINE	aucune	absent de VIDAL
+ANTIGENE DE BORDETELLA PERTUSSIS ANATOXINE PERTUSSIQUE	18283	anatoxine pertussique = anatoxine de Bordetella pertussis
+ANTIGENE SARS COV2	100028	antigène du SARS-CoV-2 (vaccin)
+ANTIGENES DE SURFACE DE VIRUS DE LA GRIPPE	22695	antigènes de surface du virus grippal
+ANTIGENES DE SURFACE DE VIRUS DE LA GRIPPE INACTIVE DES SOUCHES SUIVANTS -A	23883	antigènes de surface inactivés du virus grippal
+APROTININE SYNTHETIAQUE & COMPOSANT 2 THROMBINE HUMAINE	23926+7034	deux substances : aprotinine synthétique + thrombine humaine
+APRPITANT	22617	coquille d'aprépitant
+ARGENT PROTEINATE	aucune	vitellinate (protéinate) d'argent absent de VIDAL
+ARTICALINE CHLORHYDRATE	412	coquille d'articaïne chlorhydrate
+ASIATICOSIDE	4979	asiaticoside = triterpènes de Centella asiatica = hydrocotyle
+ASTEMIZOLE	aucune	absent de VIDAL (retiré : allongement du QT) — à signaler au pharmacien
+ATOMOXETINE	aucune	absent de VIDAL
+ATRACURIUM	5748	atracurium (bésilate)
+ATROVASTATINE CALCIQUE TRIHYDRATEE	17826	coquille d'atorvastatine calcique trihydrate
+AUROTHIOPROPANOL SULFONATE DE SODIUM	aucune	absent de VIDAL
+AUSTRIA	aucune	fragment du nom d'une souche grippale
+AZILSARTAN MEDOXOMIL POTASSIUM	aucune	absent de VIDAL
+AZILSARTANMEDOXOMIL POTASSIUM	aucune	absent de VIDAL
+BALSAMIQUES POUR INHALATION	aucune	libellé générique, pas une substance identifiable
+BEMIPARINE SODIQUE	aucune	absent de VIDAL : interactions des héparines de bas poids moléculaire NON couvertes
+BENETHAMINE BENZYLPENICILLINE	4413	bénéthamine ≠ benzathine : rapprochement automatique FAUX ; molécule de base benzylpénicilline
+BENETHAMINE PENICILLINE	4413	bénéthamine pénicilline : molécule de base benzylpénicilline
+BENZATHINE BENZYL PENICILLINE	526	benzathine benzylpénicilline
+BENZYLPENICILLINATE DE PROCAINE	4413	procaïne benzylpénicilline absente : benzylpénicilline (la procaïne est aussi présente)
+BENZYLPENICILLINE PROCAINE	4413	procaïne benzylpénicilline absente : benzylpénicilline
+BERACTANT	aucune	absent de VIDAL
+BESIFLOXACINE	aucune	absent de VIDAL
+BETAMETASONE	561	bétaméthasone
+BETAMETHASONE SODIUM PHOSPHATE	567	bétaméthasone phosphate disodique
+BETHAMETHASONE	561	coquille de bétaméthasone
+BICARBONATE DE SODIUM ANHYDRE	809	bicarbonate de sodium
+BICARBONATE SODIQUE	809	bicarbonate de sodium
+BISACODYLE	591	bisacodyl
+BISMUTH SUBSALICYLATE	594	bismuth sous-salicylate absent : bismuth
+BISOPROLOL HEMIFUMARATE	601	bisoprolol fumarate
+BOCEPREVIR	aucune	absent de VIDAL (retiré)
+BRENTUXIMAB VEDOTIN TAKEDA	23577	brentuximab védotine
+BROMO-GALACTOGLUCONATE DE CALCIUM	4006	calcium bromogalactogluconate
+BROMOCRIPTINE MESYLATE	4814	bromocriptine mésilate
+BROMURE D'IPRATROPIUM ANHYDRE	1905	ipratropium bromure
+BUPIVACAINE CHLORHYDRATE ANHYDRE	672	bupivacaïne chlorhydrate
+BUPIVACAINE HYDROCHLORIDE ANHYDRE	672	bupivacaïne chlorhydrate
+BUTAMIRATE CITRATE	aucune	absent de VIDAL
+BUTOCONAZOLE	aucune	absent de VIDAL
+BUTOXYDE DE PIPERONYLE	aucune	absent de VIDAL
+BUZEPIDE	aucune	absent de VIDAL
+CADESARTAN CILEXETIL	18126	coquille de candésartan cilexétil
+CAFACLOR	6715	coquille de céfaclor
+CAFAZOLINE	856	coquille de céfazoline
+CALCIPOTRIOL ANHYDRE	719	calcipotriol
+CALCITONINE HUMAINE DE SYNTHESE	15545	calcitonine humaine absente : calcitonine (même classe)
+CALCIUM DEBESILATE MONOHYDRATE	738	coquille de calcium dobésilate
+CALCIUM DOBESILATE MONOHYDRATE	738	calcium dobésilate
+CALCIUM ELEMENT	724	calcium (ion) : c'est lui qui porte les interactions des sels de calcium
+CALCIUM GLUBIONATE	724	glubionate absent : calcium
+CALCIUM PIDOLATE	724	pidolate de calcium absent : calcium
+CALFACTANT	aucune	absent de VIDAL
+CALIFORNIA	aucune	fragment du nom d'une souche grippale
+CAMYLOFINE	aucune	absent de VIDAL
+CANDESSARTAN CILEXETIL	18126	coquille de candésartan cilexétil
+CARBIDOPA ANHYDRE	796	carbidopa
+CARBOCITEINE	804	coquille de carbocistéine
+CARBOMER 974P	17219	carbomère 974 P
+CARBOMERE 974P	17219	carbomère 974 P
+CARBUTAMIDE	aucune	absent de VIDAL ; le rapprochement automatique (urée) était FAUX
+CATRIDECACOG	9951	catridécacog = facteur XIII de coagulation recombinant : facteur XIII humain
+CEFADROXIL ANHYDRE	6716	céfadroxil
+CEFALEXINE ANHYDRE	849	céfalexine
+CEFALEXINE MONOHYDRATEE	850	céfalexine monohydrate
+CEFDINIR	aucune	absent de VIDAL
+CEFELAXINE MONOHYDRATE	850	coquille de céfalexine monohydrate
+CEFIXIME ANHYDRE	6720	céfixime
+CEFOPERAZONE	aucune	absent de VIDAL
+CEFOTAXIME SODIQUE	6120	céfotaxime sel de Na
+CEFOTAXIME SODIUM	6120	céfotaxime sel de Na
+CEFRADINE	aucune	absent de VIDAL
+CEFTIZOXIME	aucune	absent de VIDAL
+CEFTOLOZANE TAZOBACTAM	24561+7022	deux substances : ceftolozane + tazobactam
+CELEXOCIB	18930	coquille de célécoxib
+CERTOLIZUMAB	23236	certolizumab pégol
+CETHEXONIUM	886	céthexonium (bromure)
+CHARBON ACTIF COMPOSE	899	charbon activé
+CHARBON VEGETAL	899	charbon végétal = charbon activé (et non la souche homéopathique carbo vegetabilis)
+CHLORAMPHENICOL	aucune	absent de cette base VIDAL : interactions NON couvertes
+CHLORBUTANOL HEMIHYDRATEE	5975	chlorobutanol hémihydrate
+CHLORHEXIDINE DIGLUCONATE	925	digluconate de chlorhexidine = chlorhexidine gluconate
+CHLOROQUINE PHOSPHATE	6727	chloroquine (phosphate absent, molécule de base)
+CHLORPHENIRAMINE MALEATE	939	chlorphénamine maléate
+CHLORURE DE POTASSIUM LP	2880	potassium chlorure (LP = forme galénique)
+CHLORURE DE SODIUM ANHYDRE	3226	sodium chlorure
+CHLORURE DE SODIUM DIHYDRATE	3226	sodium chlorure
+CHYMOTRYPSINE	aucune	absent de VIDAL
+CILASTATINE ACIDE	6937	cilastatine
+CILAZAPRIL	aucune	absent de VIDAL : interactions des IEC NON couvertes pour ce produit
+CINACALCET HYDROCHLORIDE	22643	cinacalcet chlorhydrate
+CIOROFLOXACINE	4070	coquille de ciprofloxacine
+CISAPRIDE	aucune	absent de VIDAL (retiré : allongement du QT) — à signaler au pharmacien
+CISPLATINIUM	989	cisplatine
+CITICOLINE	aucune	absent de VIDAL
+CITROFLAVONOIDE	1497	citroflavonoïdes = flavonoïdes
+CLAVULANATE DE POTASSIUM	51	acide clavulanique sel de K
+CLOBUTINOL	aucune	absent de VIDAL (retiré)
+CLOCINIZINE	aucune	absent de VIDAL
+CLODRONATE DISODIQUE TETRAHYDRATE	14723	acide clodronique sel disodique tétrahydrate
+CLOPIDOGREL BISULFATE	18256	clopidogrel (hydrogénosulfate absent, molécule de base)
+CLOXAILLINE	6748	coquille de cloxacilline
+CODEINE CAMPHOSULFONATE	1042	camphosulfonate de codéine = codéine camsilate
+CODEINE HEMIHYDRATE	1039	codéine
+CODETHYLINE CHLOROHYDRATE	1424	codéthyline = éthylmorphine chlorhydrate
+COLCHICINE CRISTALISEE	6749	colchicine
+COMPLEXE D'HYDROXIDE FERRIQUE-SACCHAROSE	18480	hydroxyde ferrique-saccharose
+COMPLEXE DE FER II - GLYCINE SULFATE	1481	glycine sulfate ferreux absent : fer
+COMPLEXE DE FER II GLYCINE SULFATE	1481	glycine sulfate ferreux absent : fer
+COMPLEXE HUMAIN PLASMATIQUE PROTHROMBINIQUE	18915	complexe prothrombique
+COMPLEXE HYDROXYDE FERRIQUE POLYMALTOSE	1481	polymaltose ferrique absent : fer
+COMPLEXE VITAMINIQUE	aucune	libellé générique, composition non précisée
+COMPOSANT 1 FIBRINOGENE HUMAIN	10014	fibrinogène humain
+CONCENTRE ACIDE POUR HEMODIALYSE	aucune	solution d'hémodialyse : pas une substance unique
+CONCENTRE ACIDE POUR HEMODIALYSE AU BICARBONATE LIQUIDE	aucune	solution d'hémodialyse : pas une substance unique
+CONCENTRE ACIDE POUR HEMODIALYSE AU BICARBONATE POUDRE	aucune	solution d'hémodialyse : pas une substance unique
+CONCENTRE D'HEMODIALYSE	aucune	solution d'hémodialyse : pas une substance unique
+CONCENTRE POUR HEMODIALYSE FORMULE ACIDE	aucune	solution d'hémodialyse : pas une substance unique
+CONCENTRE POUR HEMODIALYSE FORMULE BASIQUE	aucune	solution d'hémodialyse : pas une substance unique
+CONJUGUE A LA PROTEINE TETANIQUE	12770	protéine tétanique (protéine de conjugaison du vaccin)
+CONJUGUE CHIMIQUE DE PROTEINE HUMAINE RECOMBINANTE DE FACTEUR DE CROISSANCE EPIDERMIQUE COUPLE A LA PROTEINE VECTRICE RP64K	aucune	vaccin cubain (CIMAvax-EGF) absent de VIDAL
+CORTIVAZOL	aucune	absent de VIDAL
+CROMOGLYCATE DE SODIUM	53	acide cromoglicique sel de Na
+CURCUMA LONGA	1132	curcuma
+CYCLOPHOSPHAMIDE ANHYDRE	1145	cyclophosphamide
+DABIGATRAN ETEXILATE MESYLATE	23003	dabigatran étexilate mésilate
+DACLATASVIR	aucune	absent de VIDAL : interactions NON couvertes (antiviral à fort risque d'interactions)
+DACLATASVIR DICHLORHYDRATE	aucune	absent de VIDAL : interactions NON couvertes (antiviral à fort risque d'interactions)
+DAPAGLIFLAZINE PROPANEDIOL	24093	coquille ; dapagliflozine propanediol = dapagliflozine propylèneglycol
+DAPAGLIFLOZINE PROPANEDIOL	24093	dapagliflozine propanediol = dapagliflozine propylèneglycol
+DARWIN	aucune	fragment du nom d'une souche grippale
+DASATINIB MONOHYDRATEE	22873	dasatinib monohydrate
+DELAPRIL	aucune	absent de VIDAL : interactions des IEC NON couvertes pour ce produit
+DERMATOPHAGOIDES FARINEA	aucune	extrait allergénique absent de VIDAL
+DEXAMETHASONE METASULFOBENZOATE SODIQUE	1206	dexaméthasone m-sulfobenzoate sel de Na
+DEXLASOPRAZOLE	aucune	dexlansoprazole absent de VIDAL ; à défaut, la classe des IPP n'est pas couverte
+DEXTROMETHORPHANE HYDROBROMIDE	1222	dextrométhorphane bromhydrate
+DEXTROPROPOXYPHENE	aucune	absent de VIDAL (retiré) — opioïde : interactions NON couvertes
+DIALYSE EN POCHE ISOTONIQUE	aucune	solution de dialyse : pas une substance unique
+DIALYSE EN POCHE LIQUIDE HYPERTONIQUE	aucune	solution de dialyse : pas une substance unique
+DICHLORBYDRATE DE LEVOCETIRIZINE	21886	coquille de lévocétirizine dichlorhydrate
+DICLOFENAC L.P	6757	diclofénac (L.P. = forme galénique)
+DICLOFENAC POTASSIQUE	6757	diclofénac (sel potassique absent, molécule de base)
+DICLOFENAC POTASSIUM	6757	diclofénac (sel potassique absent, molécule de base)
+DIDANOSINE	aucune	absent de VIDAL
+DIHYDROGENOPHOSPHATE DE SODIUM DIHYDRATE	2763	dihydrogénophosphate de sodium = phosphate monosodique
+DIHYDROGENOPHOSPHATE DE SODIUM HYDRATE	2763	dihydrogénophosphate de sodium = phosphate monosodique
+DIMETICONE ACTIVE	1275	diméticone activée = siméticone
+DIOSMECTILE	1280	coquille de diosmectite
+DIOSMINE ANHYDRE ET PURE	1281	diosmine
+DIPHENHYDRAMINE CHLORHYDRATE COMP. DE NUIT	1283	diphénhydramine chlorhydrate (comprimé de nuit)
+DIPHENHYDRAMINE HYDROCHLORIDE	1283	diphénhydramine chlorhydrate
+DISOPYRAMIDE LP	1292	disopyramide (LP = forme galénique)
+DL-NORGESTREL	6841	DL-norgestrel = norgestrel
+DOCETAXEL ANHYDRE	7050	docétaxel
+DOXORUBICINE HYDROCHLORIDE LIPOSOME	23702	doxorubicine chlorhydrate liposomale pégylée — vérifier que le produit est bien pégylé
+DROSPIRONE	21866	coquille de drospirénone
+EAU DISTILLEE STERILE	1338	eau ppi (solvant)
+EAU POUR PREPARATION INJECTABLE	1338	eau ppi (solvant)
+EAU POUR PREPARATION INJECTABLE IM	1338	eau ppi (solvant)
+EAU POUR PREPARATIONS INJECTABLES	1338	eau ppi (solvant)
+EAU POUR PREPARATIONS INJECTABLES IM	1338	eau ppi (solvant)
+EAU POUR PREPARATIOPN INJECTABLE	1338	eau ppi (solvant)
+ECONAZOLE MICRONISE	1341	éconazole nitrate
+EFALIZUMAB	aucune	absent de VIDAL (retiré)
+EFMOROCTOCOG	24620	efmoroctocog alfa
+EFTRENONACOG ALPHA	24698	eftrénonacog alfa
+ELOSULFATE ALPHA	24015	coquille d'élosulfase alfa
+ENFORTUMAB VEDOTIN	100344	enfortumab védotine
+EOSINE AQUEUSE	1352	éosine disodique (solution aqueuse)
+EPINEPHRINE BITARTRATE	4798	épinéphrine bitartrate = adrénaline tartrate
+EPTACOG ALFA	16979	eptacog alfa activé
+EPTACOG ALPHA ACTIVE	16979	eptacog alfa activé
+EQUIVALENT EN FER²	aucune	mention de la teneur en fer, pas une substance (le fer est déjà relié)
+ERDOSTEINE	aucune	absent de VIDAL
+ERGOTAMINE TARTRATE ASSOCIE	1365	ergotamine tartrate
+ERTAPANEM	22505	coquille d'ertapénem
+ERYTHROMYCINE DIHYDRATEE	1371	érythromycine
+ESTRADIOL - MEDROXYPROGESTERONE (	1396+2252	deux substances : estradiol valérate + médroxyprogestérone acétate
+ESTRADIOL VALERATE - MEDROXYPROGESTERONE ACETATE	1396+2252	deux substances : estradiol valérate + médroxyprogestérone acétate
+ETABONATE DE LOTEPREDNOL	aucune	absent de VIDAL
+ETHER DIETHYLIQUE	1415	éther diéthylique = éther éthylique
+ETHER ETHYLIQUE DE L'ACIDE ALPHA BROMO ISO VALERIANATE	aucune	absent de VIDAL
+ETHINYLES TRADIOL	1417	coquille d'éthinylestradiol
+EXTRAIT ANTHOCYANOSIDIQUE DE VACCINIUM MYRTILLUS	4636	myrtille extrait anthocyanosidique
+EXTRAIT AQUEUX MOU DE PULPE DE TAMARIN	aucune	tamarin absent de VIDAL
+EXTRAIT CENTELLA ASIATICA	4979	Centella asiatica = hydrocotyle
+EXTRAIT DE BELLADONE	21805	belladone
+EXTRAIT DE CENTELLA ASIATICA	4979	Centella asiatica = hydrocotyle
+EXTRAIT DE GINKO BILOBA TITRE A 24% D'HETEROSIDES DE GINKGO BILOBA ET 6% DE GINKOLIDES-BILOBALIDE	1630	ginkgo biloba extrait standardisé (EGb 24 %/6 %)
+EXTRAIT DE PYGEUM AFRICANUM	2959	Pygeum africanum = prunier d'Afrique extrait
+EXTRAIT DE RHUBARBE	15858	rhubarbe racine extrait sec
+EXTRAIT FLUIDE D'ERYSIMUM	17092	erysimum extrait hydroalcoolique fluide
+EXTRAIT FLUIDE D'ERYSIUM	17092	coquille d'erysimum extrait fluide
+EXTRAIT FLUIDE DE MELILOT	2263	mélilot extrait
+EXTRAIT SEC DE PASSIFLORE	2666	passiflore extrait
+EXTRAIT SEC DE RUSCUS ACULEATUS	5121	Ruscus aculeatus = fragon extrait sec
+EXTRAITS ALLERGENIQUES DERMARTOPHAGOIDES PTERONYSSINUS	24985	acariens de la poussière de maison extrait allergénique
+EXTRAITS ALLERGENIQUES DERMATOPHAGOIDES PTERONYSSINUS	24985	acariens de la poussière de maison extrait allergénique
+EXTRAITS ALLERGENIQUES DERMATOPHAGOIDES PTERONYSSINUS 100%	24985	acariens de la poussière de maison extrait allergénique
+EXTRAITS ALLERGENIQUES MELANGE DE 5 GRAMINES	1692	pollen extrait allergénique de graminées
+EXTRAITS ALLERGENIQUS DERMATOPHAGOIDES PTERONYSSINUS	24985	acariens de la poussière de maison extrait allergénique
+EZETIMIB	22496	ézétimibe
+F FUMARATE	aucune	fragment de « S/F FUMARATE » (sous forme de fumarate) ; corrigé dans l'outil
+F MONOHYDRATE	aucune	fragment de « S/F MONOHYDRATE » ; corrigé dans l'outil
+F MONOHYDRATE SOLUTION B CHLORURE DE SODIUM	aucune	fragment de « S/F MONOHYDRATE » ; corrigé dans l'outil
+FACTEUR DE COAGULATION IX	5115	facteur IX
+FACTEUR DE CROISSANCE EPIDERMIQUE	aucune	facteur de croissance épidermique (Heberprot, Cuba) absent de VIDAL
+FACTEUR DE CROISSANCE EPIDERMIQUE HUMAIN RECOMBINANT	aucune	facteur de croissance épidermique absent de VIDAL
+FACTEUR IX DE COAGULATION HUMAINE	9928	facteur IX humain
+FACTEUR VIII DE COAGULATION ET FACTEUR DE VON WILLEBRAND	9942+9946	deux substances : facteur VIII humain + facteur von Willebrand humain
+FACTEUR VON WILLBRAND	9945	coquille de facteur von Willebrand
+FACTEUR WILLEBRAND HUMAIN	9946	facteur von Willebrand humain
+FACTEURS DE COAGULATION AYANT UNE ACTIVITE COURT-CIRCUITANT L'INHIBITEUR DE FACTEUR VIII	24257	facteurs court-circuitant l'inhibiteur du facteur VIII (FEIBA)
+FENOFIBRATE MICRONISE	1461	fénofibrate
+FER ELEMENT	1481	fer
+FER FERREUX	1481	fer
+FER FERREUX ACIDE FOLIQUE	1481+68	deux substances : fer + acide folique
+FER FERREUX II	1481	fer
+FER FERRIQUE	1481	fer
+FEUILLES DE SENE	3166	séné feuille
+FINERENONE	aucune	absent de VIDAL : interactions NON couvertes (antagoniste minéralocorticoïde, risque d'hyperkaliémie)
+FLAVONOIDES EXTRAITS DE RUTACEES	1497	flavonoïdes (diosmine, hespéridine)
+FLUMEQUINE	aucune	absent de VIDAL
+FLUMETHASONE PIVALATE MICRONISE	aucune	absent de VIDAL
+FLUNITRAZEPAM	aucune	absent de VIDAL : interactions des benzodiazépines NON couvertes pour ce produit
+FLUOCINONIDE	aucune	absent de VIDAL
+FLUODESOXYGLUCOSE	18514	fludésoxyglucose 18F
+FLUPHENAZINE DECANOATE	aucune	absent de VIDAL : interactions des neuroleptiques NON couvertes pour ce produit
+FLUPHENAZINE DICHLORHYDRATE	aucune	absent de VIDAL ; le rapprochement automatique (flunarizine) était FAUX
+FLUTAMIDE	aucune	absent de VIDAL
+FLUVASTATINE SODIQUE EXRIME EN FLUVASTATINE	15296	fluvastatine sodique
+FLUVESTRANT	22740	coquille de fulvestrant
+FOLINATE DE SODIUM	3875	folinate de sodium absent : acide folinique
+FOLLITROPINE BETA RECOMBINANTE)	17501	follitropine bêta
+FORMOTEROL HEMIFUMARATE	6602	formotérol fumarate
+FOSAPREPITANT	22617	fosaprépitant absent : aprépitant (forme active, mêmes interactions CYP3A4)
+FRACTIONS MEMBRANAIRES	aucune	lysat bactérien (Ribomunyl) absent de VIDAL
+FRACTIONS RIBOSOMALES	aucune	lysat bactérien (Ribomunyl) absent de VIDAL
+FURAZOLIDONE	aucune	absent de VIDAL
+FUROATE DE MOMETASONE ANHYDRE	17754	mométasone furoate
+FUSAFUNGINE	aucune	absent de VIDAL (retiré)
+FUSIDATE DE SODIUM	71	acide fusidique sel de Na
+GADODIAMIDE	aucune	absent de VIDAL
+GADOPENTATE DE DIMEGLUMINE	aucune	absent de VIDAL
+GAIZULENE	1587	coquille de gaïazulène
+GATIFLOXACINE	aucune	absent de VIDAL : interactions des fluoroquinolones NON couvertes pour ce produit
+GELATINE ANHYDRE	1594	gélatine
+GEMIFLOXACINE	aucune	absent de VIDAL : interactions des fluoroquinolones NON couvertes pour ce produit
+GEMIGLIPTINE TARTRATESESQUIHYDRATE	aucune	absent de VIDAL
+GINGKO	1629	ginkgo biloba extrait
+GINKGO BILOBA,EXTRAIT STANDARTISE TITRE A 24% D'HETEROSIDES DE GINKGO ET DE 6% DE GINKGOLIDES-BILOBALIDE	1630	ginkgo biloba extrait standardisé
+GINKGO EXTRAIT QUANTIFIE	1630	ginkgo biloba extrait standardisé
+GLIQUIDONE	aucune	absent de VIDAL : interactions des sulfamides hypoglycémiants NON couvertes pour ce produit
+GLUCOSE 2.5% ET CHLORURE DE SODIUM 0.45%	1647+3226	deux substances : glucose + sodium chlorure
+GLUCOSE ANHYDRE S	1648	glucose anhydre
+GLUTAMATE DE SODIUM	aucune	absent de VIDAL
+GLUTARALDEHYDE	aucune	absent de VIDAL
+GLYCERRHIZA GLABRA	1673	réglisse (Glycyrrhiza glabra) : glycyrrhizine — interaction possible (hypokaliémie)
+GOMME DE CAROUBE	aucune	absent de VIDAL
+GRAMICIDINE	aucune	absent de VIDAL
+GRISEOFULVINE	aucune	absent de VIDAL : inducteur enzymatique, interactions NON couvertes
+HALOTHANE	aucune	absent de VIDAL
+HEMAGGLUTININE FILAMENTEUSE	18284	hémagglutinine filamenteuse de Bordetella pertussis
+HEPATITIS B SURFACE ANTIGEN	17808	antigène de surface du virus de l'hépatite B
+HESPERIDINE 10%	1769	hespéridine
+HEXAMIDINE DI-ISETHIONATE	1772	hexamidine di-isétionate
+HORMONE FOLLICULOSTIMULANTE FSH	1783	hormone folliculo-stimulante (et non l'urofollitropine)
+HORMONE LUTEINISANTE LH	2277	ménotropine (hMG = FSH + LH)
+HUILE DE CADE	aucune	absent de VIDAL
+HUILE DE FOIE DE MORUE	aucune	absent de VIDAL
+HUILE DE FOIE DE POISSON	8956	poisson huile
+HUILE DE MENTHE POIVREE	2299	menthe poivrée essence
+HUILE DE PARAFFINE	2654	paraffine liquide
+HUILE DE PARAFFINE EN GELEE	2654	paraffine liquide (gélifiée)
+HUILE DE PARAFFINE GELEE	2654	paraffine liquide (gélifiée)
+HUILE DE PARAFFINE LIQUIDE	2654	paraffine liquide
+HUILE ESSENTIELLE D'EUCALYPTUS	1436	eucalyptus essence
+HUILE ESSENTIELLE DE PIN DE SYLVESTRE	2790	pin sylvestre essence
+HYDRACHLOROTHIAZIDE	1798	coquille d'hydrochlorothiazide
+HYDROCARBONATE DE MAGNESIUM	2171	magnésium carbonate
+HYDROCORTISONE SUCCINATE SODIQUE	3370	hydrocortisone hémisuccinate sodique
+HYDROGENOPHOSPHATE DE SODIUM DODECAHYDRATE	2758	hydrogénophosphate de sodium = phosphate disodique
+HYDROSMINE	aucune	absent de VIDAL
+HYDROXY PROPYL METHYLCELLULOSE	1837	hydroxypropylméthylcellulose = hypromellose
+HYDROXYDE D'ALUMINIUM COLLOIDAL	260	aluminium hydroxyde
+HYDROXYDE D'ALUMINIUM ET DE MAGNESIUM	260+2187	deux substances : aluminium hydroxyde + magnésium hydroxyde
+HYDROXYETHYLAMIDON 130 000	21898	hydroxyéthylamidon 130000
+HYDROXYETHYLCELLULOSE	aucune	absent de VIDAL (excipient de larmes artificielles)
+HYDROXYPROGESTERONE HEPTANOATE	6795	énanthate d'hydroxyprogestérone absent : hydroxyprogestérone
+HYDROXYSINE DICHLORHYDRATE	1825	coquille d'hydroxyzine chlorhydrate
+HYDROXYZINE DICHLORHYDRATE	1825	hydroxyzine chlorhydrate
+HYDROXYZINE HYDROCHLORIDE	1825	hydroxyzine chlorhydrate
+IBUPROFENE LYSINE	15744	ibuprofène lysinate
+IDROCILAMIDE	aucune	absent de VIDAL
+IDURSULFASE SHIRE	22879	idursulfase
+IDURSULFASE-BETA	22879	idursulfase bêta absente : idursulfase
+IIMMUNOGLOBULINE HUMAINE NORMAL IGIV	24862	immunoglobulines humaines normales
+IMIDAPRIL CHLORHYDRATE	aucune	absent de VIDAL : interactions des IEC NON couvertes pour ce produit
+IMMUNOGLOBULINE DE LAPIN ANTI-THYMOCYTES HUMAINS	1851	immunoglobulines de lapin anti-thymocytes humains
+IMMUNOGLOBULINE HUMAINE	12855	dans ce produit : immunoglobuline anti-D
+IMMUNOGLOBULINE HUMAINE ANTI D	12855	immunoglobulines humaines anti-D
+IMMUNOGLOBULINE HUMAINE ANTI-D	12855	immunoglobulines humaines anti-D
+IMMUNOGLOBULINE HUMAINE DE L'HEPATITE B	17179	immunoglobulines humaines anti-hépatite B
+IMMUNOGLOBULINE HUMAINE DE L'HEPETITE B	17179	coquille ; immunoglobulines humaines anti-hépatite B
+INDINAVIR	aucune	absent de VIDAL : inhibiteur de protéase, interactions majeures NON couvertes
+INHIBITEUR DE LA C1 ESTERASE HUMAINE	18738	inhibiteur de la C1 estérase d'origine humaine
+INOSINE MONOPHOSPHATE DE SODIUM	aucune	absent de VIDAL
+INSAPONIFIABLE D'HUILE D'AVOCAT	467	insaponifiables d'huile d'avocat
+INSAPONIFIABLE D'HUILE DE SOJA	10800	insaponifiables d'huile de soja
+INSULINE ASPARTE PROTAMINE 30/70%	25596	insuline asparte protamine
+INSULINE HUMAINE 25%	10710	insuline humaine
+INSULINE HUMAINE 30%	10710	insuline humaine
+INSULINE HUMAINE BIOGENETIQUE RAPIDE	23960	insuline humaine biogénétique soluble (rapide)
+INSULINE HUMAINE INTERMEDIAIRE BIPHASIQUE	18810	insuline humaine biogénétique isophane biphasique
+INSULINE HUMAINE INTERMEDIAIRE MONOPHASIQUE	10715	insuline humaine isophane
+INSULINE HUMAINE ISOPHANE 30%	10715	insuline humaine isophane
+INSULINE HUMAINE ISOPHANE 70%	10715	insuline humaine isophane
+INSULINE HUMAINE ISOPHANE 75%	10715	insuline humaine isophane
+INSULINE HUMAINE ISOPHANE BIPHASIQUE 30%	18810	insuline humaine isophane biphasique
+INSULINE HUMAINE ISOPHANE RETARD	10715	insuline humaine isophane
+INSULINE HUMAINE MONOCOMPOSEE	10710	insuline humaine
+INSULINE HUMAINE RAPIDE	10710	insuline humaine (rapide)
+INSULINE INTERMEDIAIRE BIPHASIQUE	18810	insuline humaine isophane biphasique
+INSULINE ISOPHANE 30%	10715	insuline humaine isophane
+INSULINE LISPRO 25%	17013	insuline lispro
+INSULINE LISPRO 50%	17013	insuline lispro
+INSULINE LISPRO 75%	17013	insuline lispro
+INSULINE LISPRO PROTAMINE 50%	25359	insuline lispro protamine
+INSULINE LISPRO PROTAMINE 75%	25359	insuline lispro protamine
+INSULINE RAPIDE HUMAINE	10710	insuline humaine
+INTERFERON ALFA 2B	10737	interféron alfa
+INTERFERON ALPHA 2A	10737	interféron alfa
+INTERFERON ALPHA 2B RECOMBINANT	10737	interféron alfa ; le rapprochement automatique (interféron gamma) était FAUX
+INTERFERON BETA 1-A	17673	interféron bêta-1a
+INTERFERON BETA 1A RECOMBINANT	17673	interféron bêta-1a ; le rapprochement automatique (bêta-1b) était FAUX
+INTERMEDIAIRE 30%	aucune	proportion d'insuline, pas une substance
+INULA RACEMOSA	aucune	plante absente de VIDAL
+IODE BISUBLIME	1888	iode
+IODOHEPARINATE DE SODIUM	aucune	absent de VIDAL
+IOPAMIDOL EN IODE ELEMENT	1894	iopamidol
+IOPENTOL	aucune	absent de VIDAL
+IOXAGLATE DE SODIUM ET DE MEGLUMINE	aucune	absent de VIDAL
+IOXITALAMATE DE MEGLUMINE	84	acide ioxitalamique sel de méglumine
+IOXITALAMATE DE SODIUM	86	acide ioxitalamique sel de Na
+ISODODECANE	aucune	excipient absent de VIDAL
+IV	aucune	fragment de « IM/IV » (voie), pas une substance
+KANAMYCINE	aucune	absent de VIDAL : aminoside, interactions NON couvertes
+L CYSTINE	1990	L-cystine
+L-CYSTINE	1990	L-cystine
+L-GLUTAMATE DE L-ARGININE	387	glutamate d'arginine absent : arginine
+L. CYSTINE	1990	L-cystine
+LACTATE DE SODIUM EN SOLUTION	3256	sodium lactate solution
+LAIT EN POUDRE SANS PHENYLALANINE SANS TYROSINE	aucune	aliment diététique, pas une substance
+LAIT EN POUDRE SANS PROTEINES DE LAIT DE VACHE	aucune	aliment diététique, pas une substance
+LAIT POUR NOURRISSON A LA FARINE DE GRAINES DE CAROUBE	aucune	aliment diététique, pas une substance
+LAIT SANS PHENYLALANINE	aucune	aliment diététique, pas une substance
+LAIT SPECIAL PREMATURES	aucune	aliment diététique, pas une substance
+LARMES ARTIFICIELLES	aucune	libellé générique, composition non précisée
+LAURYL SULFATE DE MYRTECAINE	2436	myrtécaïne
+LEDIPASVIR ACETONE	24326	lédipasvir
+LENOGRASTIM RHU G-CSF	20498	lénograstim
+LENOGRASTIME RHU G-CSF	20498	lénograstim
+LEPTOSPIRA ICTEROHAEMORRAGIAE	23889	Leptospira icterohaemorrhagiae inactivé
+LIDOCAINE VISQUEUSE	2097	lidocaïne
+LINCOMYCINE	aucune	absent de VIDAL : interactions NON couvertes
+LODOXAMIDE	aucune	absent de VIDAL
+LORNOXICAM	aucune	absent de VIDAL : AINS, interactions NON couvertes pour ce produit
+LOVASTATINE	aucune	absent de VIDAL : statine métabolisée par le CYP3A4, interactions NON couvertes
+LURASIDONE CHLORHYDRATE	aucune	absent de VIDAL : interactions NON couvertes
+LURASIDONE HYDROCHLORIDE	aucune	absent de VIDAL : interactions NON couvertes
+LYNESTRENOL	aucune	absent de VIDAL
+LYPRESSINE	aucune	absent de VIDAL
+LYSAT D'ANTIGENES BACTERIENS LYOPHILISES	aucune	lysat bactérien absent de VIDAL
+LYSATS D'ANTIGENES BACTERIENS	aucune	lysat bactérien absent de VIDAL
+LYSOSYME	5852	lysozyme
+LYSOSYME CHLORHYDRATE	2153	lysozyme chlorhydrate
+MAGNESIUM ELEMENT	2163	magnésium (ion)
+MAGNESIUM-ELEMENT	2163	magnésium (ion)
+MALATE DE CITRILLUNE	1002	coquille de citrulline malate
+MALATHION	aucune	absent de VIDAL
+MALEATE DE CHLORPHENIRAMINE	939	chlorphénamine maléate
+MEPIVACAINE HYDROCHLORIDE	13733	mépivacaïne chlorhydrate
+MEPROBAMATE	aucune	absent de VIDAL (retiré) : sédatif, interactions NON couvertes
+MEPYRAMINE MALEATE	aucune	absent de VIDAL
+MERCUROBUTOL SULFATE DE LAURYL	aucune	absent de VIDAL
+MERCUROCHROME	aucune	merbromine absente de VIDAL
+MEROPENEME	17685	méropénem
+MEROPENEME ANHYDRE	17685	méropénem
+MESTEROLONE	aucune	absent de VIDAL
+METACRESYL ACETATE	2335	métacrésol (acétate)
+METFORMINE HCI	5882	« HCI » = HCl : metformine chlorhydrate
+METFORMINE HYDROCHLORIDE	5882	metformine chlorhydrate
+METHYL CELLULOSE	aucune	méthylcellulose absente de VIDAL
+METHYLDOPA ANHYDRE	2352	méthyldopa
+METOCLOPRAMIDE CHLORHYDRATE ANHYDRE	2364	métoclopramide chlorhydrate
+METOCLOPRAMIDE HYDROCHLORIDE	2364	métoclopramide chlorhydrate
+METOCLOPRAMIDE MONOCHLORHYDRATEE	2364	métoclopramide chlorhydrate
+MINOCYCLINE HYDROCHLORIDE DIHYDRATE	2394	minocycline chlorhydrate
+MOEXIPRIL CHLORHYDRATE	aucune	absent de VIDAL : interactions des IEC NON couvertes pour ce produit
+MOLGRAMOSTIME RHU-GM-CSF	aucune	absent de VIDAL
+MOMETASONE FUROATE MONOHYDRATEE	17756	mométasone furoate monohydrate
+MONTMORILLONITE BEIDELLITIQUE , HYDROXYDE D'ALUMINIUM ET DE MAGNESIUM	2412+260+2187	trois substances : montmorillonite beidellitique + aluminium hydroxyde + magnésium hydroxyde
+MOROCTOCOG ALFA PFIZER	18581	moroctocog alfa
+MOROCTOCOG ALPHA	18581	moroctocog alfa
+MYCOPHENATE MOFETIL	15768	coquille de mycophénolate mofétil
+NADIFLOXACINE	aucune	absent de VIDAL
+NAFTIDROFURYL HYDROGENO-OXALATE	2449	naftidrofuryl oxalate
+NAFTIFINE CHLORHYDRATE	aucune	absent de VIDAL
+NALOXONE CHLORHYDRATE ANHYDRE	2452	naloxone chlorhydrate
+NANDROLONE	aucune	absent de VIDAL
+NANDROLONE DECANOATE	aucune	absent de VIDAL
+NANDROLONE PHENYLPROPIONATE	aucune	absent de VIDAL
+NAPROXENE SODIQUE	2460	naproxène (sel sodique : molécule de base)
+NAPROXENE SODIQUE ANHYDRE	2460	naproxène
+NEISSERIA MENINGITIDIS GROUPE	11997	Neisseria meningitidis groupe C — vérifier le groupe exact du vaccin
+NEPAFENAC	aucune	absent de VIDAL
+NERATINIB	aucune	absent de VIDAL : interactions NON couvertes
+NICLOSAMIDE	aucune	absent de VIDAL
+NIFEDIPINE LP	2496	nifédipine (LP = forme galénique)
+NIFUROXAZIDE	aucune	absent de VIDAL
+NIMESULIDE	aucune	absent de VIDAL : AINS, interactions NON couvertes pour ce produit
+NIMOTUZUMAB	aucune	absent de VIDAL
+NITROXOLINE	aucune	absent de VIDAL
+NONACOG ALPHA	18577	nonacog alfa
+NORADREALINE TARTRATE	7020	coquille de noradrénaline (bi)tartrate ; le rapprochement automatique (adrénaline) était FAUX
+NORADRENALINE TARTRATE	7020	noradrénaline bitartrate
+NORAMIDOPYRINE	8716	noramidopyrine = métamizole
+NORETHANDROLONE	aucune	absent de VIDAL
+O- RUTOSIDES	3097	hydroxyéthylrutosides : rutoside
+OCIMUM SANCTUM	aucune	plante absente de VIDAL
+OCTOTIAMINE	3485	octotiamine (dérivé de la thiamine) : thiamine
+ONDANSERTON	6843	coquille d'ondansétron
+ONDANSETROM CHLORHYDRATE D'ONDANSETRON DIHDRATE	2556	ondansétron chlorhydrate dihydrate
+ONDANSETRON ANHYDRE	6843	ondansétron
+OPIPRAMOL	aucune	absent de VIDAL
+OXETACAINE	aucune	absent de VIDAL
+OXYDE DE BISMUTH	594	bismuth
+OXYGENE MEDICINAL	18034	oxygène
+OXYGENE MEDICINAL GAZEUX	18034	oxygène
+OXYGENE MEDICINAL LIQUIDE	18034	oxygène
+OXYQUINOLEINE	aucune	absent de VIDAL
+PAMIDRONATE DE SODIUM	3268	acide pamidronique sel disodique
+PAMIDRONATE SODIUM	3268	acide pamidronique sel disodique
+PANCURONIUM BROMURE	aucune	absent de VIDAL
+PARACHLOROPHENOL	aucune	absent de VIDAL
+PARAFFINE SANS SUCRE	2651	paraffine
+PEFLOXACINE	aucune	absent de VIDAL : fluoroquinolone, interactions NON couvertes pour ce produit
+PEGINTERFERON ALFA 2B	18951	peginterféron (alfa-2b) ; le rapprochement automatique (ropéginterféron) était FAUX
+PEMETREXED DISODIUM	22629	pémétrexed disodique
+PERINDOPRIL ERBUMINE	2710	périndopril erbumine = périndopril tert-butylamine
+PERINDOPRIL TER-BUTYLAMINE	2710	périndopril tert-butylamine
+PERMANGANATE DE POTASSIUM	aucune	absent de VIDAL
+PHENOBRABITAL	2729	coquille de phénobarbital
+PHENOXYMETHYLPENICILLINE POTASSIQUE	4021	phénoxyméthylpénicilline sel de K
+PHENYLEPHRINE HYDROCHLORIDE	2743	phényléphrine chlorhydrate
+PHLOROGLUCINOL DIHYDRATEE	4820	phloroglucinol dihydrate
+PHLOROGLUCINOL HYDRATE	4820	phloroglucinol dihydrate
+PHOSPHATE BICALCIQUE	759	calcium phosphate (bicalcique)
+PHOSPHATE D ALLUMINIUM	267	coquille d'aluminium phosphate
+PICLOXYDINE CHLORHYDRATE	2779	picloxydine dichlorhydrate
+PIOGLITAZONE	aucune	absent de VIDAL : interactions NON couvertes
+PIPER CUBEBA	aucune	plante absente de VIDAL
+PIPOTIAZINE RETARD	2804	pipotiazine
+POCHE A SANG DOUBLE AVEC ANTICOAGULANT	aucune	dispositif (poche de sang), pas une substance
+POCHE A SANG SIMPLE AVEC ANTICOAGULANT	aucune	dispositif (poche de sang), pas une substance
+POCHE A SANG TRIPLE AVEC ANTICOAGULANT	aucune	dispositif (poche de sang), pas une substance
+POLICOSANOL	aucune	absent de VIDAL
+POLICRESULEN	aucune	absent de VIDAL
+POLYETHYLENE GLYCOL 4000	4409	polyéthylène glycol 4000 = macrogol 4000
+POLYMYXINE SULFATE	2852	polymyxine B sulfate
+POLYOSIDE D'HAEMOPHILUS INFUENZAE TYPE B	1724	Haemophilus influenzae type b polyoside
+POLYSTIRENE SULFONATE DE SODIUM	2862	coquille de polystyrène sulfonate de sodium
+PRALATREXATE	aucune	absent de VIDAL
+PREDNICARBATE	aucune	absent de VIDAL
+PRIFINIUM BROMURE	aucune	absent de VIDAL
+PROGESTERONE MICRONISEE	2929	progestérone
+PROMEGESTONE	aucune	absent de VIDAL
+PROPANOLOL	2940	coquille de propranolol
+PROPARACETAMOL	2649	propacétamol absent : paracétamol (le propacétamol en libère 1 g pour 2 g)
+PROPIONATE DE SODIUM	aucune	conservateur absent de VIDAL
+PROPRANOLOL CHLORHYDRATE MONOHYDRATE	2941	propranolol chlorhydrate
+PROTEINATE D'ARGENT	aucune	protéinate d'argent absent de VIDAL
+PROTOXYDE D'AZOTE MEDICINAL	18811	protoxyde d'azote
+PROTOXYLE D'AZOTE	18811	coquille de protoxyde d'azote
+PSEUDIEPHEDRINE	4358	coquille de pseudoéphédrine
+PSEUDOEPHEDRINE CHLORHYDRATE COMP. DE JOUR ET PARACETAMOL	2960+2649	deux substances : pseudoéphédrine chlorhydrate + paracétamol
+PSEUDOEPHEDRINE ET PARACETAMOL	4358+2649	deux substances : pseudoéphédrine + paracétamol
+PSEUDOEPHEDRINE HYDROCHLORIDE	2960	pseudoéphédrine chlorhydrate
+PURIFIED ANTIGEN FRACTIONS OF INACTIVATED SPLIT VIRIONS A	3627	virus grippal inactivé, fragmenté
+RANELATE DE STRONTIUM	aucune	absent de VIDAL (retiré)
+RANITIDINE	aucune	absent de VIDAL (retirée en France) : antihistaminique H2, interactions NON couvertes
+RANITIDINE CHLORHYDRATE	aucune	absent de VIDAL ; ne pas confondre avec l'histidine
+RASAGLINE MESILATE	22820	coquille de rasagiline mésilate
+RIMEXOLONE	aucune	absent de VIDAL
+RISEDRONATE MONOSODIQUE	18917	risédronate sodique
+RIVASTIGMINE TARTRATE	18202	rivastigmine hydrogénotartrate
+RNITIDINE CHLORHYDRATE	aucune	coquille de ranitidine (absente de VIDAL) ; le rapprochement automatique (histidine) était FAUX
+ROSIGLITASONE	aucune	absent de VIDAL (retiré)
+ROSUVASTATIN CALCIUM	22495	rosuvastatine calcique
+ROSUVASTATINE CALCIUM	22495	rosuvastatine calcique
+RUSCOGENINES	5120	ruscogénines (Ruscus aculeatus) : fragon
+RUSCUS	5120	Ruscus aculeatus = fragon
+S NICOTINE LIBEREE	2495	nicotine
+SALAZOSULFAPYRIDINE	3390	salazosulfapyridine = sulfasalazine
+SALBUTAMO	3112	coquille de salbutamol
+SALBUTAMOL SULFATE EXPIRIME EN SALBUTAMOL	3112	salbutamol (coquille « EXPIRIME EN »)
+SALICYLAMIDE	aucune	absent de VIDAL
+SALICYLATE D''HYDROXYETHYLE	1672	salicylate d'hydroxyéthyle = glycol salicylate
+SALICYLATE D'HYDROXYETHYLE	1672	salicylate d'hydroxyéthyle = glycol salicylate
+SALOL	aucune	salicylate de phényle absent de VIDAL
+SECNIDAZOLE ANHYDRE	3154	secnidazole
+SILICE HYDRATEE	117	silice hydratée = acide silicique
+SILICE HYDRATEE,PRECIPITEE,AMORPHE	117	silice hydratée = acide silicique
+SIROP DE POLYGALA	7412	polygala (Polygala senega)
+SIROP SANS CODEINE NI CODETHYLINE	aucune	libellé du produit, pas une substance
+SOIT EN MAGNESIUM - ELEMENT	2163	magnésium (ion)
+SOLANUM INDICUM	aucune	plante absente de VIDAL
+SOLUTION A CHLORURE DE CALCIUM DIHYDRATE	733	calcium chlorure dihydrate
+SOLUTION A CHLORURE DE POTASSIUM	2880	potassium chlorure
+SOLUTION ACIDE A DE GLUCOSE ET ELECTROLYTES	aucune	solution de dialyse : pas une substance unique
+SOLUTION ALCALINE A DE BICARBONATE DE SODIUM ET DE CHLORURE DE SODIUM	809+3226	deux substances : bicarbonate de sodium + sodium chlorure
+SOLUTION DE LACTATE DE SODIUM A 60%	3256	sodium lactate solution
+SOLUTION NORMO PROTIDIQUE NORMO ENERGETIQUE ADULTE	aucune	nutrition entérale : pas une substance unique
+SORBITOL CITRATE ET LAURYL SULFOACETATE DE SODIUM	3229+3259	sodium citrate + sodium laurylsulfoacétate (lavement) — sorbitol non relié
+SOUFRE PURIFIE	3318	soufre
+SOUS GALLATE DE BISMUTH	594	sous-gallate de bismuth absent : bismuth
+SOUS-CITRATE DE BISMUTH	23479	bismuth subcitrate potassium
+SPECTINOMYCINE	aucune	absent de VIDAL
+STAVUDINE	aucune	absent de VIDAL (retirée)
+STERILET EN FORME D'ANCRE AVEC STERILET ANCRE 375	aucune	dispositif (stérilet), pas une substance
+STERILET EN FORME D'ANCRE AVEC SUCCESSION D'ERGOT	aucune	dispositif (stérilet), pas une substance
+STREPTOKINASE RECOMBINANT	aucune	absent de VIDAL : thrombolytique, interactions avec les anticoagulants NON couvertes
+STREPTOMYCINE	aucune	absent de VIDAL : aminoside, interactions NON couvertes
+SUBGALLATE DE BISMUTH	594	sous-gallate de bismuth absent : bismuth
+SULFACETAMIDE	aucune	absent de VIDAL
+SULFATE DE CHONDROÏTINE SODIQUE	3228	sodium chondroïtine sulfate
+SULFATE DE GALACTONE	aucune	absent de VIDAL
+SULFATE DE MAGNESIUM DESSECHE	2198	magnésium sulfate
+SULFATE DE SALBUTAMOLE	3114	salbutamol sulfate
+SULFIRAME	3804	sulfirame (monosulfirame) proche du disulfirame : effet antabuse avec l'alcool — à confirmer
+SYNEPHRINE	aucune	synéphrine absente de VIDAL ; ce n'est PAS la phényléphrine
+TAMPON PH 7,4	aucune	tampon, pas une substance
+TARTRATE DE SYNEPHRINE	aucune	synéphrine absente de VIDAL
+TEGUMENTS MUCILAGINEUX PULVERISES DE GRAINES DE PSYLLIUM	4251	psyllium = ispaghul tégument de graine poudre
+TEINTURE D'IPECA	1900	ipéca
+TELAPREVIR	aucune	absent de VIDAL (retiré)
+TELITHROMYCINE	aucune	absent de VIDAL (retirée) : macrolide inhibiteur du CYP3A4, interactions NON couvertes
+TEMAZEPAM	aucune	absent de VIDAL : benzodiazépine, interactions NON couvertes pour ce produit
+TENECTEPLASE GENNOVA	21763	ténectéplase
+TENOATE DE SODIUM	4273	ténoate de sodium : acide ténoïque
+TENOFIR DISOPROXIL	18995	coquille de ténofovir disoproxil
+TENOFOVIR DISPROXIL FUMARATE	18996	coquille de ténofovir disoproxil fumarate
+TERMINALIA BELERICA	aucune	plante absente de VIDAL
+TETRAZEPAM	aucune	absent de VIDAL (retiré)
+THIABENDAZOLE	aucune	absent de VIDAL
+THIAMINE MONONITRATE	3489	thiamine nitrate
+THIAMPHENICOL	aucune	absent de VIDAL
+THIOPENTAL SODIUM	7736	thiopental sodique
+THIOPHENE	4273	thiophène-carboxylate de sodium = ténoate de sodium : acide ténoïque
+THIOPHENECARBOXYLATE DE SODIUM	4273	thiophène-carboxylate de sodium = ténoate de sodium : acide ténoïque
+THIORIDAZINE	aucune	absent de VIDAL (retirée : allongement du QT) — à signaler au pharmacien
+TICARCILLINE	aucune	absent de VIDAL
+TIEMONIUM METHYLE SULFATE	3522	tiémonium méthylsulfate
+TILBROQUINOL	aucune	absent de VIDAL (retiré)
+TILIQUINOL	aucune	absent de VIDAL (retiré)
+TOCOPHEROL PALMITATE	245	alpha-tocophérol
+TOLPERISONE CHLORHYDRATE	aucune	absent de VIDAL
+TOLPERISONE HYDROCHLORIDE	aucune	absent de VIDAL
+TRAMADOL HYDROCHLORIDE	15307	tramadol chlorhydrate
+TRANSTUZUMAB DERUXTECAN	26320	coquille de trastuzumab déruxtécan
+TRATRATE D'ADRENALINE	4798	coquille d'adrénaline tartrate
+TRAVAPROST	21844	coquille de travoprost
+TRI - IODOTHYRONINE	5290	triiodothyronine = liothyronine
+TRIBENOSIDE	aucune	absent de VIDAL
+TRIFLUOPERAZINE	aucune	absent de VIDAL : neuroleptique, interactions NON couvertes
+TRIMETOPRIME	3582	coquille de triméthoprime
+TRIPTORELINE PAMOATE	15232	triptoréline pamoate = embonate
+TRITOQUALINE	aucune	absent de VIDAL
+TROLAMINE PURE	3597	trolamine
+TULLE AVEC CORTICOIDES	aucune	pansement, composition non précisée
+TULLE GRAS	aucune	pansement, composition non précisée
+TULLE GRAS AVEC ANTIBIOTIQUE	aucune	pansement, composition non précisée
+TULLE GRAS AVEC CORTICOIDES	aucune	pansement, composition non précisée
+UDENAFIL	aucune	absent de VIDAL : inhibiteur de la PDE5, interaction majeure avec les dérivés nitrés NON couverte
+VACCIN ANTI ROUGEOLEUX VIVANT ATTENUE LYOPHILISE	3710	virus vivants atténués de la rougeole
+VACCIN ANTI-HEPATITE B = ANTIGENE DE SURFACE RECOMBINANT DE L' L'HEPATITE B	18731	antigène de surface recombinant du virus de l'hépatite B
+VACCIN GRIPPAL INACTIVE A VIRION FRAGMENTE	3627	virus grippal inactivé, fragmenté
+VACCIN GRIPPAL QUADRIVALENT INACTIVE À VIRION FRAGMENTE	3627	virus grippal inactivé, fragmenté
+VACCIN MENINGOCOCCIQUE CONJUGUE DES GROUPES A,C,W ET Y	100270	Neisseria meningitidis A, C, W135, Y conjugué à l'anatoxine tétanique — vérifier la protéine de conjugaison
+VACCIN PAPILLOMAVIRUS HUMAIN RECOMBINANT,ADSORBE	22852+22853	protéines L1 HPV types 16 et 18 — vérifier la valence du vaccin
+VACCIN PNEUMOCOCCIQUE POLYOSIDIQUE	23279	polyoside pneumococcique
+VACCIN POUR LA PREVENTION DU CORONAVIRUS COVID-19	100028	SARS-CoV-2 — vaccin, type non précisé
+VANCOMYCINE HYDROCHLRIDE	3656	coquille de vancomycine chlorhydrate
+VARDENAFIL HYDROCHLORIDE TRIHYDRATE	22590	vardénafil chlorhydrate trihydrate
+VASELINE SALICYLEE	3658+115	deux substances : vaseline + acide salicylique
+VECURONIUM	aucune	absent de VIDAL
+VECURONIUM BROMURE	aucune	absent de VIDAL
+VERALIPRIDE	aucune	absent de VIDAL (retiré)
+VERATOL	3669	coquille de vératrol
+VIATAMINE E	245	coquille de vitamine E = alpha-tocophérol
+VICTORIA	aucune	fragment du nom d'une souche grippale
+VIDAGLIPTINE	23071	coquille de vildagliptine
+VIRUS POLIOMYELITIQUE TYPE 1 , TYPE 2 , TYPE 3	3635+3636+3637	virus poliomyélitiques inactivés types 1, 2 et 3
+VITAMINE H	588	vitamine H = biotine
+ZINGIBER OFFICINAL	aucune	gingembre absent de VIDAL
+ZIPRASIDONE	24454	ziprasidone chlorhydrate monohydrate

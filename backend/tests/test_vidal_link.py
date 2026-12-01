@@ -62,6 +62,14 @@ def test_components_decoupe_associations_sels_et_parentheses():
     assert components("ACETYLSALICYLATE DE DL LYSINE EXPRIME EN ACIDE ACETYLSALICYLIQUE") == ["ACIDE ACETYLSALICYLIQUE"]
     assert components("FACTEUR X (F.C.E. HUM. REC.)") == ["FACTEUR X"]
     assert components("A + B") == ["A", "B"]
+    assert components("ABACAVIR SULFATE EXPERIME EN ABACAVIR") == ["ABACAVIR"]
+    assert components("ACEBUTOLOL SOUS FORME DE CHLORHYDRATE D'ACEBUTOLOL") == ["ACEBUTOLOL"]
+    assert components("AMOXICILLINE/ACIDE CLAVULANIQUE RAPPORT 8/1") == ["AMOXICILLINE", "ACIDE CLAVULANIQUE"]
+    assert components("ACIDE FUSIDIQUE OU FUSIDATE DE SODIUM SEL") == ["ACIDE FUSIDIQUE"]
+    assert components("APRPITANT 80MG/APREPITANT 125MG") == ["APRPITANT", "APREPITANT"]
+    assert components("QTE CORRESPONDANT EN AZELASTINE BASE") == ["AZELASTINE"]
+    assert components("RUPATADINE S/F FUMARATE") == ["RUPATADINE"]
+    assert components("SOUS FORME DE ACETYLSALICYLATE DE DL-LYSINE") == ["ACETYLSALICYLATE DE DL-LYSINE"]
 
 
 def test_liaison_sure_par_nom_synonyme_et_ordre_des_mots(tmp_path):
@@ -158,3 +166,16 @@ def test_proposition_de_claude_ne_vaut_pas_validation(tmp_path):
     assert resume["propose"] == 1 and resume["valide"] == 0
     comp = yaml.safe_load(out.read_text(encoding="utf-8"))["dci"][0]["composants"][0]
     assert comp["statut"] == "propose" and comp["raison"] == "forme anglaise de darbépoétine"
+
+
+def test_choix_a_plusieurs_molecules(tmp_path):
+    idx = VidalIndex.load(vidal_db(tmp_path / "v.db"))
+    out = tmp_path / "liaison.yaml"
+    dcis = {"MOLECULE INVENTEE": ["99 Z 001"]}
+    write_liaison(out, dcis, idx, nomenclature="2026-08", choix={})
+    doc = yaml.safe_load(out.read_text(encoding="utf-8"))
+    doc["dci"][0]["composants"][0].update(choix="310+400", par="imad", le="2026-12-01")
+    out.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    write_liaison(out, dcis, idx, nomenclature="2026-08", choix=load_choices(out))
+    comp = yaml.safe_load(out.read_text(encoding="utf-8"))["dci"][0]["composants"][0]
+    assert comp["molecule"]["id"] == 310 and comp["autres_molecules"] == [{"id": 400, "nom": "acide clavulanique"}]

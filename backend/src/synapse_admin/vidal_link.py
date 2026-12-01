@@ -29,7 +29,7 @@ SELS = {"chlorhydrate", "hydrochloride", "hcl", "sulfate", "sulphate", "maleate"
         "mesilate", "mesylate", "besilate", "besylate", "fumarate", "tartrate", "citrate", "phosphate", "succinate",
         "bromhydrate", "hydrobromide", "monohydrate", "dihydrate", "trihydrate", "hemihydrate", "anhydre", "base",
         "nitrate", "lactate", "gluconate", "chlorure", "bromure", "iodure", "oxalate", "malate", "hyclate",
-        "monosodique", "trometamol", "lysine", "dl", "arginine", "pivalate"}
+        "monosodique", "trometamol", "dl", "pivalate", "sel", "trihydratee", "monohydratee", "anhydrique", "colloidal"}
 SEUIL_APPROCHE = 90
 STATUTS = ("introuvable", "a_verifier", "propose", "valide", "sur")
 
@@ -42,16 +42,36 @@ def key(s: str) -> frozenset[str]:
     return frozenset(t for t in norm(s).split() if t not in STOP)
 
 
+def _nettoyer(part: str) -> str:
+    """Retire d'un composant ce qui n'est pas le nom de la substance (forme du sel, dosage, ratio…)."""
+    m = re.search(r"\bEXP[EÉ]?RIM\w* EN\b(.*)", part)                     # « X EXPRIME EN Y » (et la coquille EXPERIME)
+    if m and m.group(1).strip():
+        part = m.group(1)
+    m = re.search(r"\bQTE CORRESPONDANT\w* EN\b(.*)", part)
+    if m and m.group(1).strip():
+        part = m.group(1)
+    m = re.match(r"\s*SOUS FORME(?: DE| D'| D )?\s*(.*)", part)               # composant qui commence par « SOUS FORME DE »
+    if m:
+        part = m.group(1)
+    else:
+        part = re.split(r"\bSOUS FORME\b", part)[0]                         # « X SOUS FORME DE SEL » → X
+    part = re.split(r"\s+OU\s+", part)[0]                                  # alternatives : la première
+    part = re.sub(r"\bRAPPORT\b.*", " ", part)
+    part = re.sub(r"\b\d+(?:[.,]\d+)?\s*(?:MG|G|ΜG|µG|MCG|UI|ML|%)\b", " ", part)
+    part = re.sub(r"\bBASE\b", " ", part)
+    part = re.sub(r"[*:]+", " ", part)
+    return " ".join(part.split()).strip(" ,.-")
+
+
 def components(dci: str) -> list[str]:
     """Découpe une DCI algérienne en composants ; « X EXPRIME EN Y » garde Y (la substance de référence)."""
     s = re.sub(r"\([^)]*\)", " ", " ".join(dci.upper().split()))
+    s = re.sub(r"\bS\s*/\s*F\b", " SOUS FORME ", s)                           # « S/F » = sous forme
+    s = re.sub(r"(\d)\s*/\s*(\d)", r"\1÷\2", s)                              # « 8/1 » n'est pas une association
     out = []
     for part in re.split(r"\s*[/+]\s*", s):
-        m = re.search(r"\bEXPRIM[EÉ]E?S? EN\b(.*)", part)
-        if m and m.group(1).strip():
-            part = m.group(1)
-        part = " ".join(part.split())
-        if part:
+        part = _nettoyer(part.replace("÷", "/"))
+        if part and not re.fullmatch(r"[\d\s/.,]+", part):
             out.append(part)
     return out
 
@@ -71,6 +91,7 @@ class Composant:
     molecule: Molecule | None
     base: Molecule | None
     candidats: list[tuple[Molecule, int]] = field(default_factory=list)  # (molécule, score 0–100)
+    autres: list[Molecule] = field(default_factory=list)  # composant qui regroupe plusieurs substances (choix « a+b »)
 
     @property
     def molecule_id(self) -> int | None:
@@ -195,16 +216,20 @@ def _appliquer(c: Composant, decision: dict, dci: str, idx: VidalIndex) -> Compo
     statut = "propose" if str(decision["par"]).strip().lower().startswith("claude") else "valide"
     if choix == "aucune":
         return Composant(c.texte, statut, "decision", None, None, c.candidats)
-    if re.fullmatch(r"m\d+", choix):
-        n = int(choix[1:])
-        if not 1 <= n <= len(c.candidats):
-            raise ValueError(f"{dci} / {c.texte} : choix « {choix} » inconnu (candidats m1–m{len(c.candidats)})")
-        mol = c.candidats[n - 1][0]
-    elif choix.isdigit() and int(choix) in idx.molecules:
-        mol = idx.molecules[int(choix)]
-    else:
-        raise ValueError(f"{dci} / {c.texte} : choix « {choix} » invalide (m1…, aucune, ou un moleculeId VIDAL)")
-    return Composant(c.texte, statut, "decision", mol, idx.molecules.get(mol.base_id, mol), c.candidats)
+    mols = []
+    for morceau in (m.strip() for m in choix.split("+")):
+        if re.fullmatch(r"m\d+", morceau):
+            n = int(morceau[1:])
+            if not 1 <= n <= len(c.candidats):
+                raise ValueError(f"{dci} / {c.texte} : choix « {morceau} » inconnu (candidats m1–m{len(c.candidats)})")
+            mols.append(c.candidats[n - 1][0])
+        elif morceau.isdigit() and int(morceau) in idx.molecules:
+            mols.append(idx.molecules[int(morceau)])
+        else:
+            raise ValueError(f"{dci} / {c.texte} : choix « {morceau} » invalide "
+                             "(m1…, aucune, un moleculeId VIDAL, ou plusieurs ids séparés par +)")
+    mol = mols[0]
+    return Composant(c.texte, statut, "decision", mol, idx.molecules.get(mol.base_id, mol), c.candidats, mols[1:])
 
 
 def _statut_dci(comps: list[Composant]) -> str:
@@ -233,6 +258,8 @@ def write_liaison(path: Path, dcis: dict[str, list[str]], idx: VidalIndex, nomen
             d = {"texte": c.texte, "statut": c.statut, "methode": c.methode, "molecule": _mol(c.molecule)}
             if c.base and c.molecule and c.base.id != c.molecule.id:
                 d["base"] = _mol(c.base)
+            if c.autres:
+                d["autres_molecules"] = [_mol(m) for m in c.autres]
             if c.statut != "sur":
                 d["candidats"] = [{"ref": f"m{i}", "id": m.id, "nom": m.nom, "score": s}
                                   for i, (m, s) in enumerate(c.candidats, 1)]
@@ -246,7 +273,7 @@ def write_liaison(path: Path, dcis: dict[str, list[str]], idx: VidalIndex, nomen
             cs.append(d)
         doc_dci.append({"dci": dci, "codes_dci": codes, "statut": statut, "composants": cs})
     entete = ("# Liaison DCI algériennes → molécules VIDAL. Pour chaque composant à vérifier ou introuvable :\n"
-              "# choix = m1 | m2 | m3 (un candidat), un moleculeId VIDAL, ou « aucune » ; par = votre nom ; le = AAAA-MM-JJ ; raison (facultatif).\n"
+              "# choix = m1 | m2 | m3 (un candidat), un moleculeId VIDAL, plusieurs ids « 5902+2202 », ou « aucune » ; par = votre nom ; le = AAAA-MM-JJ ; raison (facultatif).\n"
               "# Une proposition de Claude (par: claude …) reste « propose » : la valider = remplacer `par` par votre nom.\n"
               "# Relancer `synapse-admin vidal lier` : les décisions sont conservées.\n")
     doc = {"vidal": idx.info, "nomenclature": nomenclature, "resume": resume, "dci": doc_dci}
