@@ -65,7 +65,7 @@ sudo apt update && sudo apt install -y caddy
 Configuration :
 
 ```bash
-caddy validate --config deploy/Caddyfile --adapter caddyfile         # doit finir par « Valid configuration »
+caddy validate --config deploy/Caddyfile --adapter caddyfile         # sans sudo ; doit finir par « Valid configuration »
 sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```

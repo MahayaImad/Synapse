@@ -23,10 +23,5 @@ mahaya.ddns.me {
 		-Server
 	}
 
-	log {
-		output file /var/log/caddy/synapse.log {
-			roll_size 10MiB
-			roll_keep 5
-		}
-	}
+	# Pas de journal d'accès (rien n'est conservé sur les requêtes) ; erreurs de Caddy : journalctl -u caddy
 }
