@@ -69,6 +69,8 @@ def voie_de_produit(forme: str | None, dci: str | None) -> str | None:
         return "buccale"
     if "DIALYSE" in d or "HEMODIAL" in d:                 # concentrés et solutions de dialyse
         return "parenterale"
+    if re.search(r"\bLAIT\b", d):                         # laits infantiles en « PDRE »
+        return "orale"
     return voie_de_forme(forme)
 
 

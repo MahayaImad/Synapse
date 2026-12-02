@@ -119,7 +119,7 @@ PRODUITS = [  # id, marque, dci, code_dci, dosage, forme
     ("p8", "NIMESIL", "NIMESULIDE", "03 B 001", "100MG", "COMP."),
     ("p9", "DOLONIM", "PARACETAMOL/NIMESULIDE", "03 B 002", "500MG/100MG", "COMP."),
     ("p10", "SALBUX", "SALBUTAMOL", "20 A 009", "4MG", "PRESENTATION X"),
-    ("p11", "PARALIQ", "PARACETAMOL", "03 A 010", "500MG", "SOL."),
+    ("p11", "PARALIQ", "PARACETAMOL", "03 A 010", "500MG", "PRESENTATION Y"),
     ("p12", "AMOXIPARA", "AMOXICILLINE/PARACETAMOL", "13 A 099", "500MG/500MG", "COMP."),
     ("p13", "CLONAPRIME", "CLOMIPRAMINE CHLORHYDRATE", "16 A 001", "10MG", "COMPRIME PELLICULE"),
     ("p14", "AMOXIL", "AMOXICILLINE TRIHYDRATEE", "13 A 003", "500MG", "GLES."),
@@ -213,7 +213,7 @@ def test_publication_statuts(base):
     assert p["p8"][3:] == ("aucun", "NIMESULIDE")
     assert p["p9"][2:] == ("composants", "partiel", "NIMESULIDE")
     assert p["p10"][1:3] == ("a_verifier", "voie_inconnue")                     # orale ou inhalée ?
-    assert p["p11"][:3] == ("orale", "sur", "voie_unique")                      # SOL. : un seul groupe, oral
+    assert p["p11"][:3] == ("orale", "sur", "voie_unique")                      # voie inconnue : un seul groupe, oral
     assert p["p12"][1:3] == ("sur", "composants")
     classes = lambda pid: {k for (k,) in c.execute("SELECT classe_id FROM produit_classe WHERE produit_id=?", (pid,))}
     assert classes("p5") == {140, 141, 900}
@@ -352,3 +352,5 @@ def test_voie_corrigee_par_la_dci():
     assert voie_de_produit("GEL", "LIDOCAINE VISQUEUSE") == "buccale"
     assert voie_de_produit("GEL", "ADAPALENE") == "cutanee"
     assert voie_de_produit("SOL.", "CONCENTRE ACIDE POUR HEMODIALYSE") == "parenterale"
+    assert voie_de_produit("PDRE", "LAIT SPECIAL PREMATURES") == "orale"
+    assert voie_de_produit("PDRE", "EXTRAIT DE CENTELLA ASIATICA") == "cutanee"
