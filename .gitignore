@@ -134,3 +134,5 @@ vidal_db/
 *.db
 .pytest_cache/
 __pycache__/
+nomenclature/vidal/analyse-*.sqlite
+nomenclature/vidal/*.tmp

@@ -200,3 +200,75 @@ def vidal_valider(ctx: typer.Context,
     typer.echo(f"{n} proposition(s) {'à valider (simulation)' if simulation else 'validée(s)'} au nom de {par}.")
     if not simulation:
         typer.echo("Relancer `synapse-admin vidal lier` pour recalculer les statuts.")
+
+
+@vidal_app.command("publier")
+def vidal_publier(ctx: typer.Context,
+                  vidal: Path = typer.Option(..., "--vidal", exists=True, dir_okay=False, help="vidalmobile.db (lecture seule)"),
+                  nomenclature: Path = typer.Option(None, "--nomenclature", help="Publication SQLite (défaut : la plus récente)"),
+                  liaison: Path = typer.Option(None, "--liaison", help="Liaison DCI (défaut : <workdir>/vidal/liaison-dci.yaml)"),
+                  decisions: Path = typer.Option(None, "--decisions", help="Décisions produits (défaut : <workdir>/vidal/decisions-produits.yaml)"),
+                  sortie: Path = typer.Option(None, "--sortie", help="Fichier d'analyse (défaut : <workdir>/vidal/analyse-<nomenclature>-vidal-<livraison>.sqlite)")):
+    """Construit le fichier SQLite d'analyse des interactions (serveur seulement : contenu VIDAL)."""
+    from .vidal_analyse import IndexGroupes, publier
+    workdir = ctx.obj["workdir"]
+    if nomenclature is None:
+        pubs = sorted((workdir / "publications").glob("nomenclature-*.sqlite"))
+        if not pubs:
+            _fail(f"aucune publication dans {workdir / 'publications'} : préciser --nomenclature")
+        nomenclature = pubs[-1]
+    liaison = _liaison_par_defaut(ctx, liaison)
+    decisions = decisions or workdir / "vidal" / "decisions-produits.yaml"
+    if sortie is None:
+        import sqlite3
+        version = dict(sqlite3.connect(f"file:{nomenclature}?mode=ro", uri=True).execute("SELECT * FROM meta")).get("version", "x")
+        sortie = workdir / "vidal" / f"analyse-{version}-vidal-{IndexGroupes.load(vidal).info.get('livraison')}.sqlite"
+    sortie.parent.mkdir(parents=True, exist_ok=True)
+    r = publier(vidal, nomenclature, liaison, decisions, sortie)
+    typer.echo(f"{r['produits']} produits — sûrs : {r['sur']}   validés : {r['valide']}   proposés : {r['propose']}   "
+               f"à vérifier : {r['a_verifier']}")
+    typer.echo(f"  couverture VIDAL : complète {r['complet']}   partielle {r['partiel']}   aucune {r['aucun']}")
+    typer.echo(f"Fichier d'analyse : {sortie}")
+    typer.echo(f"Produits à vérifier : {sortie.parent / 'produits-a-verifier.tsv'}")
+
+
+@app.command("analyse")
+def analyse_cmd(produits: list[str] = typer.Argument(..., help="Identifiants de produits, ou marque (+ dosage) à chercher"),
+                base: Path = typer.Option(..., "--base", exists=True, dir_okay=False, help="Fichier d'analyse publié")):
+    """Interactions entre des produits (test en ligne de commande ; l'API viendra au jalon suivant)."""
+    import sqlite3
+    from .normalize import strip_accents
+    from .vidal_analyse import analyser
+    c = sqlite3.connect(f"file:{base}?mode=ro", uri=True)
+    ids = []
+    for p in produits:
+        if c.execute("SELECT 1 FROM produit WHERE id=?", (p,)).fetchone():
+            ids.append(p)
+            continue
+        mots = strip_accents(p).upper().split()
+        trouves = [r for r in c.execute("SELECT id, marque, dosage, forme FROM produit ORDER BY marque")
+                   if all(m in strip_accents(" ".join(str(v or "") for v in r[1:])).upper() for m in mots)]
+        if not trouves:
+            typer.echo(f"« {p} » : aucun produit trouvé")
+            continue
+        typer.echo(f"« {p} » → {trouves[0][1]} {trouves[0][2]} {trouves[0][3]} ({len(trouves)} correspondance(s))")
+        ids.append(trouves[0][0])
+    c.close()
+    a = analyser(base, ids)
+    typer.echo(f"\nSource : {a.source}")
+    if not a.alertes:
+        typer.echo("Aucune interaction trouvée entre les produits vérifiables.")
+    for al in a.alertes:
+        typer.secho(f"\n[{al.gravite}] {al.libelle.upper()} — {al.marque_a} × {al.marque_b}", bold=True)
+        typer.echo(f"  Classes : {' / '.join(al.classes)}")
+        typer.echo(f"  Risque : {al.risque}")
+        if al.conduite:
+            typer.echo(f"  Conduite à tenir : {al.conduite}")
+        if al.liaison_a_verifier:
+            typer.echo("  (liaison VIDAL de l'un des produits à vérifier)")
+    for n in a.non_verifiables:
+        detail = f" — absent de VIDAL : {', '.join(n.manquants)}" if n.manquants else ""
+        typer.secho(f"\n{n.marque} : interactions non vérifiables ({n.couverture}){detail}", fg=typer.colors.YELLOW)
+    for i in a.inconnus:
+        typer.echo(f"\n{i} : produit inconnu dans ce fichier d'analyse")
+    typer.echo("\nOutil d'aide : la décision reste au pharmacien.")
