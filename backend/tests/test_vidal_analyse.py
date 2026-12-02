@@ -22,6 +22,10 @@ MOLECULES = [  # id, nom, sans accent, base
     (1021, "clomipramine chlorhydrate", "clomipramine chlorhydrate", 1020), (1020, "clomipramine", "clomipramine", 1020),
     (312, "amoxicilline trihydrate", "amoxicilline trihydrate", None),         # base vide dans VIDAL
     (2812, "piroxicam", "piroxicam", 2812),
+    (3330, "spironolactone", "spironolactone", 3330),
+    (3334, "spironolactone micronisée", "spironolactone micronisee", None),   # base vide dans VIDAL
+    (6728, "chlorphénamine", "chlorphenamine", 6728),
+    (26, "acide ascorbique", "acide ascorbique", 26),                          # aucun groupe dans la mini-base
 ]
 GROUPES = [  # id, nom, [(molécule, quantité, unité)], classes
     (1, "amoxicilline * 1 g ; voie orale ; cp", [(310, 1, "g")], [101, 900]),
@@ -39,11 +43,15 @@ GROUPES = [  # id, nom, [(molécule, quantité, unité)], classes
     (12, "clomipramine (chlorhydrate) * 10 mg ; voie orale ; cp", [(1021, 10, "mg")], [170, 900]),
     (13, "amoxicilline (trihydrate) * 500 mg ; voie orale ; gél", [(312, 500, "mg")], [101, 900]),
     (14, "piroxicam * 20 mg ; voie orale ; gél", [(2812, 20, "mg")], [180, 900, 181]),
+    (15, "spironolactone * 75 mg ; voie orale ; cp", [(3330, 75, "mg")], [190, 900]),
+    (16, "chlorphénamine * 2 mg + paracétamol * 500 mg ; voie orale ; cp", [(6728, 2, "mg"), (2649, 500, "mg")],
+     [160, 200, 900]),
 ]
 CLASSES = {101: "Pénicillines", 110: "Bêta-2 mimétiques (voie orale)", 120: "Antivitamines K",
            130: "Macrolides (sauf spiramycine)", 131: "Inhibiteurs puissants du CYP3A4", 140: "Antiagrégants plaquettaires",
            141: "Acide acétylsalicylique (doses antalgiques)", 150: "Glucocorticoïdes (voie systémique)",
-           160: "Paracétamol", 180: "Anti-inflammatoires non stéroïdiens", 181: "Piroxicam (voie orale)", 170: "Antidépresseurs imipraminiques", 900: "Médicaments administrés par voie orale"}
+           160: "Paracétamol", 180: "Anti-inflammatoires non stéroïdiens", 190: "Diurétiques épargneurs de potassium",
+           200: "Médicaments atropiniques", 181: "Piroxicam (voie orale)", 170: "Antidépresseurs imipraminiques", 900: "Médicaments administrés par voie orale"}
 INTERACTIONS = [  # id, classe 1, classe 2, risque, conduite, gravité — écrites dans les deux sens comme VIDAL
     (1, 120, 130, "Augmentation de l'effet de l'antivitamine K et du risque hémorragique.", None, 30),
     (2, 120, 140, "Augmentation du risque hémorragique.", "Contrôle plus fréquent de l'INR.", 20),
@@ -96,6 +104,9 @@ LIAISON = {
     "CLOMIPRAMINE CHLORHYDRATE": [("CLOMIPRAMINE CHLORHYDRATE", [1021])],       # la liaison DCI donne le SEL
     "AMOXICILLINE TRIHYDRATEE": [("AMOXICILLINE TRIHYDRATEE", [312])],
     "PIROXICAM": [("PIROXICAM", [2812])],
+    "SPIRONOLACTONE MICRONISEE": [("SPIRONOLACTONE MICRONISEE", [3334])],
+    "PARACETAMOL/CHLORPHENAMINE MALEATE/ACIDE ASCORBIQUE": [("PARACETAMOL", [2649]), ("CHLORPHENAMINE MALEATE", [6728]),
+                                                            ("ACIDE ASCORBIQUE", [26])],
 }
 PRODUITS = [  # id, marque, dci, code_dci, dosage, forme
     ("p1", "AUGMENTIN", "AMOXICILLINE/ACIDE CLAVULANIQUE", "13 A 001", "1G/125MG", "PDRE. P. SUSP. BUV. EN SACHET"),
@@ -113,6 +124,8 @@ PRODUITS = [  # id, marque, dci, code_dci, dosage, forme
     ("p13", "CLONAPRIME", "CLOMIPRAMINE CHLORHYDRATE", "16 A 001", "10MG", "COMPRIME PELLICULE"),
     ("p14", "AMOXIL", "AMOXICILLINE TRIHYDRATEE", "13 A 003", "500MG", "GLES."),
     ("p15", "FELDENE", "PIROXICAM", "03 C 001", "20MG", "SUPPO."),
+    ("p16", "ALDACTONE", "SPIRONOLACTONE MICRONISEE", "06 D 001", "75MG", "COMPRIME PELLICULE SECABLE"),
+    ("p17", "NOFEB", "PARACETAMOL/CHLORPHENAMINE MALEATE/ACIDE ASCORBIQUE", "22 A 001", "240MG/3,2MG/100MG", "GLES."),
 ]
 
 
@@ -204,10 +217,10 @@ def test_publication_statuts(base):
     classes = lambda pid: {k for (k,) in c.execute("SELECT classe_id FROM produit_classe WHERE produit_id=?", (pid,))}
     assert classes("p5") == {140, 141, 900}
     assert classes("p12") == {101, 160, 900}
-    assert resume["produits"] == 15 and resume["a_verifier"] == 3
+    assert resume["produits"] == 17 and resume["a_verifier"] == 4
     meta = dict(c.execute("SELECT cle, valeur FROM meta"))
     assert meta["vidal_livraison"] == "999" and meta["nomenclature"] == "2026-08"
-    assert (sortie.parent / "produits-a-verifier.tsv").read_text(encoding="utf-8").count("\n") == 4
+    assert (sortie.parent / "produits-a-verifier.tsv").read_text(encoding="utf-8").count("\n") == 5
 
 
 def test_decision_administrateur(tmp_path):
@@ -264,7 +277,7 @@ def test_cli_publier_et_analyser(tmp_path):
     r = CliRunner().invoke(app, ["vidal", "publier", "--vidal", str(v), "--nomenclature", str(n), "--liaison", str(l),
                                  "--sortie", str(sortie)])
     assert r.exit_code == 0, r.output
-    assert "15 produits" in r.output
+    assert "17 produits" in r.output
     r = CliRunner().invoke(app, ["analyse", "p2", "p3", "p8", "--base", str(sortie)])
     assert r.exit_code == 0, r.output
     assert "ASSOCIATION DÉCONSEILLÉE" in r.output and "COUMADINE" in r.output and "ZECLAR" in r.output
@@ -313,3 +326,13 @@ def test_classe_compatible():
     assert classe_compatible("Sympathomimétiques alpha et bêta (voie IM et IV)", "parenterale")
     assert not classe_compatible("Sympathomimétiques alpha et bêta (voie IM et IV)", "dentaire")
     assert classe_compatible("Adrénaline (voie bucco-dentaire et sous-cutanée)", "dentaire")
+
+
+def test_micronisee_et_molecule_seulement_en_association(base):
+    sortie, _ = base
+    c = sqlite3.connect(sortie)
+    assert c.execute("SELECT statut, methode FROM produit WHERE id='p16'").fetchone() == ("sur", "composition")
+    assert c.execute("SELECT statut, methode FROM produit WHERE id='p17'").fetchone() == (
+        "a_verifier", "composants_approches")
+    classes = {k for (k,) in c.execute("SELECT classe_id FROM produit_classe WHERE produit_id='p17'")}
+    assert {160, 200} <= classes          # paracétamol seul + classes de la chlorphénamine (vue en association)

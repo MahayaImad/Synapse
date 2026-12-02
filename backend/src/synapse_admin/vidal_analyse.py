@@ -125,6 +125,12 @@ class Interaction:
     conduite: str
 
 
+# Mots d'état physique ou d'hydratation à retirer pour retrouver la molécule de base (VIDAL ne la donne pas toujours).
+_ETATS = {"micronise", "micronisee", "micronises", "micronisees", "monohydrate", "dihydrate", "trihydrate",
+          "tetrahydrate", "pentahydrate", "hexahydrate", "heptahydrate", "sesquihydrate", "hemipentahydrate",
+          "hemihydrate", "hydrate", "anhydre", "enrobe", "enrobee", "cristallise", "cristallisee", "sel"}
+
+
 def _bases(rows: list[tuple[int, str, int | None]]) -> dict[int, int]:
     """Molécule → molécule de base. VIDAL laisse parfois `basemoleculeId` vide pour un sel (« amoxicilline
     trihydrate ») : on retrouve alors la base par le nom, sel retiré, si elle est unique."""
@@ -137,7 +143,7 @@ def _bases(rows: list[tuple[int, str, int | None]]) -> dict[int, int]:
         if b:
             out[mid] = b
             continue
-        sans_sel = frozenset(t for t in key(nom) if t not in SELS)
+        sans_sel = frozenset(t for t in key(nom) if t not in SELS and t not in _ETATS)
         cands = par_nom.get(sans_sel, set()) - {mid} if sans_sel and sans_sel != key(nom) else set()
         out[mid] = next(iter(cands)) if len(cands) == 1 else mid
     for mid in list(out):                                     # base de la base (une fois suffit en pratique)
@@ -151,8 +157,11 @@ class IndexGroupes:
         self.groupes, self.classes, self.interactions, self.info = groupes, classes, interactions, info
         self.base = base or {}
         self.par_composition: dict[frozenset, list[Groupe]] = {}
+        self.par_molecule: dict[int, list[Groupe]] = {}
         for g in groupes.values():
             self.par_composition.setdefault(g.molecules, []).append(g)
+            for m in g.molecules:
+                self.par_molecule.setdefault(m, []).append(g)
 
     @classmethod
     def load(cls, path: Path) -> "IndexGroupes":
@@ -224,10 +233,15 @@ _SYSTEMIQUES = {"orale", "rectale", "parenterale", "sublinguale"}
 _EQUIVALENTES = {v: _SYSTEMIQUES - {v} for v in _SYSTEMIQUES}
 _EQUIVALENTES["parenterale"] = _EQUIVALENTES["parenterale"] | {"dentaire"}
 _EQUIVALENTES["dentaire"] = {"parenterale"}
+_EQUIVALENTES["sublinguale"] = _EQUIVALENTES["sublinguale"] | {"buccale"}
+_EQUIVALENTES["buccale"] = {"sublinguale"}
+_EQUIVALENTES["transdermique"] = {"cutanee"}            # patch de kétoprofène : action locale
 _MOTS_VOIE = {
     "orale": r"orale|per os|systemique", "rectale": r"rectale|systemique", "sublinguale": r"sublinguale|systemique",
     "parenterale": r"parenterale|injectable|\bim\b|\biv\b|intraveineuse|intramusculaire|sous ?cutanee|systemique",
     "dentaire": r"dentaire|sous ?cutanee",
+    "buccale": r"buccale|bucco|sublinguale|systemique", "transdermique": r"transdermique|cutanee|locale",
+    "cutanee": r"cutanee|locale",
 }
 
 
@@ -277,16 +291,37 @@ def lier_produit(molecules: list[int], manquants: list[str], dosage: str | None,
     # Pas de groupe de même composition (ou produit partiel) : classes de chaque molécule seule, même voie.
     if voie is None:
         return LiaisonProduit(None, "a_verifier", "voie_inconnue", frozenset(), [], couverture, manquants)
-    classes, groupes, statut = set(), [], "sur"
+    classes, groupes, statut, approche, introuvables = set(), [], "sur", False, 0
+    filtre = lambda ks: {k for k in ks if classe_compatible(index.classes.get(k, ""), voie)}
     for m in molecules:
         seuls = _compatibles(index.par_composition.get(frozenset({m}), []), voie)
-        if not seuls:
-            return LiaisonProduit(voie, "a_verifier", "aucun_groupe", frozenset(classes), groupes, couverture, manquants)
-        if len(_par_classes(seuls)) > 1:
-            statut = "a_verifier"
-        for g in seuls:
-            classes |= g.classes
-            groupes.append(g.id)
+        if seuls:
+            if len(_par_classes(seuls)) > 1:
+                statut = "a_verifier"
+            for g in seuls:
+                classes |= g.classes
+                groupes.append(g.id)
+            continue
+        approche = True
+        eq = [g for g in index.par_composition.get(frozenset({m}), []) if g.voies & _EQUIVALENTES.get(voie, set())]
+        if eq:                                                   # molécule seule, voie équivalente
+            for g in eq:
+                classes |= filtre(g.classes)
+                groupes.append(g.id)
+            continue
+        # Dernier recours : la molécule n'existe qu'en association chez VIDAL → classes communes à ces groupes.
+        voies_ok = {voie} | _EQUIVALENTES.get(voie, set())
+        contenant = [g for g in index.par_molecule.get(m, []) if g.voies & voies_ok]
+        if contenant:
+            classes |= set.intersection(*(filtre(g.classes) for g in contenant))
+            groupes.extend(g.id for g in contenant[:5])
+        else:
+            introuvables += 1
+    if introuvables == len(molecules):
+        return LiaisonProduit(voie, "a_verifier", "aucun_groupe", frozenset(), [], couverture, manquants)
+    if approche or introuvables:
+        return LiaisonProduit(voie, "a_verifier", "composants_approches", frozenset(classes), groupes, couverture,
+                              manquants)
     return LiaisonProduit(voie, statut, "composants" if statut == "sur" else "union", frozenset(classes), groupes,
                           couverture, manquants)
 
