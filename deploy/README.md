@@ -50,6 +50,24 @@ curl -s localhost:8100/v1/sante                                      # → {"sta
 Journaux : `journalctl -u synapse-api -f` · arrêt : `sudo systemctl stop synapse-api` ·
 après un `git pull` qui change le code : `sudo systemctl restart synapse-api`.
 
+## 4 bis. Mode réseau local (pilote, sans Internet)
+
+Tant que le serveur n'est pas joignable depuis Internet (ports entrants bloqués par le fournisseur d'accès ou IP
+partagée), l'API est servie **sur le réseau local seulement** : téléphones et PC sur le même Wi-Fi que le serveur,
+adresse `http://192.168.100.33:8100`. Sans HTTPS : la clé circule en clair sur le Wi-Fi local, à n'utiliser que sur
+un réseau de confiance (pas de Wi-Fi public). Aucune redirection de port sur la box.
+
+```bash
+echo "SYNAPSE_API_HOTE=0.0.0.0" >> ~/.config/synapse/api.env
+sudo ufw delete allow 8100/tcp 2>/dev/null; sudo ufw allow from 192.168.100.0/24 to any port 8100 proto tcp
+sudo systemctl restart synapse-api && sudo systemctl stop caddy && sudo systemctl disable caddy
+curl -s http://192.168.100.33:8100/v1/sante                          # depuis le serveur ou un PC du réseau
+```
+
+Supprimer aussi, dans la box, toute redirection des ports 8100, 80 et 443. Retour au mode Internet (Caddy) :
+retirer la ligne `SYNAPSE_API_HOTE` d'`api.env`, `sudo ufw delete allow from 192.168.100.0/24 to any port 8100 proto tcp`,
+`sudo systemctl restart synapse-api && sudo systemctl enable --now caddy`.
+
 ## 5. Caddy
 
 Installation (dépôt officiel, voir https://caddyserver.com/docs/install) :
