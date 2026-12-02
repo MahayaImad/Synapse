@@ -19,6 +19,8 @@ MOLECULES = [  # id, nom, sans accent, base
     (5000, "warfarine", "warfarine", 5000), (5001, "warfarine sodique", "warfarine sodique", 5000),
     (4601, "clarithromycine", "clarithromycine", 4601), (561, "bétaméthasone", "betamethasone", 561),
     (2649, "paracétamol", "paracetamol", 2649),
+    (1021, "clomipramine chlorhydrate", "clomipramine chlorhydrate", 1020), (1020, "clomipramine", "clomipramine", 1020),
+    (312, "amoxicilline trihydrate", "amoxicilline trihydrate", None),         # base vide dans VIDAL
 ]
 GROUPES = [  # id, nom, [(molécule, quantité, unité)], classes
     (1, "amoxicilline * 1 g ; voie orale ; cp", [(310, 1, "g")], [101, 900]),
@@ -33,11 +35,13 @@ GROUPES = [  # id, nom, [(molécule, quantité, unité)], classes
     (9, "bétaméthasone * 0,05 % ; voie cutanée ; crème", [(561, 0.05, "%")], []),
     (10, "bétaméthasone * 2 mg ; voie orale ; cp", [(561, 2, "mg")], [150, 900]),
     (11, "paracétamol * 500 mg ; voie orale ; cp", [(2649, 500, "mg")], [160]),
+    (12, "clomipramine (chlorhydrate) * 10 mg ; voie orale ; cp", [(1021, 10, "mg")], [170, 900]),
+    (13, "amoxicilline (trihydrate) * 500 mg ; voie orale ; gél", [(312, 500, "mg")], [101, 900]),
 ]
 CLASSES = {101: "Pénicillines", 110: "Bêta-2 mimétiques (voie orale)", 120: "Antivitamines K",
            130: "Macrolides (sauf spiramycine)", 131: "Inhibiteurs puissants du CYP3A4", 140: "Antiagrégants plaquettaires",
            141: "Acide acétylsalicylique (doses antalgiques)", 150: "Glucocorticoïdes (voie systémique)",
-           160: "Paracétamol", 900: "Médicaments administrés par voie orale"}
+           160: "Paracétamol", 170: "Antidépresseurs imipraminiques", 900: "Médicaments administrés par voie orale"}
 INTERACTIONS = [  # id, classe 1, classe 2, risque, conduite, gravité — écrites dans les deux sens comme VIDAL
     (1, 120, 130, "Augmentation de l'effet de l'antivitamine K et du risque hémorragique.", None, 30),
     (2, 120, 140, "Augmentation du risque hémorragique.", "Contrôle plus fréquent de l'INR.", 20),
@@ -87,6 +91,8 @@ LIAISON = {
     "PARACETAMOL": [("PARACETAMOL", [2649])],
     "SALBUTAMOL": [("SALBUTAMOL", [3112])],
     "AMOXICILLINE/PARACETAMOL": [("AMOXICILLINE", [310]), ("PARACETAMOL", [2649])],
+    "CLOMIPRAMINE CHLORHYDRATE": [("CLOMIPRAMINE CHLORHYDRATE", [1021])],       # la liaison DCI donne le SEL
+    "AMOXICILLINE TRIHYDRATEE": [("AMOXICILLINE TRIHYDRATEE", [312])],
 }
 PRODUITS = [  # id, marque, dci, code_dci, dosage, forme
     ("p1", "AUGMENTIN", "AMOXICILLINE/ACIDE CLAVULANIQUE", "13 A 001", "1G/125MG", "PDRE. P. SUSP. BUV. EN SACHET"),
@@ -101,6 +107,8 @@ PRODUITS = [  # id, marque, dci, code_dci, dosage, forme
     ("p10", "SALBUGEL", "SALBUTAMOL", "20 A 009", "4MG", "GEL"),
     ("p11", "PARALIQ", "PARACETAMOL", "03 A 010", "500MG", "SOL."),
     ("p12", "AMOXIPARA", "AMOXICILLINE/PARACETAMOL", "13 A 099", "500MG/500MG", "COMP."),
+    ("p13", "CLONAPRIME", "CLOMIPRAMINE CHLORHYDRATE", "16 A 001", "10MG", "COMPRIME PELLICULE"),
+    ("p14", "AMOXIL", "AMOXICILLINE TRIHYDRATEE", "13 A 003", "500MG", "GLES."),
 ]
 
 
@@ -192,7 +200,7 @@ def test_publication_statuts(base):
     classes = lambda pid: {k for (k,) in c.execute("SELECT classe_id FROM produit_classe WHERE produit_id=?", (pid,))}
     assert classes("p5") == {140, 141, 900}
     assert classes("p12") == {101, 160, 900}
-    assert resume["produits"] == 12 and resume["a_verifier"] == 2
+    assert resume["produits"] == 14 and resume["a_verifier"] == 2
     meta = dict(c.execute("SELECT cle, valeur FROM meta"))
     assert meta["vidal_livraison"] == "999" and meta["nomenclature"] == "2026-08"
     assert (sortie.parent / "produits-a-verifier.tsv").read_text(encoding="utf-8").count("\n") == 3
@@ -252,7 +260,7 @@ def test_cli_publier_et_analyser(tmp_path):
     r = CliRunner().invoke(app, ["vidal", "publier", "--vidal", str(v), "--nomenclature", str(n), "--liaison", str(l),
                                  "--sortie", str(sortie)])
     assert r.exit_code == 0, r.output
-    assert "12 produits" in r.output
+    assert "14 produits" in r.output
     r = CliRunner().invoke(app, ["analyse", "p2", "p3", "p8", "--base", str(sortie)])
     assert r.exit_code == 0, r.output
     assert "ASSOCIATION DÉCONSEILLÉE" in r.output and "COUMADINE" in r.output and "ZECLAR" in r.output
@@ -274,3 +282,11 @@ def test_cli_analyse_detail(base):
     r = CliRunner().invoke(app, ["analyse", "p2", "p3", "--base", str(sortie), "--detail"])
     assert r.exit_code == 0, r.output
     assert "liaison sur (composition)" in r.output and "Antivitamines K" in r.output
+
+
+def test_sel_de_la_liaison_ramene_a_la_base(base):
+    sortie, _ = base
+    c = sqlite3.connect(sortie)
+    p = {r[0]: r[1:] for r in c.execute("SELECT id, statut, methode FROM produit")}
+    assert p["p13"] == ("sur", "composition")          # clomipramine chlorhydrate → clomipramine
+    assert p["p14"] == ("sur", "composition")          # amoxicilline trihydrate (base vide) → amoxicilline par le nom

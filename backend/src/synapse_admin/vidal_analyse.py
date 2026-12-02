@@ -125,9 +125,31 @@ class Interaction:
     conduite: str
 
 
+def _bases(rows: list[tuple[int, str, int | None]]) -> dict[int, int]:
+    """Molécule → molécule de base. VIDAL laisse parfois `basemoleculeId` vide pour un sel (« amoxicilline
+    trihydrate ») : on retrouve alors la base par le nom, sel retiré, si elle est unique."""
+    from .vidal_link import SELS, key
+    par_nom: dict[frozenset, set[int]] = {}
+    for mid, nom, _ in rows:
+        par_nom.setdefault(key(nom), set()).add(mid)
+    out = {}
+    for mid, nom, b in rows:
+        if b:
+            out[mid] = b
+            continue
+        sans_sel = frozenset(t for t in key(nom) if t not in SELS)
+        cands = par_nom.get(sans_sel, set()) - {mid} if sans_sel and sans_sel != key(nom) else set()
+        out[mid] = next(iter(cands)) if len(cands) == 1 else mid
+    for mid in list(out):                                     # base de la base (une fois suffit en pratique)
+        out[mid] = out.get(out[mid], out[mid])
+    return out
+
+
 class IndexGroupes:
-    def __init__(self, groupes: dict[int, Groupe], classes: dict[int, str], interactions: list[Interaction], info: dict):
+    def __init__(self, groupes: dict[int, Groupe], classes: dict[int, str], interactions: list[Interaction], info: dict,
+                 base: dict[int, int] | None = None):
         self.groupes, self.classes, self.interactions, self.info = groupes, classes, interactions, info
+        self.base = base or {}
         self.par_composition: dict[frozenset, list[Groupe]] = {}
         for g in groupes.values():
             self.par_composition.setdefault(g.molecules, []).append(g)
@@ -136,7 +158,7 @@ class IndexGroupes:
     def load(cls, path: Path) -> "IndexGroupes":
         c = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
         try:
-            base = {mid: (b or mid) for mid, b in c.execute("SELECT moleculeId, basemoleculeId FROM molecule")}
+            base = _bases(c.execute("SELECT moleculeId, name, basemoleculeId FROM molecule").fetchall())
             compo: dict[int, dict[int, tuple[float, str] | None]] = {}
             for gid, mid, qte, unite in c.execute(
                     "SELECT commonNameGroupId, moleculeId, perVolume, perVolumeUnit FROM commonnamegroup_composition"):
@@ -163,7 +185,10 @@ class IndexGroupes:
             row = c.execute("SELECT DateOfData, livraisonNumber FROM database_info").fetchone()
         finally:
             c.close()
-        return cls(groupes, classes, interactions, {"date": row[0], "livraison": row[1]} if row else {})
+        return cls(groupes, classes, interactions, {"date": row[0], "livraison": row[1]} if row else {}, base)
+
+    def molecule_de_base(self, mid: int) -> int:
+        return self.base.get(mid, mid)
 
 
 # --- 3. Liaison produit → classes ----------------------------------------------------------------------------------
@@ -297,7 +322,7 @@ def publier(vidal: Path, nomenclature: Path, liaison: Path, decisions: Path | No
         cle = cle_produit(code, dosage, forme)
         if cle not in cache:
             comps = dci_mols.get(" ".join(str(dci or "").upper().split()), [])
-            mols = [m for _, ms in comps if ms for m in ms]
+            mols = list(dict.fromkeys(index.molecule_de_base(m) for _, ms in comps if ms for m in ms))
             manquants = [t for t, ms in comps if not ms] or ([] if comps else [dci or "?"])
             liaison_p = lier_produit(mols, manquants, dosage, forme, index)
             if cle in decs:
