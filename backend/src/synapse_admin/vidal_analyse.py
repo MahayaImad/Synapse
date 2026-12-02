@@ -32,7 +32,7 @@ _REGLES_VOIE: list[tuple[str, str]] = [
     (r"\bAURI|\bAURC|\bOTIQUE|\bOREILLE", "auriculaire"),
     (r"\bNASAL|\bNAS\b|\bNARINE|\bENDONASAL|\bPULV\w* NAS|\bENDO ?SINU", "nasale"),
     (r"\bINHA|\bNEB\b|\bINTRATRACH|\bENDOTRACHEO|\bAEROSOL|\bAERO\b|\bNEBULIS|\bPOUDRE P INHAL|\bPDRE P INHAL|\bTURBUHALER|\bDISKUS|\bEASYHALER", "inhalee"),
-    (r"\bSUBLING|\bPERLINGU", "sublinguale"),
+    (r"\bSUB ?LING|\bPERLINGU", "sublinguale"),
     (r"\bDENT|\bGINGIV|\bCARPULE", "dentaire"),
     (r"\bBUCC|\bBAIN (?:DE )?BOUCHE|\bCOLLU|\bGARGAR|\bCOLLUTOIRE|\bPASTILLE|\bOROMUQ|\bORO ?PHARYN|\bGOMME A MACHER", "buccale"),
     (r"\bINJ|\bPERF|\bINTRAVEIN|\bINTRAMUSC|\bSOUS CUTAN|\bS ?C\b|\bI ?M\b|\bI ?V\b|\bPARENT|\bSERINGUE|\bSTYLO"
@@ -220,6 +220,26 @@ def _par_classes(groupes: list[Groupe]) -> set[frozenset[int]]:
     return {g.classes for g in groupes}
 
 
+_SYSTEMIQUES = {"orale", "rectale", "parenterale", "sublinguale"}
+_EQUIVALENTES = {v: _SYSTEMIQUES - {v} for v in _SYSTEMIQUES}
+_EQUIVALENTES["parenterale"] = _EQUIVALENTES["parenterale"] | {"dentaire"}
+_EQUIVALENTES["dentaire"] = {"parenterale"}
+_MOTS_VOIE = {
+    "orale": r"orale|per os|systemique", "rectale": r"rectale|systemique", "sublinguale": r"sublinguale|systemique",
+    "parenterale": r"parenterale|injectable|\bim\b|\biv\b|intraveineuse|intramusculaire|sous ?cutanee|systemique",
+    "dentaire": r"dentaire|sous ?cutanee",
+}
+
+
+def classe_compatible(nom: str, voie: str) -> bool:
+    """Une classe qui cite une voie (« Digoxine (voie orale) », « … par voie orale », « (voie IM et IV) ») ne vaut que
+    pour cette voie ; une classe sans voie vaut pour toutes."""
+    n = strip_accents(nom).lower().replace("-", " ")
+    if "voie" not in n:
+        return True
+    return bool(re.search(_MOTS_VOIE.get(voie, re.escape(voie)), n.split("voie", 1)[1]))
+
+
 def lier_produit(molecules: list[int], manquants: list[str], dosage: str | None, forme: str | None,
                  index: IndexGroupes) -> LiaisonProduit:
     voie = voie_de_forme(forme)
@@ -247,6 +267,13 @@ def lier_produit(molecules: list[int], manquants: list[str], dosage: str | None,
                                       couverture, manquants)
             return LiaisonProduit(voie, "a_verifier", "union", frozenset().union(*(g.classes for g in cand)),
                                   [g.id for g in cand], couverture, manquants)
+        # Même composition, mais pas par cette voie en France (piroxicam suppositoire, articaïne « injectable ») :
+        # groupes d'une voie équivalente, sans les classes propres à une autre voie.
+        equiv = [g for g in exacts if g.voies & _EQUIVALENTES.get(voie, set())]
+        if equiv:
+            classes = frozenset(k for g in equiv for k in g.classes if classe_compatible(index.classes.get(k, ""), voie))
+            return LiaisonProduit(voie, "a_verifier", "voie_equivalente", classes, [g.id for g in equiv],
+                                  couverture, manquants)
     # Pas de groupe de même composition (ou produit partiel) : classes de chaque molécule seule, même voie.
     if voie is None:
         return LiaisonProduit(None, "a_verifier", "voie_inconnue", frozenset(), [], couverture, manquants)

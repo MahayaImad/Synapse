@@ -21,6 +21,7 @@ MOLECULES = [  # id, nom, sans accent, base
     (2649, "paracétamol", "paracetamol", 2649),
     (1021, "clomipramine chlorhydrate", "clomipramine chlorhydrate", 1020), (1020, "clomipramine", "clomipramine", 1020),
     (312, "amoxicilline trihydrate", "amoxicilline trihydrate", None),         # base vide dans VIDAL
+    (2812, "piroxicam", "piroxicam", 2812),
 ]
 GROUPES = [  # id, nom, [(molécule, quantité, unité)], classes
     (1, "amoxicilline * 1 g ; voie orale ; cp", [(310, 1, "g")], [101, 900]),
@@ -37,11 +38,12 @@ GROUPES = [  # id, nom, [(molécule, quantité, unité)], classes
     (11, "paracétamol * 500 mg ; voie orale ; cp", [(2649, 500, "mg")], [160]),
     (12, "clomipramine (chlorhydrate) * 10 mg ; voie orale ; cp", [(1021, 10, "mg")], [170, 900]),
     (13, "amoxicilline (trihydrate) * 500 mg ; voie orale ; gél", [(312, 500, "mg")], [101, 900]),
+    (14, "piroxicam * 20 mg ; voie orale ; gél", [(2812, 20, "mg")], [180, 900, 181]),
 ]
 CLASSES = {101: "Pénicillines", 110: "Bêta-2 mimétiques (voie orale)", 120: "Antivitamines K",
            130: "Macrolides (sauf spiramycine)", 131: "Inhibiteurs puissants du CYP3A4", 140: "Antiagrégants plaquettaires",
            141: "Acide acétylsalicylique (doses antalgiques)", 150: "Glucocorticoïdes (voie systémique)",
-           160: "Paracétamol", 170: "Antidépresseurs imipraminiques", 900: "Médicaments administrés par voie orale"}
+           160: "Paracétamol", 180: "Anti-inflammatoires non stéroïdiens", 181: "Piroxicam (voie orale)", 170: "Antidépresseurs imipraminiques", 900: "Médicaments administrés par voie orale"}
 INTERACTIONS = [  # id, classe 1, classe 2, risque, conduite, gravité — écrites dans les deux sens comme VIDAL
     (1, 120, 130, "Augmentation de l'effet de l'antivitamine K et du risque hémorragique.", None, 30),
     (2, 120, 140, "Augmentation du risque hémorragique.", "Contrôle plus fréquent de l'INR.", 20),
@@ -93,6 +95,7 @@ LIAISON = {
     "AMOXICILLINE/PARACETAMOL": [("AMOXICILLINE", [310]), ("PARACETAMOL", [2649])],
     "CLOMIPRAMINE CHLORHYDRATE": [("CLOMIPRAMINE CHLORHYDRATE", [1021])],       # la liaison DCI donne le SEL
     "AMOXICILLINE TRIHYDRATEE": [("AMOXICILLINE TRIHYDRATEE", [312])],
+    "PIROXICAM": [("PIROXICAM", [2812])],
 }
 PRODUITS = [  # id, marque, dci, code_dci, dosage, forme
     ("p1", "AUGMENTIN", "AMOXICILLINE/ACIDE CLAVULANIQUE", "13 A 001", "1G/125MG", "PDRE. P. SUSP. BUV. EN SACHET"),
@@ -109,6 +112,7 @@ PRODUITS = [  # id, marque, dci, code_dci, dosage, forme
     ("p12", "AMOXIPARA", "AMOXICILLINE/PARACETAMOL", "13 A 099", "500MG/500MG", "COMP."),
     ("p13", "CLONAPRIME", "CLOMIPRAMINE CHLORHYDRATE", "16 A 001", "10MG", "COMPRIME PELLICULE"),
     ("p14", "AMOXIL", "AMOXICILLINE TRIHYDRATEE", "13 A 003", "500MG", "GLES."),
+    ("p15", "FELDENE", "PIROXICAM", "03 C 001", "20MG", "SUPPO."),
 ]
 
 
@@ -152,7 +156,7 @@ def base(tmp_path):
     ("SOLUTION INJECTABLE EN SERINGUE PRE-REMPLIE", "parenterale"), ("COLLYRE EN SOLUTION", "ophtalmique"),
     ("COLLY.", "ophtalmique"), ("CREME DERMIQUE", "cutanee"), ("PDE.", "cutanee"), ("SUPPO.", "rectale"),
     ("SUPP0.", "rectale"), ("AEROSOL", "inhalee"), ("SOL.NAS.", "nasale"), ("COMPRIME VAGINAL", "vaginale"),
-    ("DISPOSITIF TRANSDERMIQUE", "transdermique"), ("SOL.BAIN.BOUCHE", "buccale"), ("COMRPIME", "orale"),
+    ("DISPOSITIF TRANSDERMIQUE", "transdermique"), ("COMP.SUB-LING.", "sublinguale"), ("SOL.BAIN.BOUCHE", "buccale"), ("COMRPIME", "orale"),
     ("GEL", None), ("SOL.", None), ("", None),
 ])
 def test_voie_de_forme(forme, voie):
@@ -200,10 +204,10 @@ def test_publication_statuts(base):
     classes = lambda pid: {k for (k,) in c.execute("SELECT classe_id FROM produit_classe WHERE produit_id=?", (pid,))}
     assert classes("p5") == {140, 141, 900}
     assert classes("p12") == {101, 160, 900}
-    assert resume["produits"] == 14 and resume["a_verifier"] == 2
+    assert resume["produits"] == 15 and resume["a_verifier"] == 3
     meta = dict(c.execute("SELECT cle, valeur FROM meta"))
     assert meta["vidal_livraison"] == "999" and meta["nomenclature"] == "2026-08"
-    assert (sortie.parent / "produits-a-verifier.tsv").read_text(encoding="utf-8").count("\n") == 3
+    assert (sortie.parent / "produits-a-verifier.tsv").read_text(encoding="utf-8").count("\n") == 4
 
 
 def test_decision_administrateur(tmp_path):
@@ -260,7 +264,7 @@ def test_cli_publier_et_analyser(tmp_path):
     r = CliRunner().invoke(app, ["vidal", "publier", "--vidal", str(v), "--nomenclature", str(n), "--liaison", str(l),
                                  "--sortie", str(sortie)])
     assert r.exit_code == 0, r.output
-    assert "14 produits" in r.output
+    assert "15 produits" in r.output
     r = CliRunner().invoke(app, ["analyse", "p2", "p3", "p8", "--base", str(sortie)])
     assert r.exit_code == 0, r.output
     assert "ASSOCIATION DÉCONSEILLÉE" in r.output and "COUMADINE" in r.output and "ZECLAR" in r.output
@@ -290,3 +294,22 @@ def test_sel_de_la_liaison_ramene_a_la_base(base):
     p = {r[0]: r[1:] for r in c.execute("SELECT id, statut, methode FROM produit")}
     assert p["p13"] == ("sur", "composition")          # clomipramine chlorhydrate → clomipramine
     assert p["p14"] == ("sur", "composition")          # amoxicilline trihydrate (base vide) → amoxicilline par le nom
+
+
+def test_voie_equivalente_sans_les_classes_d_une_autre_voie(base):
+    sortie, _ = base
+    c = sqlite3.connect(sortie)
+    assert c.execute("SELECT voie, statut, methode FROM produit WHERE id='p15'").fetchone() == (
+        "rectale", "a_verifier", "voie_equivalente")
+    classes = {k for (k,) in c.execute("SELECT classe_id FROM produit_classe WHERE produit_id='p15'")}
+    assert classes == {180}                 # ni « par voie orale » (900) ni « Piroxicam (voie orale) » (181)
+
+
+def test_classe_compatible():
+    from synapse_admin.vidal_analyse import classe_compatible
+    assert classe_compatible("Anti-inflammatoires non stéroïdiens", "rectale")
+    assert not classe_compatible("Médicaments administrés par voie orale", "rectale")
+    assert classe_compatible("Phénytoïne (voie systémique)", "rectale")
+    assert classe_compatible("Sympathomimétiques alpha et bêta (voie IM et IV)", "parenterale")
+    assert not classe_compatible("Sympathomimétiques alpha et bêta (voie IM et IV)", "dentaire")
+    assert classe_compatible("Adrénaline (voie bucco-dentaire et sous-cutanée)", "dentaire")
