@@ -336,3 +336,11 @@ def test_micronisee_et_molecule_seulement_en_association(base):
         "a_verifier", "composants_approches")
     classes = {k for (k,) in c.execute("SELECT classe_id FROM produit_classe WHERE produit_id='p17'")}
     assert {160, 200} <= classes          # paracétamol seul + classes de la chlorphénamine (vue en association)
+
+
+def test_libelles_de_gravite_confirmes_par_vidal_mobile():
+    # Confirmé le 2026-12-02 dans l'app VIDAL Mobile : LOMAC + PLAVIX (20) = « précaution d'emploi » ;
+    # ALDACTONE + TRIATEC (20 + 10) = « précaution d'emploi » + « à prendre en compte » ; codes 30/40 cohérents
+    # avec les textes (« ne pas utiliser conjointement », thésaurus).
+    assert GRAVITES == {40: "contre-indication", 30: "association déconseillée", 20: "précaution d'emploi",
+                        10: "à prendre en compte"}

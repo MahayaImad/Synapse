@@ -32,7 +32,8 @@ doublons thérapeutiques.
   (`molecule.basemoleculeId`).
 - `commonnamegroup_druginteractionclass`, `druginteractionclass` (697 classes, 93 dépendent de la voie).
 - `interaction` (5 768 lignes, chaque couple présent dans les deux sens → dédoublonner) ; `severity` gardée telle quelle :
-  40 contre-indication · 30 association déconseillée · 20 précaution d'emploi · 10 à prendre en compte.
+  40 contre-indication · 30 association déconseillée · 20 précaution d'emploi · 10 à prendre en compte
+  (20 et 10 confirmés le 2026-12-02 dans VIDAL Mobile : LOMAC + PLAVIX, ALDACTONE + TRIATEC).
 - `database_info` : date et numéro de livraison, cités dans chaque alerte.
 
 ## 4. Liaison produit → classes
