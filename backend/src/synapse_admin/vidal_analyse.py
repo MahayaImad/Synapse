@@ -404,7 +404,11 @@ def analyser(base: Path, produits: list[str]) -> Analyse:
                                            "a_verifier" in (info[a][1], info[b][1]))
                 alertes.extend(vues.values())
         alertes.sort(key=lambda al: (-al.gravite, al.marque_a, al.marque_b))
-        non_verif = [NonVerifiable(p, v[0], v[2], v[3]) for p, v in info.items() if v[2] in ("aucun", "partiel")]
+        # Non vérifiable : absent de VIDAL, partiel, ou liaison « à vérifier » restée sans aucune classe
+        # (voie inconnue, pas de groupe) — l'absence d'alerte ne doit jamais passer pour « aucune interaction ».
+        non_verif = [NonVerifiable(p, v[0], "liaison à vérifier, aucune classe" if v[2] == "complet" else v[2], v[3])
+                     for p, v in info.items()
+                     if v[2] in ("aucun", "partiel") or (v[1] == "a_verifier" and not v[4])]
     finally:
         c.close()
     return Analyse(alertes, non_verif, inconnus, source)

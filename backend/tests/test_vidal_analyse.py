@@ -257,3 +257,20 @@ def test_cli_publier_et_analyser(tmp_path):
     assert r.exit_code == 0, r.output
     assert "ASSOCIATION DÉCONSEILLÉE" in r.output and "COUMADINE" in r.output and "ZECLAR" in r.output
     assert "NIMESIL" in r.output and "non vérifiable" in r.output
+
+
+def test_liaison_a_verifier_sans_classe_est_non_verifiable(base):
+    sortie, _ = base
+    c = sqlite3.connect(sortie)
+    c.execute("DELETE FROM produit_classe WHERE produit_id='p10'")          # « à vérifier » resté sans classe
+    c.commit()
+    c.close()
+    a = analyser(sortie, ["p2", "p10"])
+    assert [n.produit for n in a.non_verifiables] == ["p10"]
+
+
+def test_cli_analyse_detail(base):
+    sortie, _ = base
+    r = CliRunner().invoke(app, ["analyse", "p2", "p3", "--base", str(sortie), "--detail"])
+    assert r.exit_code == 0, r.output
+    assert "liaison sur (composition)" in r.output and "Antivitamines K" in r.output

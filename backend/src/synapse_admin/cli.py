@@ -234,7 +234,8 @@ def vidal_publier(ctx: typer.Context,
 
 @app.command("analyse")
 def analyse_cmd(produits: list[str] = typer.Argument(..., help="Identifiants de produits, ou marque (+ dosage) à chercher"),
-                base: Path = typer.Option(..., "--base", exists=True, dir_okay=False, help="Fichier d'analyse publié")):
+                base: Path = typer.Option(..., "--base", exists=True, dir_okay=False, help="Fichier d'analyse publié"),
+                detail: bool = typer.Option(False, "--detail", help="Montrer la liaison VIDAL de chaque produit")):
     """Interactions entre des produits (test en ligne de commande ; l'API viendra au jalon suivant)."""
     import sqlite3
     from .normalize import strip_accents
@@ -255,6 +256,17 @@ def analyse_cmd(produits: list[str] = typer.Argument(..., help="Identifiants de 
         ids.append(trouves[0][0])
     c.close()
     a = analyser(base, ids)
+    if detail:
+        c = sqlite3.connect(f"file:{base}?mode=ro", uri=True)
+        for pid in ids:
+            r = c.execute("SELECT marque, dci, dosage, forme, voie, statut, methode, couverture, groupes FROM produit "
+                          "WHERE id=?", (pid,)).fetchone()
+            cls = [n for (n,) in c.execute("SELECT nom FROM classe JOIN produit_classe ON classe_id=id "
+                                           "WHERE produit_id=? ORDER BY nom", (pid,))]
+            typer.echo(f"\n{r[0]} — {r[1]} {r[2]} {r[3]}")
+            typer.echo(f"  voie {r[4]} · liaison {r[5]} ({r[6]}) · couverture {r[7]} · groupes VIDAL {r[8] or '-'}")
+            typer.echo(f"  {len(cls)} classe(s) : {' / '.join(cls) or '-'}")
+        c.close()
     typer.echo(f"\nSource : {a.source}")
     if not a.alertes:
         typer.echo("Aucune interaction trouvée entre les produits vérifiables.")
