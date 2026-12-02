@@ -1,0 +1,32 @@
+# Caddy devant l'API Synapse : HTTPS automatique (Let's Encrypt) pour mahaya.ddns.me.
+# Seul le préfixe /v1/ est transmis à l'API, qui reste sur 127.0.0.1:8100 (invisible de l'extérieur).
+# Installation : voir deploy/README.md
+
+mahaya.ddns.me {
+	encode gzip
+
+	handle /v1/* {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy 127.0.0.1:8100
+	}
+
+	handle {
+		respond "Synapse" 404
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/synapse.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}

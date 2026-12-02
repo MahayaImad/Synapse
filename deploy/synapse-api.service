@@ -1,0 +1,32 @@
+# Service systemd de l'API Synapse. Installation : voir deploy/README.md
+[Unit]
+Description=API Synapse (recherche et analyse des interactions)
+After=network.target
+
+[Service]
+Type=simple
+User=imad
+Group=imad
+WorkingDirectory=/home/imad/Synapse
+# Clé(s) d'accès : une ligne SYNAPSE_API_CLES=… (fichier hors git, chmod 600)
+EnvironmentFile=/home/imad/.config/synapse/api.env
+# Liens vers les fichiers en vigueur : mis à jour après chaque publication, pris en compte sans redémarrer l'API
+Environment=SYNAPSE_NOMENCLATURE=/home/imad/synapse-donnees/nomenclature.sqlite
+Environment=SYNAPSE_ANALYSE=/home/imad/synapse-donnees/analyse.sqlite
+ExecStart=/home/imad/Synapse/backend/.venv/bin/uvicorn --factory synapse_api.app:depuis_environnement --host 127.0.0.1 --port 8100 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header
+Restart=on-failure
+RestartSec=5
+
+# Durcissement : système et dossier personnel en lecture seule, pas d'élévation de privilèges
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
