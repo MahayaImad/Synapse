@@ -53,11 +53,32 @@ def _norme_forme(forme: str) -> str:
     return " ".join(re.sub(r"[^A-Z0-9]+", " ", s).split())
 
 
+# Formes trop vagues pour les règles, tranchées par le pharmacien (MAHAYA Imad, 2026-12-02).
+_FORMES_EXACTES = {
+    "GEL": "cutanee", "EMULSION GEL": "cutanee", "SOL": "cutanee", "PDRE": "cutanee", "TAMPON": "cutanee",
+    "P M": "cutanee", "G M": "cutanee", "PM": "cutanee", "GM": "cutanee", "POUDRES ET SOLVANTS POUR COLLE": "cutanee",
+    "FORME": "orale", "LIQUIDE": "orale", "LIQUID 1L": "orale", "GELEE": "orale", "SPRAY": "buccale",
+    "FLACON": "parenterale", "PDRE ET SOLV": "parenterale", "MECHE IMPREGNEE DANS 1ML DE SOLUTION": "inhalee",
+}
+
+
+def voie_de_produit(forme: str | None, dci: str | None) -> str | None:
+    """Voie d'un produit : la forme, corrigée par la DCI quand la forme ne suffit pas."""
+    d = _norme_forme(dci or "")
+    if "VISQUEUSE" in d:                                  # lidocaïne visqueuse : gel buccal
+        return "buccale"
+    if "DIALYSE" in d or "HEMODIAL" in d:                 # concentrés et solutions de dialyse
+        return "parenterale"
+    return voie_de_forme(forme)
+
+
 def voie_de_forme(forme: str | None) -> str | None:
     """Voie VIDAL d'une forme algérienne (« COMP. » → orale, « COLLYRE » → ophtalmique) ; None si inconnue."""
     s = _norme_forme(forme or "")
     if not s:
         return None
+    if s in _FORMES_EXACTES:
+        return _FORMES_EXACTES[s]
     for rx, voie in _REGLES_COMPILEES:
         if rx.search(s):
             return voie
@@ -255,8 +276,8 @@ def classe_compatible(nom: str, voie: str) -> bool:
 
 
 def lier_produit(molecules: list[int], manquants: list[str], dosage: str | None, forme: str | None,
-                 index: IndexGroupes) -> LiaisonProduit:
-    voie = voie_de_forme(forme)
+                 index: IndexGroupes, dci: str | None = None) -> LiaisonProduit:
+    voie = voie_de_produit(forme, dci)
     if not molecules:
         return LiaisonProduit(voie, "sur", "absent", frozenset(), couverture="aucun", non_couverts=manquants)
     couverture = "partiel" if manquants else "complet"
@@ -386,7 +407,7 @@ def publier(vidal: Path, nomenclature: Path, liaison: Path, decisions: Path | No
             comps = dci_mols.get(" ".join(str(dci or "").upper().split()), [])
             mols = list(dict.fromkeys(index.molecule_de_base(m) for _, ms in comps if ms for m in ms))
             manquants = [t for t, ms in comps if not ms] or ([] if comps else [dci or "?"])
-            liaison_p = lier_produit(mols, manquants, dosage, forme, index)
+            liaison_p = lier_produit(mols, manquants, dosage, forme, index, dci)
             if cle in decs:
                 d = decs[cle]
                 gids = [g for g in (d.get("groupes") or []) if g in index.groupes]

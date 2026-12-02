@@ -118,7 +118,7 @@ PRODUITS = [  # id, marque, dci, code_dci, dosage, forme
     ("p7", "VENTOLINE", "SALBUTAMOL SULFATE EXPRIME EN SALBUTAMOL", "20 A 001", "100ΜG/DOSE", "AEROSOL"),
     ("p8", "NIMESIL", "NIMESULIDE", "03 B 001", "100MG", "COMP."),
     ("p9", "DOLONIM", "PARACETAMOL/NIMESULIDE", "03 B 002", "500MG/100MG", "COMP."),
-    ("p10", "SALBUGEL", "SALBUTAMOL", "20 A 009", "4MG", "GEL"),
+    ("p10", "SALBUX", "SALBUTAMOL", "20 A 009", "4MG", "PRESENTATION X"),
     ("p11", "PARALIQ", "PARACETAMOL", "03 A 010", "500MG", "SOL."),
     ("p12", "AMOXIPARA", "AMOXICILLINE/PARACETAMOL", "13 A 099", "500MG/500MG", "COMP."),
     ("p13", "CLONAPRIME", "CLOMIPRAMINE CHLORHYDRATE", "16 A 001", "10MG", "COMPRIME PELLICULE"),
@@ -170,7 +170,8 @@ def base(tmp_path):
     ("COLLY.", "ophtalmique"), ("CREME DERMIQUE", "cutanee"), ("PDE.", "cutanee"), ("SUPPO.", "rectale"),
     ("SUPP0.", "rectale"), ("AEROSOL", "inhalee"), ("SOL.NAS.", "nasale"), ("COMPRIME VAGINAL", "vaginale"),
     ("DISPOSITIF TRANSDERMIQUE", "transdermique"), ("COMP.SUB-LING.", "sublinguale"), ("SOL.BAIN.BOUCHE", "buccale"), ("COMRPIME", "orale"),
-    ("GEL", None), ("SOL.", None), ("", None),
+    ("GEL", "cutanee"), ("SOL.", "cutanee"), ("P.M.", "cutanee"), ("FORME", "orale"), ("SPRAY", "buccale"),
+    ("FLACON", "parenterale"), ("", None),
 ])
 def test_voie_de_forme(forme, voie):
     assert voie_de_forme(forme) == voie
@@ -183,11 +184,11 @@ def test_voies_vidal():
 
 
 @pytest.mark.skipif(not APP_DB.exists(), reason="nomenclature de l'app absente")
-def test_formes_reelles_au_plus_21_inconnues():
+def test_formes_reelles_au_plus_2_inconnues():
     c = sqlite3.connect(APP_DB)
     formes = {f for (f,) in c.execute("SELECT DISTINCT forme FROM produit")}
     inconnues = [f for f in formes if voie_de_forme(f) is None]
-    assert len(inconnues) <= 21, sorted(inconnues)
+    assert len(inconnues) <= 2, sorted(inconnues)      # forme vide et « --- » (eau ppi, poches de sang)
 
 
 # --- Index et liaison -------------------------------------------------------------------------------------------
@@ -211,7 +212,7 @@ def test_publication_statuts(base):
     assert p["p7"][:3] == ("inhalee", "sur", "composition")
     assert p["p8"][3:] == ("aucun", "NIMESULIDE")
     assert p["p9"][2:] == ("composants", "partiel", "NIMESULIDE")
-    assert p["p10"][1:3] == ("a_verifier", "voie_inconnue")                     # GEL : orale ou inhalée ?
+    assert p["p10"][1:3] == ("a_verifier", "voie_inconnue")                     # orale ou inhalée ?
     assert p["p11"][:3] == ("orale", "sur", "voie_unique")                      # SOL. : un seul groupe, oral
     assert p["p12"][1:3] == ("sur", "composants")
     classes = lambda pid: {k for (k,) in c.execute("SELECT classe_id FROM produit_classe WHERE produit_id=?", (pid,))}
@@ -344,3 +345,10 @@ def test_libelles_de_gravite_confirmes_par_vidal_mobile():
     # avec les textes (« ne pas utiliser conjointement », thésaurus).
     assert GRAVITES == {40: "contre-indication", 30: "association déconseillée", 20: "précaution d'emploi",
                         10: "à prendre en compte"}
+
+
+def test_voie_corrigee_par_la_dci():
+    from synapse_admin.vidal_analyse import voie_de_produit
+    assert voie_de_produit("GEL", "LIDOCAINE VISQUEUSE") == "buccale"
+    assert voie_de_produit("GEL", "ADAPALENE") == "cutanee"
+    assert voie_de_produit("SOL.", "CONCENTRE ACIDE POUR HEMODIALYSE") == "parenterale"
