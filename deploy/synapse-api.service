@@ -19,10 +19,11 @@ Environment=SYNAPSE_FICHES=/home/imad/synapse-donnees/fiches.sqlite
 # Ollama arrêté ou vecteurs absents : l'API continue en plein texte seul.
 Environment=SYNAPSE_EMBEDDING_URL=http://127.0.0.1:11434
 Environment=SYNAPSE_EMBEDDING_MODELE=bge-m3
+# Aucun journal d'accès (ni adresse IP du téléphone, ni chemin) : seuls les démarrages et erreurs sont journalisés.
 # Adresse d'écoute : 127.0.0.1 (derrière Nginx) par défaut ; 0.0.0.0 pour le réseau local (pilote, voir README).
 # Une ligne SYNAPSE_API_HOTE=… dans api.env remplace cette valeur.
 Environment=SYNAPSE_API_HOTE=127.0.0.1
-ExecStart=/home/imad/Synapse/backend/.venv/bin/uvicorn --factory synapse_api.app:depuis_environnement --host ${SYNAPSE_API_HOTE} --port 8100 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header
+ExecStart=/home/imad/Synapse/backend/.venv/bin/uvicorn --factory synapse_api.app:depuis_environnement --host ${SYNAPSE_API_HOTE} --port 8100 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header --no-access-log
 Restart=on-failure
 RestartSec=5
 
