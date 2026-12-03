@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:synapse/ui/search/search_screen.dart';
+import 'package:synapse/ui/home/home_screen.dart';
 import 'package:synapse/ui/shell.dart';
 
 import 'app_harness.dart';
@@ -10,6 +10,6 @@ void main() {
     addTearDown(h!.dispose);
     await tester.pumpWidget(h.app(const AppShell()));
     await tester.pumpAndSettle();
-    expect(find.byType(SearchScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 }

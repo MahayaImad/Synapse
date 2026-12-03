@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import 'about/about_screen.dart';
 import 'analysis/analysis_screen.dart';
+import 'home/home_screen.dart';
 import 'search/search_screen.dart';
 import 'shell_scope.dart';
 
@@ -15,9 +16,8 @@ enum ShellTab { home, search, analysis, about }
 /// changer d'onglet conserve l'état (saisie et résultats de la recherche). Un onglet n'est construit
 /// qu'à sa première visite.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, this.initialTab = ShellTab.search});
+  const AppShell({super.key, this.initialTab = ShellTab.home});
 
-  /// Recherche tant que l'accueil n'existe pas.
   final ShellTab initialTab;
 
   @override
@@ -38,13 +38,27 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
-  void _showAnalysis() {
-    _navigators[ShellTab.analysis]!.currentState?.popUntil((r) => r.isFirst);
-    setState(() => _tab = ShellTab.analysis);
+  final _searchRequests = _Signal();
+
+  @override
+  void dispose() {
+    _searchRequests.dispose();
+    super.dispose();
+  }
+
+  /// Ouvre [t] à sa racine.
+  void _show(ShellTab t) {
+    _navigators[t]!.currentState?.popUntil((r) => r.isFirst);
+    setState(() => _tab = t);
+  }
+
+  void _showSearch() {
+    _show(ShellTab.search);
+    _searchRequests.ping();
   }
 
   Widget _root(ShellTab t, AppLocalizations l) => switch (t) {
-        ShellTab.home => ComingSoonScreen(title: l.navHome, message: l.homeSoon, icon: Icons.home_outlined),
+        ShellTab.home => const HomeScreen(),
         ShellTab.search => const SearchScreen(),
         ShellTab.analysis => const AnalysisScreen(),
         ShellTab.about => const AboutScreen(),
@@ -55,7 +69,10 @@ class _AppShellState extends State<AppShell> {
     final l = AppLocalizations.of(context);
     _visited.add(_tab);
     return ShellScope(
-      showAnalysis: _showAnalysis,
+      showAnalysis: () => _show(ShellTab.analysis),
+      showSearch: _showSearch,
+      showAbout: () => _show(ShellTab.about),
+      searchRequests: _searchRequests,
       child: Scaffold(
       body: IndexedStack(
         index: _tab.index,
@@ -91,40 +108,6 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-/// Écran temporaire d'un onglet pas encore livré.
-class ComingSoonScreen extends StatelessWidget {
-  const ComingSoonScreen({super.key, required this.title, required this.message, required this.icon});
-
-  final String title;
-  final String message;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.all(32),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ExcludeSemantics(
-              child: CircleAvatar(
-                radius: 44,
-                backgroundColor: theme.colorScheme.secondaryContainer,
-                child: Icon(icon, size: 40, color: theme.colorScheme.onSecondaryContainer),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(l.comingSoon, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge!.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ]),
-        ),
-      ),
-    );
-  }
+class _Signal extends ChangeNotifier {
+  void ping() => notifyListeners();
 }

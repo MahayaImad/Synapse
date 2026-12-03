@@ -120,7 +120,6 @@
   "navAnalysis": "Analyse",
   "navAbout": "À propos",
   "comingSoon": "Bientôt disponible",
-  "homeSoon": "L'accueil arrivera avec l'analyse d'ordonnance.",
   "serverTitle": "Serveur d'analyse",
   "serverNotConfigured": "Non configuré : l'analyse des interactions est indisponible.",
   "serverKeySaved": "Clé enregistrée sur ce téléphone",
@@ -544,5 +543,45 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeSearch": "Marque, DCI ou laboratoire",
+  "essentiels": "Les essentiels",
+  "tuileAnalyse": "Analyser une ordonnance",
+  "tuileAnalyseSous": "Interactions entre médicaments",
+  "tuileEquivalents": "Équivalents marque / DCI",
+  "tuileEquivalentsSous": "Même code DCI, même dosage",
+  "tuilePhoto": "Photo d'ordonnance",
+  "tuilePhotoSous": "Bientôt",
+  "tuileRetraits": "Retirés et non renouvelés",
+  "tuileRetraitsSous": "Avec leurs équivalents",
+  "donneesAJour": "Données à jour",
+  "donneesInstallees": "Données installées",
+  "donneesDetail": "Nomenclature {version} · {produits} produits",
+  "@donneesDetail": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "produits": {
+        "type": "String"
+      }
+    }
+  },
+  "segmentRetires": "Retirés · {n}",
+  "@segmentRetires": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "segmentNonRenouveles": "Non renouvelés · {n}",
+  "@segmentNonRenouveles": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "retraitsAide": "Touchez un produit pour voir ses équivalents en vigueur."
 }

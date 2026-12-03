@@ -30,7 +30,7 @@ class ProductTile extends StatelessWidget {
                 style: theme.textTheme.labelMedium!.copyWith(color: theme.colorScheme.error, fontWeight: FontWeight.w600))
             : null;
     final detail = Text(
-      noBreakAfterSlash('${p.dosage} · ${p.forme} · ${p.conditionnement}'),
+      noBreakAfterSlash([p.dosage, p.forme, p.conditionnement].where((t) => t.isNotEmpty).join(' · ')),
       key: const Key('subtitle'),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,

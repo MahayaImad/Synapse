@@ -16,3 +16,14 @@ String shortDate(DateTime d) => '${two(d.day)}/${two(d.month)}/${d.year}';
 
 /// Empêche les coupures de ligne juste après « / » (« B/10 », « 5MG/ML ») : U+2060 (WORD JOINER).
 String noBreakAfterSlash(String s) => s.replaceAll('/', '/\u2060');
+
+/// Entier avec espaces fines insécables entre les milliers (« 9 551 »).
+String milliers(int n) {
+  final s = n.abs().toString();
+  final b = StringBuffer(n < 0 ? '-' : '');
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write('\u202F');
+    b.write(s[i]);
+  }
+  return b.toString();
+}

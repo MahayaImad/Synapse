@@ -11,6 +11,7 @@ import '../format.dart';
 import '../analysis/ajout.dart';
 import '../theme.dart';
 import '../product/product_screen.dart';
+import '../shell_scope.dart';
 import '../widgets/product_tile.dart';
 
 /// Recherche dans la nomenclature. En mode ajout (depuis l'analyse, écran 3) : bouton « + » sur chaque
@@ -26,6 +27,8 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final _controller = TextEditingController();
+  final _focus = FocusNode();
+  Listenable? _requests;
   Timer? _debounce;
   List<Product> _results = const [];
   String _query = '';
@@ -39,13 +42,25 @@ class _SearchScreenState extends State<SearchScreen> {
       _store?.removeListener(_rerun);
       _store = store..addListener(_rerun);
     }
+    // Recherche demandée depuis l'Accueil : la saisie reprend le focus (onglet déjà construit).
+    final requests = widget.addMode ? null : ShellScope.maybeOf(context)?.searchRequests;
+    if (!identical(requests, _requests)) {
+      _requests?.removeListener(_focusRequested);
+      _requests = requests?..addListener(_focusRequested);
+    }
   }
+
+  void _focusRequested() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
 
   @override
   void dispose() {
     _store?.removeListener(_rerun);
+    _requests?.removeListener(_focusRequested);
     _debounce?.cancel();
     _controller.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -97,6 +112,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     Expanded(
                   child: TextField(
                     controller: _controller,
+                    focusNode: _focus,
                     autofocus: true,
                     textInputAction: TextInputAction.search,
                     onChanged: _onChanged,

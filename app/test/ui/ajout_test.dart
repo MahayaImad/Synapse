@@ -158,7 +158,7 @@ void main() {
 
   group('dans la coque', () {
     testWidgets('fiche ouverte depuis Recherche : « Voir l\'analyse » ouvre l\'onglet Analyse', (tester) async {
-      await start(tester, const AppShell());
+      await start(tester, const AppShell(initialTab: ShellTab.search));
       await tester.enterText(find.byType(TextField), 'doliprane');
       await tester.pumpAndSettle(const Duration(milliseconds: 200));
       await tap(tester, find.text('DOLIPRANE').first);
@@ -169,7 +169,7 @@ void main() {
     });
 
     testWidgets('l\'onglet Recherche simple n\'a pas de bouton « + »', (tester) async {
-      await start(tester, const AppShell());
+      await start(tester, const AppShell(initialTab: ShellTab.search));
       await tester.enterText(find.byType(TextField), 'doliprane');
       await tester.pumpAndSettle(const Duration(milliseconds: 200));
       expect(find.byTooltip('Ajouter DOLIPRANE'), findsNothing);

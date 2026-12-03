@@ -16,7 +16,7 @@ void main() {
   tearDown(() => h.dispose());
 
   Future<void> open(WidgetTester tester) async {
-    await tester.pumpWidget(h.app(const AppShell()));
+    await tester.pumpWidget(h.app(const AppShell(initialTab: ShellTab.search)));
     await tester.pumpAndSettle();
   }
 
@@ -27,7 +27,7 @@ void main() {
 
   NavigationBar bar(WidgetTester tester) => tester.widget<NavigationBar>(find.byType(NavigationBar));
 
-  testWidgets('quatre destinations libellées, la recherche au démarrage', (tester) async {
+  testWidgets('quatre destinations libellées, onglet initial respecté', (tester) async {
     phone(tester);
     await open(tester);
     for (final label in ['Accueil', 'Recherche', 'Analyse', 'À propos']) {
@@ -97,11 +97,9 @@ void main() {
     expect(find.byType(SearchScreen), findsOneWidget);
   });
 
-  testWidgets('Accueil « bientôt » ; Analyse : ordonnance vide', (tester) async {
+  testWidgets('Analyse : ordonnance vide', (tester) async {
     phone(tester);
     await open(tester);
-    await tab(tester, 'Accueil');
-    expect(find.text('Bientôt disponible'), findsOneWidget);
     await tab(tester, 'Analyse');
     expect(find.text('Aucun médicament'), findsOneWidget);
   });
@@ -162,16 +160,9 @@ void main() {
     await golden(tester, find.byType(MaterialApp), 'shell_product_dark');
   });
 
-  testWidgets('golden coque bientôt', (tester) async {
-    phone(tester);
-    await open(tester);
-    await tab(tester, 'Accueil');
-    await golden(tester, find.byType(MaterialApp), 'shell_soon_light');
-  });
-
   group('droite à gauche (arabe)', () {
     Future<void> openRtl(WidgetTester tester) async {
-      await tester.pumpWidget(h.app(const Directionality(textDirection: TextDirection.rtl, child: AppShell())));
+      await tester.pumpWidget(h.app(const Directionality(textDirection: TextDirection.rtl, child: AppShell(initialTab: ShellTab.search))));
       await tester.pumpAndSettle();
     }
 

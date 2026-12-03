@@ -241,9 +241,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get comingSoon => 'Bientôt disponible';
 
   @override
-  String get homeSoon => 'L\'accueil arrivera avec l\'analyse d\'ordonnance.';
-
-  @override
   String get serverTitle => 'Serveur d\'analyse';
 
   @override
@@ -772,4 +769,59 @@ class AppLocalizationsFr extends AppLocalizations {
   String niveauAvec(String niveau, String autre) {
     return '$niveau avec $autre';
   }
+
+  @override
+  String get homeSearch => 'Marque, DCI ou laboratoire';
+
+  @override
+  String get essentiels => 'Les essentiels';
+
+  @override
+  String get tuileAnalyse => 'Analyser une ordonnance';
+
+  @override
+  String get tuileAnalyseSous => 'Interactions entre médicaments';
+
+  @override
+  String get tuileEquivalents => 'Équivalents marque / DCI';
+
+  @override
+  String get tuileEquivalentsSous => 'Même code DCI, même dosage';
+
+  @override
+  String get tuilePhoto => 'Photo d\'ordonnance';
+
+  @override
+  String get tuilePhotoSous => 'Bientôt';
+
+  @override
+  String get tuileRetraits => 'Retirés et non renouvelés';
+
+  @override
+  String get tuileRetraitsSous => 'Avec leurs équivalents';
+
+  @override
+  String get donneesAJour => 'Données à jour';
+
+  @override
+  String get donneesInstallees => 'Données installées';
+
+  @override
+  String donneesDetail(String version, String produits) {
+    return 'Nomenclature $version · $produits produits';
+  }
+
+  @override
+  String segmentRetires(String n) {
+    return 'Retirés · $n';
+  }
+
+  @override
+  String segmentNonRenouveles(String n) {
+    return 'Non renouvelés · $n';
+  }
+
+  @override
+  String get retraitsAide =>
+      'Touchez un produit pour voir ses équivalents en vigueur.';
 }

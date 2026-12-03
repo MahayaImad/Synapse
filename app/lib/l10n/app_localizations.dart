@@ -520,12 +520,6 @@ abstract class AppLocalizations {
   /// **'Bientôt disponible'**
   String get comingSoon;
 
-  /// No description provided for @homeSoon.
-  ///
-  /// In fr, this message translates to:
-  /// **'L\'accueil arrivera avec l\'analyse d\'ordonnance.'**
-  String get homeSoon;
-
   /// No description provided for @serverTitle.
   ///
   /// In fr, this message translates to:
@@ -1287,6 +1281,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{niveau} avec {autre}'**
   String niveauAvec(String niveau, String autre);
+
+  /// No description provided for @homeSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marque, DCI ou laboratoire'**
+  String get homeSearch;
+
+  /// No description provided for @essentiels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les essentiels'**
+  String get essentiels;
+
+  /// No description provided for @tuileAnalyse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyser une ordonnance'**
+  String get tuileAnalyse;
+
+  /// No description provided for @tuileAnalyseSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interactions entre médicaments'**
+  String get tuileAnalyseSous;
+
+  /// No description provided for @tuileEquivalents.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équivalents marque / DCI'**
+  String get tuileEquivalents;
+
+  /// No description provided for @tuileEquivalentsSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même code DCI, même dosage'**
+  String get tuileEquivalentsSous;
+
+  /// No description provided for @tuilePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo d\'ordonnance'**
+  String get tuilePhoto;
+
+  /// No description provided for @tuilePhotoSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt'**
+  String get tuilePhotoSous;
+
+  /// No description provided for @tuileRetraits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirés et non renouvelés'**
+  String get tuileRetraits;
+
+  /// No description provided for @tuileRetraitsSous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec leurs équivalents'**
+  String get tuileRetraitsSous;
+
+  /// No description provided for @donneesAJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données à jour'**
+  String get donneesAJour;
+
+  /// No description provided for @donneesInstallees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données installées'**
+  String get donneesInstallees;
+
+  /// No description provided for @donneesDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nomenclature {version} · {produits} produits'**
+  String donneesDetail(String version, String produits);
+
+  /// No description provided for @segmentRetires.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirés · {n}'**
+  String segmentRetires(String n);
+
+  /// No description provided for @segmentNonRenouveles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non renouvelés · {n}'**
+  String segmentNonRenouveles(String n);
+
+  /// No description provided for @retraitsAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez un produit pour voir ses équivalents en vigueur.'**
+  String get retraitsAide;
 }
 
 class _AppLocalizationsDelegate
