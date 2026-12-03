@@ -51,7 +51,7 @@ police Nunito (celle d'El Hana). Couleurs vives d'accent (tuiles de l'accueil, c
 jamais pour signaler un risque) : bleu vif `#2F80ED`, turquoise `#00A391` (`#00A896` des maquettes foncé d’un cran pour une icône blanche à 3:1), violet `#7C5CFF`, vert `#2E9E4F`, cyan
 `#0891B2`. Barre de navigation en bas sur tous les écrans (Accueil, Recherche, Analyse, À propos). Couleurs de statut et de gravité hors palette, toujours avec leur libellé ou sigle :
 contre-indication (CI) rouge, déconseillée (AD) orangé foncé, précaution d'emploi (PE) ambre, à prendre en compte
-(APC) gris neutre. Maquettes de l'analyse : https://claude.ai/artifact/S8yofEhUqvKagnpU2qpViY.
+(APC) gris neutre. Mode sombre dérivé (gris ardoise, bandeau `#1E3242`, actions bleu ciel), validé en capture le 2026-12-03. Thème appliqué à Recherche, Fiche et À propos (plan `docs/superpowers/plans/2026-12-03-theme-palette.md`). Maquettes de l'analyse : https://claude.ai/artifact/S8yofEhUqvKagnpU2qpViY.
 
 Direction précédente (structure conservée, couleurs remplacées par la palette ci-dessus) : Material 3, thème inspiré de l'app El Hana de la CNAS (captures de référence : `.impeccable/references/elhana/`) — bleu azur pour les actions et icônes, fond gris clair, cartes blanches qui regroupent les informations, champs remplis bleu pâle arrondis avec icône, icône devant chaque information, titre centré, typographie arrondie, mode sombre gris ardoise. Inspiration seulement : ni logo, ni nom, ni identité CNAS (Synapse n'est pas une app officielle). L'orange d'El Hana n'est pas repris : il est réservé au statut « non renouvelé ».
 
