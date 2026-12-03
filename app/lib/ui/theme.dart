@@ -290,7 +290,8 @@ ThemeData buildTheme(ColorScheme scheme) {
     titleMedium: base.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w800),
     labelLarge: base.textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w800),
   );
-  const pill = StadiumBorder();
+  // Pilule sur une ligne ; sur plusieurs lignes (police agrandie), coins arrondis qui ne rognent pas le texte.
+  const pill = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(28)));
   OutlineInputBorder contour(Color c, double w) =>
       OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: c, width: w));
   return base.copyWith(

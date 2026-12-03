@@ -167,3 +167,27 @@ class PiedSource extends StatelessWidget {
     );
   }
 }
+
+/// Contenu défilant suivi du pied [pied] (source, action) : pied fixe en bas de l'écran ; avec une police
+/// agrandie, il défile en fin de contenu pour laisser la place à la lecture (la source reste affichée).
+class AvecPied extends StatelessWidget {
+  const AvecPied({super.key, required this.padding, required this.children, required this.pied,
+      this.crossAxisAlignment = CrossAxisAlignment.stretch});
+
+  final EdgeInsetsGeometry padding;
+  final List<Widget> children;
+  final Widget pied;
+  final CrossAxisAlignment crossAxisAlignment;
+
+  static bool fixe(BuildContext context) => MediaQuery.textScalerOf(context).scale(14) <= 14 * 1.5;
+
+  @override
+  Widget build(BuildContext context) {
+    final contenu = Padding(padding: padding, child: Column(crossAxisAlignment: crossAxisAlignment, children: children));
+    if (!fixe(context)) return ListView(padding: EdgeInsets.zero, children: [contenu, pied]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(child: SingleChildScrollView(child: contenu)),
+      pied,
+    ]);
+  }
+}

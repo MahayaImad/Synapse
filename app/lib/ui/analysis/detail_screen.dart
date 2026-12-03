@@ -39,9 +39,10 @@ class DetailInteractions extends StatelessWidget {
         final alertes = alertesFiltrees(r, filtre.value);
         return Scaffold(
           appBar: AppBar(title: Text(l.alertesTitre(alertes.length))),
-          body: Column(children: [
-            Expanded(
-              child: ListView(padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 16), children: [
+          body: AvecPied(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 16),
+              pied: PiedSource(r),
+              children: [
                 _Filtre(f),
                 for (final n in Niveau.values)
                   if (alertes.where((a) => a.niveau == n).toList() case final groupe when groupe.isNotEmpty) ...[
@@ -67,9 +68,6 @@ class DetailInteractions extends StatelessWidget {
                   NoteNonVerifies(r, marques: (id) => marqueDe(o, id)),
                 ],
               ]),
-            ),
-            PiedSource(r),
-          ]),
         );
       },
     );
@@ -137,11 +135,16 @@ class _CarteAlerteState extends State<_CarteAlerte> {
           message: l.ficheDe(p.marque),
           child: InkWell(
             onTap: () => _fiche(p.id),
+            // Cible ≥ 48 dp : le lien porte toute la hauteur du bandeau.
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 32),
+              constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
                 padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
-                child: Text(marqueDe(widget.o, p.id, p.marque), style: lien),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  widthFactor: 1,
+                  child: Text(marqueDe(widget.o, p.id, p.marque), style: lien),
+                ),
               ),
             ),
           ),
@@ -156,7 +159,7 @@ class _CarteAlerteState extends State<_CarteAlerte> {
           explicitChildNodes: true,
           child: Container(
             color: ton.fond,
-            padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 14, 6),
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 0),
             child: Row(children: [
               PastilleNiveau(a.niveau),
               const SizedBox(width: 10),

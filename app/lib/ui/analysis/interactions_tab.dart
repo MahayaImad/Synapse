@@ -94,11 +94,13 @@ class _Synthese extends StatelessWidget {
     final f = filtreEffectif(r, filtre.value);
     final alertes = alertesFiltrees(r, filtre.value);
     final liste = o.produits.length > DiagrammeInteractions.maximum;
+    final grande = !AvecPied.fixe(context);
     final ci = [for (final a in r.alertes) if (a.niveau == Niveau.ci) a];
     final niveaux = [Niveau.ci, Niveau.ad, Niveau.pe, Niveau.apc, if (r.compte(Niveau.incertain) > 0) Niveau.incertain];
-    return Column(children: [
-      Expanded(
-        child: ListView(padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16), children: [
+    return AvecPied(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
+        pied: PiedSource(r, child: FilledButton(onPressed: () => _detail(context), child: Text(l.voirDetail(alertes.length)))),
+        children: [
           if (ci.isNotEmpty) ...[
             _BandeauCi(ci, o, onTap: () {
               filtre.value = Niveau.ci;
@@ -109,7 +111,15 @@ class _Synthese extends StatelessWidget {
           Semantics(
             container: true,
             label: l.filtrerGravite,
-            child: liste
+            // Police agrandie : un niveau par ligne, libellés entiers (jamais coupés au milieu d'un mot).
+            child: grande
+                ? Column(children: [
+                    for (final (i, n) in niveaux.indexed) ...[
+                      if (i > 0) const SizedBox(height: 8),
+                      _BoutonNiveau(n, r.compte(n), f, filtre),
+                    ],
+                  ])
+                : liste
                 ? Row(children: [
                     for (final (i, n) in niveaux.indexed) ...[
                       if (i > 0) const SizedBox(width: 6),
@@ -168,10 +178,7 @@ class _Synthese extends StatelessWidget {
             const SizedBox(height: 12),
             NoteNonVerifies(r, marques: _marque),
           ],
-        ]),
-      ),
-      PiedSource(r, child: FilledButton(onPressed: () => _detail(context), child: Text(l.voirDetail(alertes.length)))),
-    ]);
+        ]);
   }
 }
 
@@ -337,11 +344,11 @@ class _Aucune extends StatelessWidget {
     final theme = Theme.of(context);
     final a = theme.extension<AccentColors>()!;
     final complet = r.aucuneInteraction;
-    return Column(children: [
-      Expanded(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.fromSTEB(24, 32, 24, 24),
-          child: Column(children: [
+    return AvecPied(
+        padding: const EdgeInsetsDirectional.fromSTEB(24, 32, 24, 24),
+        crossAxisAlignment: CrossAxisAlignment.center,
+        pied: PiedSource(r),
+        children: [
             ExcludeSemantics(
               child: CircleAvatar(
                 radius: 40,
@@ -360,11 +367,7 @@ class _Aucune extends StatelessWidget {
                   style: theme.textTheme.bodyLarge!.copyWith(color: theme.colorScheme.onSurfaceVariant))
             else
               NoteNonVerifies(r, marques: marque),
-          ]),
-        ),
-      ),
-      PiedSource(r),
-    ]);
+        ]);
   }
 }
 
@@ -400,8 +403,8 @@ class _Vide extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 340),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // Couleur principale : le texte blanc sur le bleu vif n'atteindrait que 3,9:1.
           FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: a.bleu, foregroundColor: a.surAccent),
             onPressed: onAjouter,
             icon: const Icon(Icons.add),
             label: Text(l.addMedicine),

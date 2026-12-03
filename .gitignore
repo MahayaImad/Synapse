@@ -138,3 +138,4 @@ nomenclature/vidal/analyse-*.sqlite
 nomenclature/vidal/*.tmp
 app/test/ui/failures/
 livraison/
+app/test/goldens/audit/
