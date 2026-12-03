@@ -1,0 +1,188 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:synapse/data/analyse.dart';
+import 'package:synapse/data/api_client.dart';
+import 'package:synapse/data/ordonnance.dart';
+import 'package:synapse/data/product.dart';
+
+Product produit(String id) => Product(
+      id: id,
+      marque: 'MARQUE $id',
+      dci: 'DCI',
+      codeDci: '01 A 001',
+      forme: 'COMP.',
+      dosage: '10MG',
+      conditionnement: 'B/30',
+      liste: null,
+      statut: ProductStatus.enVigueur,
+      origine: null,
+      dateRetrait: null,
+      typeRetrait: null,
+      motifRetrait: null,
+      labo: 'LABO',
+      pays: 'ALGERIE',
+      type: null,
+      hopital: false,
+      officine: true,
+      nEnregistrement: '001/01 A 001/26',
+    );
+
+ResultatAnalyse resultat(String source) =>
+    ResultatAnalyse(source: source, alertes: const [], nonVerifiables: const [], inconnus: const [], avertissement: '');
+
+/// Serveur simulé : chaque appel attend qu'on le termine.
+class FauxServeur {
+  final appels = <(List<String>, Completer<ResultatAnalyse>)>[];
+
+  Future<ResultatAnalyse> call(List<String> ids) {
+    final c = Completer<ResultatAnalyse>();
+    appels.add((ids, c));
+    return c.future;
+  }
+}
+
+void main() {
+  late FauxServeur serveur;
+  late Ordonnance o;
+  setUp(() {
+    serveur = FauxServeur();
+    o = Ordonnance(serveur.call);
+  });
+  tearDown(() => o.dispose());
+
+  group('produits', () {
+    test('ajout, doublon refusé', () {
+      expect(o.ajouter(produit('a')), AjoutResultat.ajoute);
+      expect(o.ajouter(produit('a')), AjoutResultat.dejaPresent);
+      expect(o.produits.map((p) => p.id), ['a']);
+      expect(o.contient('a'), isTrue);
+      expect(o.contient('b'), isFalse);
+    });
+
+    test('30 produits au plus', () {
+      for (var i = 0; i < Ordonnance.maximum; i++) {
+        expect(o.ajouter(produit('p$i')), AjoutResultat.ajoute);
+      }
+      expect(o.ajouter(produit('x')), AjoutResultat.complete);
+      expect(o.produits, hasLength(30));
+    });
+
+    test('liste non modifiable de l\'extérieur', () {
+      o.ajouter(produit('a'));
+      expect(() => o.produits.add(produit('b')), throwsUnsupportedError);
+    });
+
+    test('retrait puis annulation : même place', () {
+      for (final id in ['a', 'b', 'c']) {
+        o.ajouter(produit(id));
+      }
+      final r = o.retirer('b')!;
+      expect(o.produits.map((p) => p.id), ['a', 'c']);
+      o.annuler(r);
+      expect(o.produits.map((p) => p.id), ['a', 'b', 'c']);
+      expect(o.retirer('zzz'), isNull);
+    });
+
+    test('annulation sans effet si le produit est revenu entre-temps', () {
+      o.ajouter(produit('a'));
+      final r = o.retirer('a')!;
+      o.ajouter(produit('a'));
+      o.annuler(r);
+      expect(o.produits.map((p) => p.id), ['a']);
+    });
+
+    test('vider', () {
+      o.ajouter(produit('a'));
+      o.ajouter(produit('b'));
+      o.vider();
+      expect(o.produits, isEmpty);
+      expect(o.analyse, isA<AnalyseInactive>());
+    });
+
+    test('notifie à chaque changement', () {
+      var n = 0;
+      o.addListener(() => n++);
+      o.ajouter(produit('a'));
+      o.ajouter(produit('a')); // doublon : rien ne change
+      o.retirer('a');
+      expect(n, 2);
+    });
+  });
+
+  group('analyse', () {
+    test('moins de 2 produits : pas d\'analyse', () {
+      o.ajouter(produit('a'));
+      expect(o.analyse, isA<AnalyseInactive>());
+      expect(serveur.appels, isEmpty);
+    });
+
+    test('relancée à chaque changement, avec les identifiants seulement', () async {
+      o.ajouter(produit('a'));
+      o.ajouter(produit('b'));
+      expect(o.analyse, isA<AnalyseEnCours>());
+      expect(serveur.appels.single.$1, ['a', 'b']);
+      serveur.appels.single.$2.complete(resultat('r1'));
+      await pumpEventQueue();
+      expect((o.analyse as AnalyseTerminee).resultat.source, 'r1');
+      o.ajouter(produit('c'));
+      expect(serveur.appels.last.$1, ['a', 'b', 'c']);
+      o.retirer('a');
+      expect(serveur.appels.last.$1, ['b', 'c']);
+      o.retirer('b');
+      expect(o.analyse, isA<AnalyseInactive>());
+      expect(serveur.appels, hasLength(3));
+    });
+
+    test('résultat périmé ignoré (réponse lente d\'une liste précédente)', () async {
+      o.ajouter(produit('a'));
+      o.ajouter(produit('b'));
+      o.ajouter(produit('c'));
+      final (ancien, recent) = (serveur.appels[0].$2, serveur.appels[1].$2);
+      recent.complete(resultat('abc'));
+      await pumpEventQueue();
+      ancien.complete(resultat('ab'));
+      await pumpEventQueue();
+      expect((o.analyse as AnalyseTerminee).resultat.source, 'abc');
+    });
+
+    test('résultat arrivé après « vider » ignoré', () async {
+      o.ajouter(produit('a'));
+      o.ajouter(produit('b'));
+      o.vider();
+      serveur.appels.single.$2.complete(resultat('ab'));
+      await pumpEventQueue();
+      expect(o.analyse, isA<AnalyseInactive>());
+    });
+
+    test('échec : erreur typée, puis « Réessayer »', () async {
+      o.ajouter(produit('a'));
+      o.ajouter(produit('b'));
+      serveur.appels.single.$2.completeError(const ApiException(ApiFailure.unreachable));
+      await pumpEventQueue();
+      expect((o.analyse as AnalyseEchec).echec, ApiFailure.unreachable);
+      o.reanalyser();
+      expect(o.analyse, isA<AnalyseEnCours>());
+      serveur.appels.last.$2.complete(resultat('ok'));
+      await pumpEventQueue();
+      expect(o.analyse, isA<AnalyseTerminee>());
+    });
+
+    test('erreur inattendue : jamais bloqué « en cours »', () async {
+      o.ajouter(produit('a'));
+      o.ajouter(produit('b'));
+      serveur.appels.single.$2.completeError(StateError('bug'));
+      await pumpEventQueue();
+      expect((o.analyse as AnalyseEchec).echec, ApiFailure.invalidResponse);
+    });
+
+    test('après dispose : réponse ignorée sans erreur', () async {
+      final o2 = Ordonnance(serveur.call);
+      o2.ajouter(produit('a'));
+      o2.ajouter(produit('b'));
+      o2.dispose();
+      serveur.appels.last.$2.complete(resultat('x'));
+      await pumpEventQueue();
+    });
+  });
+}
