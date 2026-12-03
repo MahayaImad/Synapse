@@ -45,8 +45,8 @@ Les données viennent de la nomenclature officielle du ministère, importée cha
 Nom : Synapse (startup Synapse). Outil d'aide à la dispensation : la décision reste au pharmacien.
 
 Palette décidée par l'utilisateur le 2026-12-03, pour toute l'app (recherche, fiche, analyse) : bleu acier foncé
-`#355872` (bandeau, boutons principaux en texte blanc, onglet actif, liens), bleu moyen `#7AAACE` (contours de
-champs), bleu ciel `#9CD5FF` (boutons « + », pastilles), blanc cassé `#F7F8F0` (fond, cartes blanches dessus) ;
+`#355872` (bandeau, boutons principaux en texte blanc, onglet actif, liens), bleu moyen `#6494BA` (contours de
+champs ; `#7AAACE` des maquettes foncé le 2026-12-03 pour atteindre 3:1), bleu ciel `#9CD5FF` (boutons « + », pastilles), blanc cassé `#F7F8F0` (fond, cartes blanches dessus) ;
 police Nunito (celle d'El Hana). Couleurs vives d'accent (tuiles de l'accueil, catégories d'effets indésirables,
 jamais pour signaler un risque) : bleu vif `#2F80ED`, turquoise `#00A391` (`#00A896` des maquettes foncé d’un cran pour une icône blanche à 3:1), violet `#7C5CFF`, vert `#2E9E4F`, cyan
 `#0891B2`. Barre de navigation en bas sur tous les écrans (Accueil, Recherche, Analyse, À propos). Couleurs de statut et de gravité hors palette, toujours avec leur libellé ou sigle :

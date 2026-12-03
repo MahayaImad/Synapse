@@ -52,7 +52,7 @@ void main() {
       expect(s.onSecondaryContainer, const Color(0xFF17293A));
       final f = clair.extension<FieldColors>()!;
       expect(f.fill, const Color(0xFFFFFFFF));
-      expect(f.border, const Color(0xFF7AAACE));
+      expect(f.border, const Color(0xFF6494BA));
       final c = clair.extension<ChromeColors>()!;
       expect(c.header, const Color(0xFF355872));
       expect(c.navIndicator, const Color(0xFF9CD5FF));
@@ -76,6 +76,8 @@ void main() {
           expect(contrast(texte, fond), greaterThanOrEqualTo(4.5), reason: quoi);
         }
         expect(contrast(s.primary, s.surface), greaterThanOrEqualTo(3.0), reason: 'liens et icônes');
+        expect(contrast(f.border, f.fill), greaterThanOrEqualTo(3.0), reason: 'contour de champ / champ');
+        expect(contrast(f.border, s.surface), greaterThanOrEqualTo(3.0), reason: 'contour de champ / fond');
       });
 
       test('$nom : gravités lisibles, sigle blanc sur pastille', () {
@@ -129,6 +131,66 @@ void main() {
       expect(clair.cardTheme.elevation, greaterThan(0));
       expect((clair.cardTheme.shape! as RoundedRectangleBorder).side, BorderSide.none);
       expect(clair.dividerTheme.color, const Color(0xFFDCE6EC));
+    });
+
+    group('composants', () {
+      for (final (nom, t) in [('clair', clair), ('sombre', sombre)]) {
+        final s = t.colorScheme, c = t.extension<ChromeColors>()!, f = t.extension<FieldColors>()!;
+        test('$nom : bandeau aux couleurs du chrome, titre Nunito 800', () {
+          expect(t.appBarTheme.backgroundColor, c.header);
+          expect(t.appBarTheme.foregroundColor, c.onHeader);
+          expect(t.appBarTheme.centerTitle, isTrue);
+          expect(t.appBarTheme.titleTextStyle!.color, c.onHeader);
+          expect(t.appBarTheme.titleTextStyle!.fontWeight, FontWeight.w800);
+        });
+
+        test('$nom : barre du bas, onglet actif lisible', () {
+          final n = t.navigationBarTheme;
+          expect(n.backgroundColor, c.header);
+          expect(n.indicatorColor, c.navIndicator);
+          expect(n.labelBehavior, NavigationDestinationLabelBehavior.alwaysShow);
+          expect(n.height, greaterThanOrEqualTo(64));
+          expect(n.iconTheme!.resolve({WidgetState.selected})!.color, c.onNavIndicator);
+          expect(n.iconTheme!.resolve({})!.color, c.onHeader);
+          expect(n.labelTextStyle!.resolve({})!.color, c.onHeader);
+        });
+
+        test('$nom : champs à contour, épaissi au focus', () {
+          final d = t.inputDecorationTheme;
+          expect(d.fillColor, f.fill);
+          expect((d.enabledBorder! as OutlineInputBorder).borderSide.color, f.border);
+          final focus = d.focusedBorder! as OutlineInputBorder;
+          expect(focus.borderSide.color, s.primary);
+          expect(focus.borderSide.width, greaterThan(1));
+          final sb = t.searchBarTheme;
+          expect(sb.side!.resolve({})!.color, f.border);
+          expect(sb.side!.resolve({WidgetState.focused})!.color, s.primary);
+          expect(sb.backgroundColor!.resolve({}), f.fill);
+        });
+
+        test('$nom : cibles tactiles ≥ 48 dp', () {
+          expect(t.filledButtonTheme.style!.minimumSize!.resolve({})!.height, greaterThanOrEqualTo(48));
+          expect(t.outlinedButtonTheme.style!.minimumSize!.resolve({})!.height, greaterThanOrEqualTo(48));
+          expect(t.textButtonTheme.style!.minimumSize!.resolve({})!.height, greaterThanOrEqualTo(48));
+        });
+
+        test('$nom : bouton « + » rond bleu ciel', () {
+          expect(t.floatingActionButtonTheme.backgroundColor, s.secondaryContainer);
+          expect(t.floatingActionButtonTheme.foregroundColor, s.onSecondaryContainer);
+          expect(t.floatingActionButtonTheme.shape, isA<CircleBorder>());
+        });
+
+        test('$nom : message bref lisible, action lisible', () {
+          final sn = t.snackBarTheme;
+          expect(contrast(sn.contentTextStyle!.color!, sn.backgroundColor!), greaterThanOrEqualTo(4.5));
+          expect(contrast(sn.actionTextColor!, sn.backgroundColor!), greaterThanOrEqualTo(4.5));
+        });
+
+        test('$nom : onglets soulignés en primaire', () {
+          expect(t.tabBarTheme.indicatorColor, s.primary);
+          expect(contrast(t.tabBarTheme.unselectedLabelColor!, s.surface), greaterThanOrEqualTo(4.5));
+        });
+      }
     });
 
     test('police Nunito', () => expect(clair.textTheme.bodyLarge!.fontFamily, 'Nunito'));

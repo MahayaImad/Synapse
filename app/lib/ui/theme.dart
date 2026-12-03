@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 abstract final class SynapsePalette {
   static const acier = Color(0xFF355872); // bandeau, bouton principal, onglet actif, liens
   static const acierFonce = Color(0xFF284459);
-  static const bleuMoyen = Color(0xFF7AAACE); // contour des champs
+  /// Contour des champs. `#7AAACE` des maquettes remplacé le 2026-12-03 : 2,5:1 sur blanc, sous le 3:1 exigé.
+  static const bleuMoyen = Color(0xFF6494BA);
   static const bleuCiel = Color(0xFF9CD5FF); // boutons « + », pastilles, onglet actif de la barre
   static const fond = Color(0xFFF7F8F0);
   static const texte = Color(0xFF17293A);
@@ -256,30 +257,131 @@ ColorScheme fallbackScheme(Brightness brightness) {
 
 ThemeData buildTheme(ColorScheme scheme) {
   final light = scheme.brightness == Brightness.light;
+  final chrome = light ? ChromeColors.light : ChromeColors.dark;
+  final field = FieldColors(fill: scheme.surfaceContainerLowest, border: scheme.outline);
   final base = ThemeData(colorScheme: scheme, useMaterial3: true, fontFamily: 'Nunito', scaffoldBackgroundColor: scheme.surface);
+  final text = base.textTheme.copyWith(
+    titleLarge: base.textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w800),
+    titleMedium: base.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w800),
+    labelLarge: base.textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w800),
+  );
+  const pill = StadiumBorder();
+  OutlineInputBorder contour(Color c, double w) =>
+      OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: c, width: w));
   return base.copyWith(
+    textTheme: text,
     extensions: [
       StatusColors.from(light ? SeverityColors.light : SeverityColors.dark),
       light ? SeverityColors.light : SeverityColors.dark,
       AccentColors.standard,
-      light ? ChromeColors.light : ChromeColors.dark,
-      FieldColors(fill: scheme.surfaceContainerLowest, border: scheme.outline),
+      chrome,
+      field,
     ],
     cardTheme: CardThemeData(
       color: scheme.surfaceContainerLowest,
-      // Carte blanche à ombre douce (référence El Hana) ; pas de teinte de surface.
+      // Carte blanche à ombre douce ; pas de teinte de surface.
       elevation: light ? 1.5 : 0,
-      shadowColor: const Color(0x33000000),
+      shadowColor: const Color(0x33355872),
       surfaceTintColor: Colors.transparent,
       margin: const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 6),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
+    // Bandeau bleu acier, titre blanc centré en Nunito 800.
     appBarTheme: AppBarTheme(
       centerTitle: true,
-      backgroundColor: scheme.surfaceContainerLowest,
+      backgroundColor: chrome.header,
+      foregroundColor: chrome.onHeader,
       surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 1,
-      titleTextStyle: base.textTheme.titleLarge!.copyWith(color: scheme.onSurface),
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      iconTheme: IconThemeData(color: chrome.onHeader),
+      actionsIconTheme: IconThemeData(color: chrome.onHeader),
+      titleTextStyle: text.titleLarge!.copyWith(color: chrome.onHeader, fontSize: 20),
+    ),
+    // Barre du bas : fond bleu acier, onglet actif bleu ciel.
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: chrome.header,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: chrome.navIndicator,
+      indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      height: 72,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      iconTheme: WidgetStateProperty.resolveWith((s) =>
+          IconThemeData(color: s.contains(WidgetState.selected) ? chrome.onNavIndicator : chrome.onHeader, size: 24)),
+      labelTextStyle: WidgetStateProperty.resolveWith((s) => text.labelMedium!.copyWith(
+          color: chrome.onHeader, fontWeight: s.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w700)),
+    ),
+    // Champs : fond blanc, contour bleu, arrondis ; contour épais en primaire au focus.
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: field.fill,
+      iconColor: scheme.primary,
+      prefixIconColor: scheme.primary,
+      hintStyle: text.bodyLarge!.copyWith(color: scheme.onSurfaceVariant),
+      border: contour(field.border, 1),
+      enabledBorder: contour(field.border, 1),
+      focusedBorder: contour(scheme.primary, 2),
+      errorBorder: contour(scheme.error, 1.5),
+      focusedErrorBorder: contour(scheme.error, 2),
+      contentPadding: const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 14),
+    ),
+    searchBarTheme: SearchBarThemeData(
+      elevation: const WidgetStatePropertyAll(0),
+      backgroundColor: WidgetStatePropertyAll(field.fill),
+      surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+      constraints: const BoxConstraints(minHeight: 52),
+      shape: const WidgetStatePropertyAll(pill),
+      side: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.focused)
+          ? BorderSide(color: scheme.primary, width: 2)
+          : BorderSide(color: field.border)),
+      textStyle: WidgetStatePropertyAll(text.bodyLarge!.copyWith(color: scheme.onSurface)),
+      hintStyle: WidgetStatePropertyAll(text.bodyLarge!.copyWith(color: scheme.onSurfaceVariant)),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(64, 48),
+        shape: pill,
+        textStyle: text.labelLarge!.copyWith(fontSize: 16),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(64, 48),
+        shape: pill,
+        side: BorderSide(color: scheme.primary, width: 1.5),
+        textStyle: text.labelLarge!.copyWith(fontSize: 16),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(minimumSize: const Size(48, 48), textStyle: text.labelLarge),
+    ),
+    // Bouton « + » rond bleu ciel, icône seule (maquette C).
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: scheme.secondaryContainer,
+      foregroundColor: scheme.onSecondaryContainer,
+      elevation: 2,
+      shape: const CircleBorder(),
+    ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: scheme.onSurface,
+      unselectedLabelColor: scheme.onSurfaceVariant,
+      indicatorColor: scheme.primary,
+      indicatorSize: TabBarIndicatorSize.tab,
+      dividerColor: scheme.outlineVariant,
+      labelStyle: text.titleSmall!.copyWith(fontWeight: FontWeight.w800),
+      unselectedLabelStyle: text.titleSmall!.copyWith(fontWeight: FontWeight.w700),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: light ? SynapsePalette.texte : const Color(0xFFE3E6EB),
+      contentTextStyle: text.bodyLarge!.copyWith(color: light ? Colors.white : SynapsePalette.texte, fontWeight: FontWeight.w700),
+      actionTextColor: light ? SynapsePalette.bleuCiel : SynapsePalette.acier,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    chipTheme: ChipThemeData(
+      shape: pill,
+      side: BorderSide(color: field.border),
+      labelStyle: text.labelLarge!.copyWith(color: scheme.onSurface),
     ),
     dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1, thickness: 1),
     listTileTheme: ListTileThemeData(minVerticalPadding: 8, iconColor: scheme.primary),
