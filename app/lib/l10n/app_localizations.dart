@@ -1377,6 +1377,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Touchez un produit pour voir ses équivalents en vigueur.'**
   String get retraitsAide;
+
+  /// No description provided for @questionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question sur l\'ordonnance'**
+  String get questionTitle;
+
+  /// No description provided for @questionAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poser une question'**
+  String get questionAsk;
+
+  /// No description provided for @questionAskSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponses tirées des fiches VIDAL de ces médicaments'**
+  String get questionAskSub;
+
+  /// No description provided for @questionScope.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche dans les fiches VIDAL de : {marques}'**
+  String questionScope(String marques);
+
+  /// No description provided for @questionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre question'**
+  String get questionLabel;
+
+  /// No description provided for @questionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : peut-on le prendre pendant l\'allaitement ?'**
+  String get questionHint;
+
+  /// No description provided for @questionPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'N\'écrivez ni nom ni information sur le patient.'**
+  String get questionPrivacy;
+
+  /// No description provided for @questionSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher dans les fiches'**
+  String get questionSearch;
+
+  /// No description provided for @questionSuggestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Questions fréquentes'**
+  String get questionSuggestions;
+
+  /// No description provided for @questionSuggestGrossesse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grossesse et allaitement ?'**
+  String get questionSuggestGrossesse;
+
+  /// No description provided for @questionSuggestEffets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effets indésirables fréquents ?'**
+  String get questionSuggestEffets;
+
+  /// No description provided for @questionSuggestRein.
+  ///
+  /// In fr, this message translates to:
+  /// **'Insuffisance rénale ?'**
+  String get questionSuggestRein;
+
+  /// No description provided for @questionSuggestAlcool.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alcool et alimentation ?'**
+  String get questionSuggestAlcool;
+
+  /// No description provided for @questionSearching.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche dans les fiches VIDAL…'**
+  String get questionSearching;
+
+  /// No description provided for @questionUncertainTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Incertain'**
+  String get questionUncertainTitle;
+
+  /// No description provided for @questionUncertainText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne trouve pas cette information dans les fiches VIDAL des médicaments de l\'ordonnance. Reformulez la question ou consultez la fiche complète.'**
+  String get questionUncertainText;
+
+  /// No description provided for @questionResults.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 extrait VIDAL} other{{n} extraits VIDAL}}'**
+  String questionResults(int n);
+
+  /// No description provided for @questionExact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte VIDAL exact, à interpréter par le pharmacien.'**
+  String get questionExact;
+
+  /// No description provided for @questionKeywordsOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.'**
+  String get questionKeywordsOnly;
+
+  /// No description provided for @questionNoFiche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de fiche VIDAL pour : {marques}'**
+  String questionNoFiche(String marques);
+
+  /// No description provided for @questionUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inconnu du serveur : {marques}'**
+  String questionUnknown(String marques);
+
+  /// No description provided for @niveauRisque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Niveau {niveau}'**
+  String niveauRisque(String niveau);
+
+  /// No description provided for @questionTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez au moins 3 caractères.'**
+  String get questionTooShort;
 }
 
 class _AppLocalizationsDelegate

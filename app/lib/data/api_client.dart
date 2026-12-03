@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'analyse.dart';
 import 'api_settings.dart';
+import 'question.dart';
 
 enum ApiFailure { notConfigured, unreachable, timeout, unauthorized, server, invalidResponse }
 
@@ -65,7 +66,21 @@ class ApiClient {
     return ResultatAnalyse.fromJson(await _send('POST', '/v1/analyse', body: {'produits': produits}));
   }
 
-  Future<Object?> _send(String method, String path, {Object? body, bool withKey = true}) async {
+  /// Question du pharmacien sur les fiches VIDAL des produits (1 à 30, doublons retirés ; question de 3 à 500
+  /// caractères). Seuls les identifiants et la question partent ; la recherche par le sens peut prendre plus de temps.
+  Future<ReponseQuestion> question(List<String> ids, String question) async {
+    final produits = ids.toSet().toList();
+    final q = question.trim();
+    if (produits.isEmpty || produits.length > 30) {
+      throw ArgumentError.value(produits.length, 'ids', 'de 1 à 30 produits distincts');
+    }
+    if (q.length < 3 || q.length > 500) throw ArgumentError.value(q.length, 'question', 'de 3 à 500 caractères');
+    return ReponseQuestion.fromJson(await _send('POST', '/v1/question',
+        body: {'produits': produits, 'question': q}, timeout: timeout * 2));
+  }
+
+  Future<Object?> _send(String method, String path, {Object? body, bool withKey = true, Duration? timeout}) async {
+    final delai = timeout ?? this.timeout;
     final key = withKey ? await settings.key() : null;
     if (settings.address.isEmpty || (withKey && (key == null || key.isEmpty))) {
       throw const ApiException(ApiFailure.notConfigured);
@@ -79,7 +94,7 @@ class ApiClient {
     }
     final http.Response response;
     try {
-      response = await http.Response.fromStream(await client.send(request).timeout(timeout)).timeout(timeout);
+      response = await http.Response.fromStream(await client.send(request).timeout(delai)).timeout(delai);
     } on TimeoutException {
       throw const ApiException(ApiFailure.timeout);
     } on SocketException catch (e) {

@@ -12,6 +12,7 @@ import '../theme.dart';
 import 'fiche_analyse.dart';
 import 'interactions_tab.dart';
 import 'niveaux.dart';
+import 'question_screen.dart';
 
 /// Onglet Analyse : ordonnance en cours (écrans 1 et 2), interactions, effets indésirables.
 class AnalysisScreen extends StatefulWidget {
@@ -64,6 +65,11 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
         appBar: AppBar(
           title: Text(l.navAnalysis),
           actions: [
+            if (o.produits.isNotEmpty)
+              IconButton(
+                  tooltip: l.questionAsk,
+                  onPressed: () => ouvrirQuestion(context, o.produits),
+                  icon: const Icon(Icons.question_answer_outlined)),
             if (o.produits.isNotEmpty)
               IconButton(tooltip: l.clearOrdonnance, onPressed: () => _vider(o), icon: const Icon(Icons.delete_outline)),
           ],
@@ -253,6 +259,8 @@ class _OrdonnanceTab extends StatelessWidget {
                       .push(MaterialPageRoute<void>(builder: (_) => FicheAnalyse(productId: p.id, filtre: filtre))),
                 ),
               ),
+            const SizedBox(height: 4),
+            _TuileQuestion(onTap: () => ouvrirQuestion(context, produits)),
           ],
         ),
       ),
@@ -341,6 +349,47 @@ class _CarteProduit extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+void ouvrirQuestion(BuildContext context, List<Product> produits) => Navigator.of(context)
+    .push(MaterialPageRoute<void>(builder: (_) => QuestionScreen(produits: List.of(produits))));
+
+/// Entrée vers la question sur les fiches VIDAL, sous la liste des médicaments.
+class _TuileQuestion extends StatelessWidget {
+  const _TuileQuestion({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final s = theme.colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: s.secondaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
+          child: Row(children: [
+            ExcludeSemantics(child: Icon(Icons.question_answer_outlined, color: s.onSecondaryContainer)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.questionAsk,
+                    style: theme.textTheme.titleMedium!.copyWith(color: s.onSecondaryContainer, fontWeight: FontWeight.w800)),
+                Text(l.questionAskSub, style: theme.textTheme.bodyMedium!.copyWith(color: s.onSecondaryContainer)),
+              ]),
+            ),
+            Icon(Icons.chevron_right, color: s.onSecondaryContainer),
+          ]),
         ),
       ),
     );

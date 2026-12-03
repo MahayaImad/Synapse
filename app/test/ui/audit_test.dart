@@ -60,6 +60,19 @@ void main() {
         'avertissement': 'Outil d\'aide à la dispensation : la décision reste au pharmacien.',
       };
 
+  Map<String, Object?> reponseQuestion() {
+    final j = jsonDecode(File('test/fixtures/api_question.json').readAsStringSync()) as Map<String, Object?>;
+    final e = j['extraits'] as List;
+    (e[0] as Map)['produits'] = [{'id': amlor, 'marque': marque(amlor)}];
+    (e[1] as Map)['produits'] = [
+      {'id': doliprane, 'marque': marque(doliprane)},
+      {'id': biprofenid, 'marque': marque(biprofenid)},
+    ];
+    return j
+      ..['sans_fiche'] = [asthalin]
+      ..['inconnus'] = <String>[];
+  }
+
   Future<void> tap(WidgetTester tester, Finder f) async {
     if (f.evaluate().isEmpty) {
       // Élément pas encore construit (liste paresseuse) : défiler jusqu'à lui.
@@ -77,8 +90,10 @@ void main() {
     h = (await tester.runAsync(() => Harness.create(
           apiAddress: 'http://192.168.100.33:8100',
           apiKey: 'cle',
-          apiHandler: (r) async =>
-              panne ? http.Response('', 503) : http.Response.bytes(utf8.encode(jsonEncode(reponse())), 200),
+          apiHandler: (r) async => panne
+              ? http.Response('', 503)
+              : http.Response.bytes(
+                  utf8.encode(jsonEncode(r.url.path.endsWith('/v1/question') ? reponseQuestion() : reponse())), 200),
         )))!;
     phone(tester,
         brightness: v == Variante.sombre ? Brightness.dark : Brightness.light,
@@ -130,6 +145,17 @@ void main() {
     'echec': (t, v) async {
       await demarrer(t, v, ShellTab.analysis, ordonnance, panne: true);
       await tap(t, find.textContaining('Interactions'));
+    },
+    'question': (t, v) async {
+      await demarrer(t, v, ShellTab.analysis, ordonnance);
+      await tap(t, find.byTooltip('Poser une question'));
+      FocusManager.instance.primaryFocus?.unfocus();
+      await t.pumpAndSettle();
+    },
+    'question_reponse': (t, v) async {
+      await demarrer(t, v, ShellTab.analysis, ordonnance);
+      await tap(t, find.byTooltip('Poser une question'));
+      await tap(t, find.text('Insuffisance rénale ?'));
     },
     'a_propos': (t, v) => demarrer(t, v, ShellTab.about, []),
   };

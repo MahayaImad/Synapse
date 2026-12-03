@@ -824,4 +824,95 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get retraitsAide =>
       'Touchez un produit pour voir ses équivalents en vigueur.';
+
+  @override
+  String get questionTitle => 'Question sur l\'ordonnance';
+
+  @override
+  String get questionAsk => 'Poser une question';
+
+  @override
+  String get questionAskSub =>
+      'Réponses tirées des fiches VIDAL de ces médicaments';
+
+  @override
+  String questionScope(String marques) {
+    return 'Recherche dans les fiches VIDAL de : $marques';
+  }
+
+  @override
+  String get questionLabel => 'Votre question';
+
+  @override
+  String get questionHint =>
+      'Ex. : peut-on le prendre pendant l\'allaitement ?';
+
+  @override
+  String get questionPrivacy =>
+      'N\'écrivez ni nom ni information sur le patient.';
+
+  @override
+  String get questionSearch => 'Chercher dans les fiches';
+
+  @override
+  String get questionSuggestions => 'Questions fréquentes';
+
+  @override
+  String get questionSuggestGrossesse => 'Grossesse et allaitement ?';
+
+  @override
+  String get questionSuggestEffets => 'Effets indésirables fréquents ?';
+
+  @override
+  String get questionSuggestRein => 'Insuffisance rénale ?';
+
+  @override
+  String get questionSuggestAlcool => 'Alcool et alimentation ?';
+
+  @override
+  String get questionSearching => 'Recherche dans les fiches VIDAL…';
+
+  @override
+  String get questionUncertainTitle => 'Incertain';
+
+  @override
+  String get questionUncertainText =>
+      'Je ne trouve pas cette information dans les fiches VIDAL des médicaments de l\'ordonnance. Reformulez la question ou consultez la fiche complète.';
+
+  @override
+  String questionResults(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n extraits VIDAL',
+      one: '1 extrait VIDAL',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get questionExact =>
+      'Texte VIDAL exact, à interpréter par le pharmacien.';
+
+  @override
+  String get questionKeywordsOnly =>
+      'Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.';
+
+  @override
+  String questionNoFiche(String marques) {
+    return 'Pas de fiche VIDAL pour : $marques';
+  }
+
+  @override
+  String questionUnknown(String marques) {
+    return 'Inconnu du serveur : $marques';
+  }
+
+  @override
+  String niveauRisque(String niveau) {
+    return 'Niveau $niveau';
+  }
+
+  @override
+  String get questionTooShort => 'Écrivez au moins 3 caractères.';
 }

@@ -583,5 +583,63 @@
       }
     }
   },
-  "retraitsAide": "Touchez un produit pour voir ses équivalents en vigueur."
+  "retraitsAide": "Touchez un produit pour voir ses équivalents en vigueur.",
+  "questionTitle": "Question sur l'ordonnance",
+  "questionAsk": "Poser une question",
+  "questionAskSub": "Réponses tirées des fiches VIDAL de ces médicaments",
+  "questionScope": "Recherche dans les fiches VIDAL de : {marques}",
+  "@questionScope": {
+    "placeholders": {
+      "marques": {
+        "type": "String"
+      }
+    }
+  },
+  "questionLabel": "Votre question",
+  "questionHint": "Ex. : peut-on le prendre pendant l'allaitement ?",
+  "questionPrivacy": "N'écrivez ni nom ni information sur le patient.",
+  "questionSearch": "Chercher dans les fiches",
+  "questionSuggestions": "Questions fréquentes",
+  "questionSuggestGrossesse": "Grossesse et allaitement ?",
+  "questionSuggestEffets": "Effets indésirables fréquents ?",
+  "questionSuggestRein": "Insuffisance rénale ?",
+  "questionSuggestAlcool": "Alcool et alimentation ?",
+  "questionSearching": "Recherche dans les fiches VIDAL…",
+  "questionUncertainTitle": "Incertain",
+  "questionUncertainText": "Je ne trouve pas cette information dans les fiches VIDAL des médicaments de l'ordonnance. Reformulez la question ou consultez la fiche complète.",
+  "questionResults": "{n, plural, =1{1 extrait VIDAL} other{{n} extraits VIDAL}}",
+  "@questionResults": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "questionExact": "Texte VIDAL exact, à interpréter par le pharmacien.",
+  "questionKeywordsOnly": "Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.",
+  "questionNoFiche": "Pas de fiche VIDAL pour : {marques}",
+  "@questionNoFiche": {
+    "placeholders": {
+      "marques": {
+        "type": "String"
+      }
+    }
+  },
+  "questionUnknown": "Inconnu du serveur : {marques}",
+  "@questionUnknown": {
+    "placeholders": {
+      "marques": {
+        "type": "String"
+      }
+    }
+  },
+  "niveauRisque": "Niveau {niveau}",
+  "@niveauRisque": {
+    "placeholders": {
+      "niveau": {
+        "type": "String"
+      }
+    }
+  },
+  "questionTooShort": "Écrivez au moins 3 caractères."
 }
