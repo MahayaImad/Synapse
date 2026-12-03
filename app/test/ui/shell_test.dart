@@ -122,15 +122,13 @@ void main() {
   testWidgets('barre : cibles ≥ 48 dp et libellées', (tester) async {
     phone(tester);
     await open(tester);
-    // Le guide androidTapTarget mesure à tort le champ interne de la SearchBar (voir search_screen_test) :
-    // on mesure les destinations de la barre directement.
+    // Destinations mesurées directement (les guides Flutter sur tout l'écran : screens_theme_test).
     final destinations = find.byType(NavigationDestination).evaluate();
     expect(destinations, hasLength(4));
     for (final e in destinations) {
       expect(e.size!.width >= 48 && e.size!.height >= 48, isTrue, reason: '${e.size}');
     }
-    // Libellé lu par le lecteur d'écran pour chaque destination. (Le guide labeledTapTarget signale aussi la
-    // zone touchable de la SearchBar, sans libellé : corrigé avec l'écran de recherche, étape 5 du plan.)
+    // Libellé lu par le lecteur d'écran pour chaque destination.
     final handle = tester.ensureSemantics();
     for (final (i, label) in ['Accueil', 'Recherche', 'Analyse', 'À propos'].indexed) {
       expect(tester.getSemantics(find.byType(NavigationDestination).at(i)),

@@ -49,7 +49,9 @@ void main() {
     expect(find.byType(Card), findsWidgets);
     expect(find.byIcon(Icons.event_outlined), findsOneWidget);
     final field = tester.widget<TextField>(find.byKey(const Key('manifest-url')));
-    expect(field.decoration!.filled, isTrue);
+    // Champ rempli par le thème (fond blanc, contour), sans surcharge locale.
+    expect(field.decoration!.filled, isNull);
+    expect(Theme.of(tester.element(find.byKey(const Key('manifest-url')))).inputDecorationTheme.filled, isTrue);
   });
 
   testWidgets('URL vide : mises à jour désactivées', (tester) async {

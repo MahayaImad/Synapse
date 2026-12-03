@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../format.dart';
 import '../theme.dart';
+import '../widgets/info_row.dart';
 
 /// Version installée, mises à jour et adresse du manifeste.
 class AboutScreen extends StatefulWidget {
@@ -78,7 +79,7 @@ class _AboutScreenState extends State<AboutScreen> {
               : last == null
                   ? l.neverChecked
                   : '${shortDate(last.checkedAt)} ${two(last.checkedAt.hour)}:${two(last.checkedAt.minute)} — ${outcomeMessage(l, last)}';
-          final fill = theme.extension<FieldColors>()!.fill;
+          final a = theme.extension<AccentColors>()!;
           return SingleChildScrollView(
             padding: const EdgeInsetsDirectional.only(top: 8, bottom: 24),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -86,13 +87,13 @@ class _AboutScreenState extends State<AboutScreen> {
                 child: Padding(
                   padding: const EdgeInsetsDirectional.symmetric(vertical: 8),
                   child: Column(children: [
-                    _Row(Icons.inventory_2_outlined, l.aboutVersion, versionLabel(m.version)),
-                    _Row(Icons.event_outlined, l.aboutReference, shortDate(m.referenceDate)),
-                    _Row(Icons.medication_outlined, l.aboutProducts, '${m.products}'),
-                    _Row(Icons.publish_outlined, l.aboutPublished, shortDate(m.publishedAt.toLocal())),
-                    _Row(Icons.sync, l.aboutLastCheck, status),
+                    InfoRow(Icons.inventory_2_outlined, l.aboutVersion, versionLabel(m.version), accent: a.bleu),
+                    InfoRow(Icons.event_outlined, l.aboutReference, shortDate(m.referenceDate), accent: a.cyan),
+                    InfoRow(Icons.medication_outlined, l.aboutProducts, '${m.products}', accent: a.turquoise, numeric: true),
+                    InfoRow(Icons.publish_outlined, l.aboutPublished, shortDate(m.publishedAt.toLocal()), accent: a.violet),
+                    InfoRow(Icons.sync, l.aboutLastCheck, status, accent: a.vert),
                     Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(56, 8, 16, 8),
+                      padding: const EdgeInsetsDirectional.fromSTEB(62, 8, 16, 8),
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: FilledButton.icon(
@@ -120,10 +121,7 @@ class _AboutScreenState extends State<AboutScreen> {
                         labelText: l.manifestUrl,
                         helperText: l.manifestUrlHelp,
                         errorText: _urlError,
-                        filled: true,
-                        fillColor: fill,
-                        prefixIcon: Icon(Icons.link, color: theme.colorScheme.primary),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                        prefixIcon: const Icon(Icons.link),
                       ),
                       onSubmitted: (_) => _save(),
                     ),
@@ -153,32 +151,3 @@ String outcomeMessage(AppLocalizations l, UpdateResult r) => switch (r.outcome) 
       UpdateOutcome.waitingForWifi => l.waitingForWifi,
       UpdateOutcome.failed => l.updateFailed(r.error ?? '?'),
     };
-
-class _Row extends StatelessWidget {
-  const _Row(this.icon, this.label, this.value);
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
-      child: MergeSemantics(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ExcludeSemantics(child: Icon(icon, color: theme.colorScheme.primary)),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: theme.textTheme.labelMedium!.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-              const SizedBox(height: 2),
-              Text(value, style: theme.textTheme.bodyLarge),
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
-}

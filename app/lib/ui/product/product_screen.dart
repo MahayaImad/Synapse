@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../format.dart';
 import '../theme.dart';
+import '../widgets/info_row.dart';
 import '../widgets/product_tile.dart';
 import '../widgets/status_chip.dart';
 
@@ -62,6 +63,7 @@ class _Sheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final a = theme.extension<AccentColors>()!;
     final p = product;
     final active = p.statut == ProductStatus.enVigueur;
     final shownOnTop = active ? const <Product>[] : equivalents.activeSameDosage;
@@ -86,7 +88,7 @@ class _Sheet extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsetsDirectional.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(p.marque, style: theme.textTheme.headlineSmall!.copyWith(fontWeight: FontWeight.w700)),
+                Text(p.marque, style: theme.textTheme.headlineSmall!.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
                 Text(noBreakAfterSlash('${p.dosage} · ${p.forme}'),
                     style: theme.textTheme.bodyLarge!.copyWith(color: theme.colorScheme.onSurfaceVariant, fontFeatures: tabular)),
@@ -105,16 +107,16 @@ class _Sheet extends StatelessWidget {
             ]),
           ],
           _Section(title: l.information, children: [
-            _Field(Icons.science_outlined, l.fieldDci, p.dci),
-            _Field(Icons.tag, l.fieldCodeDci, p.codeDci, numeric: true),
-            _Field(Icons.inventory_2_outlined, l.fieldPackaging, p.conditionnement,
+            InfoRow(Icons.science_outlined, l.fieldDci, noBreakAfterSlash(p.dci), accent: a.bleu),
+            InfoRow(Icons.tag, l.fieldCodeDci, noBreakAfterSlash(p.codeDci), accent: a.cyan, numeric: true),
+            InfoRow(Icons.inventory_2_outlined, l.fieldPackaging, noBreakAfterSlash(p.conditionnement), accent: a.turquoise,
                 valueKey: const Key('field-packaging'), numeric: true),
-            _Field(Icons.policy_outlined, l.fieldListe, listeLabel(l, p.liste) ?? l.unclassified),
-            if (_type(l, p.type) case final t?) _Field(Icons.category_outlined, l.fieldType, t),
-            if (_origin(l, p.origine) case final o?) _Field(Icons.factory_outlined, l.fieldOrigin, o),
-            _Field(Icons.business_outlined, l.fieldLab, p.pays.isEmpty ? p.labo : '${p.labo} — ${p.pays}'),
-            if (_availability(l, p) case final a?) _Field(Icons.local_pharmacy_outlined, l.fieldAvailability, a),
-            _Field(Icons.badge_outlined, l.fieldRegistration, p.nEnregistrement, numeric: true),
+            InfoRow(Icons.policy_outlined, l.fieldListe, noBreakAfterSlash(listeLabel(l, p.liste) ?? l.unclassified), accent: a.violet),
+            if (_type(l, p.type) case final t?) InfoRow(Icons.category_outlined, l.fieldType, noBreakAfterSlash(t), accent: a.bleu),
+            if (_origin(l, p.origine) case final o?) InfoRow(Icons.place_outlined, l.fieldOrigin, noBreakAfterSlash(o), accent: a.vert),
+            InfoRow(Icons.factory_outlined, l.fieldLab, noBreakAfterSlash(p.pays.isEmpty ? p.labo : '${p.labo} — ${p.pays}'), accent: a.violet),
+            if (_availability(l, p) case final av?) InfoRow(Icons.local_pharmacy_outlined, l.fieldAvailability, noBreakAfterSlash(av), accent: a.turquoise),
+            InfoRow(Icons.badge_outlined, l.fieldRegistration, noBreakAfterSlash(p.nEnregistrement), accent: a.cyan, numeric: true),
           ]),
           if (equivalents.isEmpty)
             _Section(title: l.sameDosage, children: [_Note(l.noEquivalent)])
@@ -245,44 +247,12 @@ class _Section extends StatelessWidget {
           child: Semantics(
             header: true,
             child: Text(title,
-                style: theme.textTheme.titleLarge!.copyWith(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w600)),
+                style: theme.textTheme.titleLarge!.copyWith(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w800)),
           ),
         ),
         ...children,
         const SizedBox(height: 8),
       ]),
-    );
-  }
-}
-
-class _Field extends StatelessWidget {
-  const _Field(this.icon, this.label, this.value, {this.valueKey, this.numeric = false});
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final Key? valueKey;
-  final bool numeric;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
-      child: MergeSemantics(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ExcludeSemantics(child: Icon(icon, size: 24, color: theme.colorScheme.primary)),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: theme.textTheme.labelMedium!.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-              const SizedBox(height: 2),
-              Text(noBreakAfterSlash(value), key: valueKey,
-                  style: theme.textTheme.bodyLarge!.copyWith(fontFeatures: numeric ? tabular : null)),
-            ]),
-          ),
-        ]),
-      ),
     );
   }
 }

@@ -68,42 +68,48 @@ class _SearchScreenState extends State<SearchScreen> {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final version = versionLabel(Services.of(context).store.meta.version);
+    final chrome = theme.extension<ChromeColors>()!;
     return Scaffold(
-      body: SafeArea(
-        child: Column(
+      body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
-              child: SearchBar(
-                controller: _controller,
-                autoFocus: true,
-                hintText: l.searchHint,
-                // Champ rempli bleu pâle, arrondi, icône en tête.
-                elevation: const WidgetStatePropertyAll(0),
-                backgroundColor: WidgetStatePropertyAll(theme.extension<FieldColors>()!.fill),
-                shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                textStyle: WidgetStatePropertyAll(theme.textTheme.bodyLarge!.copyWith(color: theme.colorScheme.onSurface)),
-                hintStyle: WidgetStatePropertyAll(theme.textTheme.bodyLarge!.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                leading: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 8),
-                  child: Icon(Icons.search, color: theme.colorScheme.primary),
-                ),
-                trailing: [
-                  if (_query.isNotEmpty)
-                    IconButton(
-                      tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-                      icon: const Icon(Icons.close),
-                      onPressed: () {
-                        _debounce?.cancel();
-                        _controller.clear();
-                        _run('');
-                      },
+            // Bandeau bleu acier qui porte le champ (maquette 3) ; il passe sous la barre d'état.
+            Material(
+              key: const Key('search-header'),
+              color: chrome.header,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 14),
+                  child: TextField(
+                    controller: _controller,
+                    autofocus: true,
+                    textInputAction: TextInputAction.search,
+                    onChanged: _onChanged,
+                    onSubmitted: _run,
+                    style: theme.textTheme.bodyLarge!.copyWith(color: theme.colorScheme.onSurface),
+                    decoration: InputDecoration(
+                      hintText: l.searchHint,
+                      prefixIcon: const Icon(Icons.search),
+                      // Sur le bandeau, le champ blanc se détache seul : pas de contour au repos.
+                      enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(26), borderSide: BorderSide(color: theme.colorScheme.surfaceContainerLowest)),
+                      focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(26), borderSide: BorderSide(color: chrome.navIndicator, width: 2)),
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                              icon: const Icon(Icons.close),
+                              onPressed: () {
+                                _debounce?.cancel();
+                                _controller.clear();
+                                _run('');
+                              },
+                            ),
                     ),
-                ],
-                textInputAction: TextInputAction.search,
-                onChanged: _onChanged,
-                onSubmitted: _run,
+                  ),
+                ),
               ),
             ),
             Padding(
@@ -113,7 +119,6 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
             Expanded(child: _body(l, theme, version)),
           ],
-        ),
       ),
     );
   }
