@@ -14,6 +14,7 @@ class InfoRow extends StatelessWidget {
   final String value;
   final Color accent;
   final Key? valueKey;
+  /// Valeur codée ou chiffrée : chiffres tabulaires et sens gauche-à-droite imposé.
   final bool numeric;
 
   @override
@@ -38,7 +39,9 @@ class InfoRow extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, style: theme.textTheme.labelMedium!.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               const SizedBox(height: 2),
-              Text(value, key: valueKey,
+              // Codes et numéros (code DCI, n° d'enregistrement, conditionnement) toujours lus de gauche à droite :
+              // en arabe, l'algorithme bidi réordonnerait « 01 A 003 » en « A 003 01 ».
+              Text(value, key: valueKey, textDirection: numeric ? TextDirection.ltr : null,
                   style: theme.textTheme.bodyLarge!.copyWith(fontWeight: FontWeight.w700, fontFeatures: numeric ? tabular : null)),
             ]),
           ),

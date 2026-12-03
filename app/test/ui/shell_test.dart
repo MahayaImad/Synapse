@@ -4,6 +4,7 @@ import 'package:synapse/ui/about/about_screen.dart';
 import 'package:synapse/ui/product/product_screen.dart';
 import 'package:synapse/ui/search/search_screen.dart';
 import 'package:synapse/ui/shell.dart';
+import 'package:synapse/ui/widgets/info_row.dart';
 import 'package:synapse/ui/widgets/product_tile.dart';
 
 import '../app_harness.dart';
@@ -166,5 +167,57 @@ void main() {
     await open(tester);
     await tab(tester, 'Analyse');
     await golden(tester, find.byType(MaterialApp), 'shell_soon_light');
+  });
+
+  group('droite à gauche (arabe)', () {
+    Future<void> openRtl(WidgetTester tester) async {
+      await tester.pumpWidget(h.app(const Directionality(textDirection: TextDirection.rtl, child: AppShell())));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('barre inversée : Accueil à droite, À propos à gauche', (tester) async {
+      phone(tester);
+      await openRtl(tester);
+      double x(String label) =>
+          tester.getCenter(find.descendant(of: find.byType(NavigationBar), matching: find.text(label))).dx;
+      expect(x('Accueil'), greaterThan(x('Recherche')));
+      expect(x('Recherche'), greaterThan(x('Analyse')));
+      expect(x('Analyse'), greaterThan(x('À propos')));
+    });
+
+    testWidgets('loupe en tête du champ (à droite), effacer en fin (à gauche)', (tester) async {
+      phone(tester);
+      await openRtl(tester);
+      await typeQuery(tester, 'cetirizine');
+      expect(tester.getCenter(find.byIcon(Icons.search).first).dx, greaterThan(tester.getCenter(find.byIcon(Icons.close)).dx));
+    });
+
+    testWidgets('fiche : icône avant le libellé, flèche retour orientée', (tester) async {
+      phone(tester);
+      await openRtl(tester);
+      await typeQuery(tester, 'zytrex enfant');
+      await tester.tap(find.byType(ProductTile).first);
+      await tester.pumpAndSettle();
+      final row = find.byType(InfoRow).first;
+      final carre = tester.getCenter(find.descendant(of: row, matching: find.byType(Icon))).dx;
+      final libelle = tester.getCenter(find.descendant(of: row, matching: find.text('DCI'))).dx;
+      expect(carre, greaterThan(libelle));
+      expect(tester.getCenter(find.byType(BackButton)).dx, greaterThan(195));
+      // Codes jamais réordonnés par le bidi : affichés de gauche à droite comme saisis dans la nomenclature.
+      for (final code in ['01 A 003', '077/01 A 003/19']) {
+        final t = tester.widget<Text>(find.byWidgetPredicate(
+            (w) => w is Text && w.data?.replaceAll('\u2060', '') == code, skipOffstage: false));
+        expect(t.textDirection, TextDirection.ltr, reason: code);
+      }
+      await golden(tester, find.byType(MaterialApp), 'shell_product_rtl');
+    });
+  });
+
+  testWidgets('golden coque police ×2', (tester) async {
+    phone(tester, textScale: 2.0);
+    await open(tester);
+    await typeQuery(tester, 'cetirizine');
+    expect(tester.takeException(), isNull);
+    await golden(tester, find.byType(MaterialApp), 'shell_search_font200');
   });
 }

@@ -11,14 +11,14 @@ Mode : Operate. Utilisateur : pharmacien ou assistant au comptoir, téléphone t
 
 ## Direction contract
 
-THESIS: Une app de service public algérienne familière au pharmacien, dans la lignée d'El Hana (référence fournie par l'utilisateur), où le statut réglementaire (retiré, non renouvelé, en vigueur) reste l'information la plus visible de chaque ligne et de chaque fiche. Refuse le « dashboard santé » coloré et toute ressemblance d'identité avec la CNAS.
+THESIS: Un outil de comptoir sobre et lisible, aux couleurs de Synapse (palette décidée par l'utilisateur le 2026-12-03), où le statut réglementaire (retiré, non renouvelé, en vigueur) et, demain, la gravité des interactions restent l'information la plus visible. Refuse le « dashboard santé » bariolé et toute ressemblance d'identité avec la CNAS ou VIDAL.
 
-OWN-WORLD: Bleu azur (#4A90E2 et ses tons) pour actions, icônes, en-têtes ; fond gris clair, cartes blanches arrondies (16 dp) à ombre douce qui regroupent les informations ; champs remplis bleu pâle arrondis avec icône en tête ; icône Material devant chaque information de la fiche ; Nunito (arrondie) pour tout le texte, chiffres tabulaires ; sombre : gris ardoise, cartes plus claires, même bleu éclairci. Statuts : erreur = retiré, ambre = non renouvelé, tonal neutre = en vigueur ; aucun orange décoratif.
+OWN-WORLD: Bandeau et barre du bas bleu acier #355872 ; fond blanc cassé #F7F8F0, cartes blanches arrondies (16 dp) à ombre douce ; champs blancs à contour #6494BA ; bleu ciel #9CD5FF pour « + », pastilles et onglet actif ; icône blanche dans un carré d'accent vif devant chaque information (#2F80ED, #00A391, #7C5CFF, #2E9E4F, #0891B2 — jamais pour un risque) ; Nunito 400–800, chiffres tabulaires ; sombre : gris ardoise, bandeau #1E3242, actions bleu ciel. Couleurs de risque réservées : CI rouge, AD orangé, PE ambre (aussi « non renouvelé »), APC gris, toujours avec sigle ou libellé.
 
-STORY: Le pharmacien tape quelques lettres dans le champ bleu pâle, voit dans une carte blanche marque, dosage, forme et statut, ouvre la fiche : statut d'abord, et s'il est retiré, équivalents en vigueur de même dosage juste en dessous.
+STORY: Le pharmacien tape quelques lettres dans le champ blanc du bandeau, voit dans une carte blanche marque, dosage, forme et statut, ouvre la fiche dans le même onglet (la barre reste) : statut d'abord, et s'il est retiré, équivalents en vigueur de même dosage juste en dessous.
 
-FIRST VIEWPORT: Champ de recherche rempli bleu pâle, arrondi, icône loupe, en haut (focus au lancement) ; version de la nomenclature dessous ; résultats dans une carte blanche sur fond gris, une ligne par présentation, chip de statut à droite pour tout produit non en vigueur ; pas de FAB.
+FIRST VIEWPORT: Bandeau bleu acier portant le champ blanc (loupe, focus au lancement) ; version de la nomenclature dessous ; résultats dans une carte blanche, statut à droite pour tout produit non en vigueur ; barre du bas Accueil / Recherche / Analyse / À propos.
 
-FORM: direction fixée par l'utilisateur (référence El Hana) — prime sur le tirage ; seed:fe769b877b18a4ee (dernier tirage avant la décision de l'utilisateur).
+FORM: direction fixée par l'utilisateur (maquettes validées `docs/maquettes/`, palette du 2026-12-03) — prime sur le tirage ; seed:fe769b877b18a4ee (dernier tirage avant la décision de l'utilisateur).
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
