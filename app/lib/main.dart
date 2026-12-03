@@ -10,7 +10,7 @@ import 'app.dart';
 import 'data/settings.dart';
 import 'data/store.dart';
 import 'data/update_service.dart';
-import 'ui/search/search_screen.dart';
+import 'ui/shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,7 +36,7 @@ Future<void> start() async {
     onUnmeteredNetwork: () async => (await Connectivity().checkConnectivity()).contains(ConnectivityResult.wifi),
   );
   final messenger = GlobalKey<ScaffoldMessengerState>();
-  runApp(SynapseApp(store: store, updates: updates, settings: settings, messengerKey: messenger, home: const SearchScreen()));
+  runApp(SynapseApp(store: store, updates: updates, settings: settings, messengerKey: messenger, home: const AppShell()));
   Future<void> tick() async {
     if (updates.due) notifyUpdate(messenger, await updates.check());
   }

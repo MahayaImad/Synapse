@@ -48,7 +48,8 @@ montré en capture pour validation.
    (`selected`), la recherche garde sa saisie après un aller-retour vers À propos, cibles ≥ 48 dp.
 5. **Écrans existants** — Recherche, Fiche, À propos passent aux jetons : aucune couleur codée en dur hors
    `theme.dart` (test : recherche de `Color(0x` dans `lib/ui/` hors `theme.dart`). Fiche : icônes d'information
-   dans des carrés d'accent vif comme la maquette C.
+   dans des carrés d'accent vif comme la maquette C. Recherche : donner un libellé à la zone touchable de la
+   `SearchBar` (signalée sans libellé par `labeledTapTargetGuideline` à l'étape 4).
 6. **Captures (goldens)** — régénérer toutes les captures (`flutter test --update-goldens`) sur la machine de
    développement, puis les relire une par une contre les maquettes ; ajouter clair/sombre de la coque et une
    capture à 130 % de texte.

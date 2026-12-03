@@ -224,4 +224,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get retry => 'Réessayer';
+
+  @override
+  String get navHome => 'Accueil';
+
+  @override
+  String get navSearch => 'Recherche';
+
+  @override
+  String get navAnalysis => 'Analyse';
+
+  @override
+  String get navAbout => 'À propos';
+
+  @override
+  String get comingSoon => 'Bientôt disponible';
+
+  @override
+  String get homeSoon => 'L\'accueil arrivera avec l\'analyse d\'ordonnance.';
+
+  @override
+  String get analysisSoon =>
+      'L\'analyse des interactions d\'une ordonnance arrive dans une prochaine version.';
 }

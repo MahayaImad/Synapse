@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:synapse/ui/about/about_screen.dart';
+import 'package:synapse/ui/product/product_screen.dart';
+import 'package:synapse/ui/search/search_screen.dart';
+import 'package:synapse/ui/shell.dart';
+import 'package:synapse/ui/widgets/product_tile.dart';
+
+import '../app_harness.dart';
+import 'screen.dart';
+
+void main() {
+  late Harness h;
+  setUp(() async => h = await Harness.create());
+  tearDown(() => h.dispose());
+
+  Future<void> open(WidgetTester tester) async {
+    await tester.pumpWidget(h.app(const AppShell()));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tab(WidgetTester tester, String label) async {
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+    await tester.pumpAndSettle();
+  }
+
+  NavigationBar bar(WidgetTester tester) => tester.widget<NavigationBar>(find.byType(NavigationBar));
+
+  testWidgets('quatre destinations libellées, la recherche au démarrage', (tester) async {
+    phone(tester);
+    await open(tester);
+    for (final label in ['Accueil', 'Recherche', 'Analyse', 'À propos']) {
+      expect(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)), findsOneWidget, reason: label);
+    }
+    expect(bar(tester).selectedIndex, 1);
+    expect(find.byType(SearchScreen), findsOneWidget);
+  });
+
+  testWidgets("l'onglet actif est annoncé comme sélectionné", (tester) async {
+    phone(tester);
+    await open(tester);
+    final handle = tester.ensureSemantics();
+    expect(
+      tester.getSemantics(find.descendant(of: find.byType(NavigationBar), matching: find.text('Recherche'))),
+      containsSemantics(isSelected: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('la recherche garde sa saisie et ses résultats après un aller-retour', (tester) async {
+    phone(tester);
+    await open(tester);
+    await typeQuery(tester, 'cetirizine');
+    final avant = find.byType(ProductTile).evaluate().length;
+    expect(avant, greaterThan(0));
+    await tab(tester, 'À propos');
+    expect(find.byType(AboutScreen), findsOneWidget);
+    expect(bar(tester).selectedIndex, 3);
+    await tab(tester, 'Recherche');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'cetirizine');
+    expect(find.byType(ProductTile).evaluate().length, avant);
+  });
+
+  testWidgets('la fiche s\'ouvre dans l\'onglet : la barre reste visible', (tester) async {
+    phone(tester);
+    await open(tester);
+    await typeQuery(tester, 'zytrex enfant');
+    await tester.tap(find.byType(ProductTile).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductScreen), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(BackButton), findsOneWidget);
+  });
+
+  testWidgets('retour système : ferme la fiche sans quitter l\'onglet', (tester) async {
+    phone(tester);
+    await open(tester);
+    await typeQuery(tester, 'zytrex enfant');
+    await tester.tap(find.byType(ProductTile).first);
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductScreen), findsNothing);
+    expect(find.byType(SearchScreen), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'zytrex enfant');
+  });
+
+  testWidgets("toucher l'onglet actif revient à sa racine", (tester) async {
+    phone(tester);
+    await open(tester);
+    await typeQuery(tester, 'zytrex enfant');
+    await tester.tap(find.byType(ProductTile).first);
+    await tester.pumpAndSettle();
+    await tab(tester, 'Recherche');
+    expect(find.byType(ProductScreen), findsNothing);
+    expect(find.byType(SearchScreen), findsOneWidget);
+  });
+
+  testWidgets('Accueil et Analyse : écrans « bientôt »', (tester) async {
+    phone(tester);
+    await open(tester);
+    await tab(tester, 'Accueil');
+    expect(find.text('Bientôt disponible'), findsOneWidget);
+    await tab(tester, 'Analyse');
+    expect(find.text('Bientôt disponible'), findsOneWidget);
+  });
+
+  testWidgets('À propos n\'est construit qu\'à la première visite', (tester) async {
+    phone(tester);
+    await open(tester);
+    expect(find.byType(AboutScreen, skipOffstage: false), findsNothing);
+    await tab(tester, 'À propos');
+    expect(find.byType(AboutScreen), findsOneWidget);
+  });
+
+  testWidgets('la recherche ne propose plus de menu (À propos est un onglet)', (tester) async {
+    phone(tester);
+    await open(tester);
+    expect(find.byType(PopupMenuButton<void>), findsNothing);
+  });
+
+  testWidgets('barre : cibles ≥ 48 dp et libellées', (tester) async {
+    phone(tester);
+    await open(tester);
+    // Le guide androidTapTarget mesure à tort le champ interne de la SearchBar (voir search_screen_test) :
+    // on mesure les destinations de la barre directement.
+    final destinations = find.byType(NavigationDestination).evaluate();
+    expect(destinations, hasLength(4));
+    for (final e in destinations) {
+      expect(e.size!.width >= 48 && e.size!.height >= 48, isTrue, reason: '${e.size}');
+    }
+    // Libellé lu par le lecteur d'écran pour chaque destination. (Le guide labeledTapTarget signale aussi la
+    // zone touchable de la SearchBar, sans libellé : corrigé avec l'écran de recherche, étape 5 du plan.)
+    final handle = tester.ensureSemantics();
+    for (final (i, label) in ['Accueil', 'Recherche', 'Analyse', 'À propos'].indexed) {
+      expect(tester.getSemantics(find.byType(NavigationDestination).at(i)),
+          containsSemantics(label: '$label\nOnglet ${i + 1} sur 4', isButton: true, hasTapAction: true), reason: label);
+    }
+    handle.dispose();
+  });
+
+  testWidgets('police ×2 : pas de débordement de la barre', (tester) async {
+    phone(tester, textScale: 2.0);
+    await open(tester);
+    expect(tester.takeException(), isNull);
+  });
+}

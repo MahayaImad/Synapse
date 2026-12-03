@@ -113,7 +113,7 @@ void main() {
     await open(tester);
     await typeQuery(tester, 'doliprane');
     // La barre de recherche entière (56 dp) reçoit le tap ; le guide Flutter mesure à tort son champ interne.
-    for (final f in [find.byType(SearchBar), find.byType(IconButton), find.byType(PopupMenuButton<void>), find.byType(ProductTile)]) {
+    for (final f in [find.byType(SearchBar), find.byType(IconButton), find.byType(ProductTile)]) {
       for (final e in f.evaluate()) {
         final size = e.size!;
         expect(size.height >= 48 && size.width >= 48, isTrue, reason: '${e.widget.runtimeType} $size');
@@ -144,17 +144,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BackButton), findsOneWidget);
     await golden(tester, find.byType(MaterialApp), 'pushed_product_retired_light');
-  });
-
-  testWidgets('golden à propos ouvert depuis le menu', (tester) async {
-    phone(tester);
-    await open(tester);
-    await tester.tap(find.byType(PopupMenuButton<void>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('À propos et mises à jour'));
-    await tester.pumpAndSettle();
-    expect(find.byType(BackButton), findsOneWidget);
-    await golden(tester, find.byType(MaterialApp), 'pushed_about_light');
   });
 
   testWidgets('golden empty', (tester) async {

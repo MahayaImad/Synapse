@@ -489,6 +489,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réessayer'**
   String get retry;
+
+  /// No description provided for @navHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get navHome;
+
+  /// No description provided for @navSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche'**
+  String get navSearch;
+
+  /// No description provided for @navAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyse'**
+  String get navAnalysis;
+
+  /// No description provided for @navAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos'**
+  String get navAbout;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt disponible'**
+  String get comingSoon;
+
+  /// No description provided for @homeSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'accueil arrivera avec l\'analyse d\'ordonnance.'**
+  String get homeSoon;
+
+  /// No description provided for @analysisSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'analyse des interactions d\'une ordonnance arrive dans une prochaine version.'**
+  String get analysisSoon;
 }
 
 class _AppLocalizationsDelegate

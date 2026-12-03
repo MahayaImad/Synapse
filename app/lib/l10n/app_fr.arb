@@ -72,5 +72,12 @@
   "back": "Retour",
   "dosageUnknown": "Dosage non précisé",
   "startupFailed": "Impossible de préparer la nomenclature sur ce téléphone.",
-  "retry": "Réessayer"
+  "retry": "Réessayer",
+  "navHome": "Accueil",
+  "navSearch": "Recherche",
+  "navAnalysis": "Analyse",
+  "navAbout": "À propos",
+  "comingSoon": "Bientôt disponible",
+  "homeSoon": "L'accueil arrivera avec l'analyse d'ordonnance.",
+  "analysisSoon": "L'analyse des interactions d'une ordonnance arrive dans une prochaine version."
 }

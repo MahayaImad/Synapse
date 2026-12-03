@@ -7,7 +7,6 @@ import '../../data/search.dart';
 import '../../data/store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
-import '../about/about_screen.dart';
 import '../format.dart';
 import '../theme.dart';
 import '../product/product_screen.dart';
@@ -101,16 +100,6 @@ class _SearchScreenState extends State<SearchScreen> {
                         _run('');
                       },
                     ),
-                  PopupMenuButton<void>(
-                    tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-                    itemBuilder: (_) => [
-                      PopupMenuItem<void>(
-                        onTap: () => Navigator.of(context)
-                            .push(MaterialPageRoute<void>(builder: (_) => const AboutScreen())),
-                        child: Text(l.about),
-                      ),
-                    ],
-                  ),
                 ],
                 textInputAction: TextInputAction.search,
                 onChanged: _onChanged,
