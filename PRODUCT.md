@@ -48,7 +48,7 @@ Palette décidée par l'utilisateur le 2026-12-03, pour toute l'app (recherche, 
 `#355872` (bandeau, boutons principaux en texte blanc, onglet actif, liens), bleu moyen `#7AAACE` (contours de
 champs), bleu ciel `#9CD5FF` (boutons « + », pastilles), blanc cassé `#F7F8F0` (fond, cartes blanches dessus) ;
 police Nunito (celle d'El Hana). Couleurs vives d'accent (tuiles de l'accueil, catégories d'effets indésirables,
-jamais pour signaler un risque) : bleu vif `#2F80ED`, turquoise `#00A896`, violet `#7C5CFF`, vert `#2E9E4F`, cyan
+jamais pour signaler un risque) : bleu vif `#2F80ED`, turquoise `#00A391` (`#00A896` des maquettes foncé d’un cran pour une icône blanche à 3:1), violet `#7C5CFF`, vert `#2E9E4F`, cyan
 `#0891B2`. Barre de navigation en bas sur tous les écrans (Accueil, Recherche, Analyse, À propos). Couleurs de statut et de gravité hors palette, toujours avec leur libellé ou sigle :
 contre-indication (CI) rouge, déconseillée (AD) orangé foncé, précaution d'emploi (PE) ambre, à prendre en compte
 (APC) gris neutre. Maquettes de l'analyse : https://claude.ai/artifact/S8yofEhUqvKagnpU2qpViY.

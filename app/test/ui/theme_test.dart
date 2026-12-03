@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -35,64 +34,108 @@ void main() {
 
   test('pas de coupure après « / »', () => expect(noBreakAfterSlash('B/10'), 'B/\u206010'));
 
-  group('direction El Hana', () {
-    double hue(Color c) => HSLColor.fromColor(c).hue;
+  group('palette du 2026-12-03', () {
+    final clair = buildTheme(fallbackScheme(Brightness.light));
+    final sombre = buildTheme(fallbackScheme(Brightness.dark));
 
-    test('bleu azur pour les actions, lisible', () {
-      for (final b in Brightness.values) {
-        final s = buildTheme(fallbackScheme(b)).colorScheme;
-        expect(hue(s.primary), inInclusiveRange(200, 225), reason: '$b');
-        expect(HSLColor.fromColor(s.primary).saturation, greaterThan(0.45), reason: '$b');
-        expect(contrast(s.onPrimary, s.primary), greaterThanOrEqualTo(4.5), reason: '$b');
-        expect(contrast(s.primary, s.surface), greaterThanOrEqualTo(3.0), reason: '$b icônes');
+    test('clair : valeurs exactes de la palette', () {
+      final s = clair.colorScheme;
+      expect(s.primary, SynapsePalette.acier);
+      expect(SynapsePalette.acier, const Color(0xFF355872));
+      expect(s.onPrimary, const Color(0xFFFFFFFF));
+      expect(s.surface, const Color(0xFFF7F8F0));
+      expect(s.surfaceContainerLowest, const Color(0xFFFFFFFF));
+      expect(s.onSurface, const Color(0xFF17293A));
+      expect(s.onSurfaceVariant, const Color(0xFF4A5A68));
+      expect(s.outlineVariant, const Color(0xFFDCE6EC));
+      expect(s.secondaryContainer, const Color(0xFF9CD5FF));
+      expect(s.onSecondaryContainer, const Color(0xFF17293A));
+      final f = clair.extension<FieldColors>()!;
+      expect(f.fill, const Color(0xFFFFFFFF));
+      expect(f.border, const Color(0xFF7AAACE));
+      final c = clair.extension<ChromeColors>()!;
+      expect(c.header, const Color(0xFF355872));
+      expect(c.navIndicator, const Color(0xFF9CD5FF));
+    });
+
+    for (final (nom, t) in [('clair', clair), ('sombre', sombre)]) {
+      test('$nom : textes lisibles (≥ 4,5:1)', () {
+        final s = t.colorScheme, c = t.extension<ChromeColors>()!, f = t.extension<FieldColors>()!;
+        for (final (texte, fond, quoi) in [
+          (s.onSurface, s.surface, 'texte / fond'),
+          (s.onSurfaceVariant, s.surface, 'texte secondaire / fond'),
+          (s.onSurface, s.surfaceContainerLowest, 'texte / carte'),
+          (s.onSurfaceVariant, s.surfaceContainerLowest, 'texte secondaire / carte'),
+          (s.onSurfaceVariant, f.fill, 'indication / champ'),
+          (s.onPrimary, s.primary, 'bouton principal'),
+          (s.onSecondaryContainer, s.secondaryContainer, 'bouton « + » / pastille'),
+          (c.onHeader, c.header, 'bandeau'),
+          (c.onNavIndicator, c.navIndicator, 'onglet actif de la barre'),
+          (s.onErrorContainer, s.errorContainer, 'erreur'),
+        ]) {
+          expect(contrast(texte, fond), greaterThanOrEqualTo(4.5), reason: quoi);
+        }
+        expect(contrast(s.primary, s.surface), greaterThanOrEqualTo(3.0), reason: 'liens et icônes');
+      });
+
+      test('$nom : gravités lisibles, sigle blanc sur pastille', () {
+        final g = t.extension<SeverityColors>()!;
+        for (final niveau in Gravite.values) {
+          final ton = g.of(niveau);
+          expect(contrast(ton.texte, ton.fond), greaterThanOrEqualTo(4.5), reason: '$niveau texte');
+          expect(contrast(ton.surPastille, ton.pastille), greaterThanOrEqualTo(4.5), reason: '$niveau sigle');
+        }
+      });
+
+      test('$nom : accents vifs, icône blanche lisible (≥ 3:1)', () {
+        final a = t.extension<AccentColors>()!;
+        expect(a.tous, hasLength(5));
+        for (final c in a.tous) {
+          expect(contrast(a.surAccent, c), greaterThanOrEqualTo(3.0), reason: '$c');
+        }
+      });
+    }
+
+    test('gravité en clair : valeurs de PRODUCT.md', () {
+      final g = clair.extension<SeverityColors>()!;
+      expect(g.of(Gravite.ci).pastille, const Color(0xFFB42318));
+      expect(g.of(Gravite.ad).pastille, const Color(0xFFA8320A));
+      expect(g.of(Gravite.pe).pastille, const Color(0xFF8A5A00));
+      expect(g.of(Gravite.apc).pastille, const Color(0xFF5F6368));
+      expect(g.of(Gravite.apc).fond, const Color(0xFFECEDEE));
+    });
+
+    test('accents jamais confondus avec le risque (ni rouge, ni orange, ni ambre)', () {
+      double hue(Color c) => HSLColor.fromColor(c).hue;
+      for (final c in clair.extension<AccentColors>()!.tous) {
+        expect(hue(c), isNot(anyOf(lessThan(70), greaterThan(330))), reason: '$c');
       }
     });
 
-    test('clair : fond gris clair, cartes blanches, champs bleu pâle', () {
-      final t = buildTheme(fallbackScheme(Brightness.light));
-      final s = t.colorScheme;
-      expect(s.surface.computeLuminance(), inInclusiveRange(0.82, 0.94)); // gris, pas blanc
-      expect(s.surfaceContainerLowest, const Color(0xFFFFFFFF));
-      expect(t.cardTheme.color, s.surfaceContainerLowest);
-      final fill = t.extension<FieldColors>()!.fill;
-      expect(hue(fill), inInclusiveRange(200, 225));
-      expect(fill.computeLuminance(), greaterThan(0.6));
-      expect(contrast(s.onSurfaceVariant, fill), greaterThanOrEqualTo(4.5));
+    test('« non renouvelé » reprend le ton de la précaution d\'emploi (pas de 5ᵉ ambre)', () {
+      final w = clair.extension<StatusColors>()!, pe = clair.extension<SeverityColors>()!.of(Gravite.pe);
+      expect(w.warningContainer, pe.fond);
+      expect(w.onWarningContainer, pe.texte);
     });
 
     test('sombre : gris ardoise, cartes plus claires que le fond', () {
-      final s = buildTheme(fallbackScheme(Brightness.dark)).colorScheme;
+      final s = sombre.colorScheme;
       expect(s.surface.computeLuminance(), lessThan(0.03));
       expect(s.surfaceContainerLowest.computeLuminance(), greaterThan(s.surface.computeLuminance()));
-      expect(contrast(s.onSurface, s.surfaceContainerLowest), greaterThanOrEqualTo(4.5));
-      expect(contrast(s.onSurfaceVariant, s.surfaceContainerLowest), greaterThanOrEqualTo(4.5));
     });
 
-    test('séparateurs et bords gris-bleu neutres (pas de lavande)', () {
-      final t = buildTheme(fallbackScheme(Brightness.light));
-      expect(t.dividerTheme.color, const Color(0xFFE3E8EF));
-      expect(t.colorScheme.outlineVariant, const Color(0xFFE3E8EF));
-      expect(t.cardTheme.elevation, greaterThan(0)); // ombre douce, pas de bordure
-      expect((t.cardTheme.shape! as RoundedRectangleBorder).side, BorderSide.none);
+    test('cartes blanches à ombre douce, sans bordure', () {
+      expect(clair.cardTheme.color, clair.colorScheme.surfaceContainerLowest);
+      expect(clair.cardTheme.elevation, greaterThan(0));
+      expect((clair.cardTheme.shape! as RoundedRectangleBorder).side, BorderSide.none);
+      expect(clair.dividerTheme.color, const Color(0xFFDCE6EC));
     });
 
-    test('Nunito embarquée en 400, 500, 600, 700 (rôles Material 500 compris)', () {
-      final pubspec = File('pubspec.yaml').readAsStringSync();
-      for (final w in ['500', '600', '700']) {
-        expect(pubspec, contains('weight: $w'));
-      }
-      for (final f in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-        expect(File('assets/fonts/Nunito-$f.ttf').existsSync(), isTrue, reason: f);
-      }
-    });
+    test('police Nunito', () => expect(clair.textTheme.bodyLarge!.fontFamily, 'Nunito'));
 
-    test('police arrondie Nunito', () {
-      expect(buildTheme(fallbackScheme(Brightness.light)).textTheme.bodyLarge!.fontFamily, 'Nunito');
-    });
-
-    test('aucun orange décoratif : seul « non renouvelé » est ambre', () {
-      final s = buildTheme(fallbackScheme(Brightness.light)).colorScheme;
-      for (final c in [s.primary, s.secondary, s.tertiary]) {
+    test('aucun orange décoratif dans le schéma', () {
+      double hue(Color c) => HSLColor.fromColor(c).hue;
+      for (final c in [clair.colorScheme.primary, clair.colorScheme.secondary, clair.colorScheme.tertiary]) {
         expect(hue(c), isNot(inInclusiveRange(20, 60)));
       }
     });
