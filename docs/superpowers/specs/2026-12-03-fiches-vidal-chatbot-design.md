@@ -104,10 +104,13 @@ structurées ; aucun historique de conversation conservé sur le serveur.
    d'index approximatif), fusion par rang réciproque (RRF, k = 60), seuil cosinus 0.5 à calibrer. Repli plein texte si
    l'encodeur est absent. Un vecteur par couple (contexte, texte) distinct.
 3. App : onglet Effets indésirables et section Précautions et conseils de la fiche E, avec citation.
-4. Fait : écran de question dans l'app ; sélection par Claude derrière `SYNAPSE_LLM=claude` (module
-   `vidal_claude`, sortie JSON par schéma, effort bas, repli serveur `fallbacks`, délai 20 s) : la réponse porte
-   `selection` (`claude` | `recherche`) et `synthese` (phrase de liaison filtrée ou `null`). Le titre de rubrique des
-   passages choisis est permis dans la liaison (indiquer où lire), pas les sous-titres (qui portent des niveaux).
+4. Fait : écran de question dans l'app ; réponse rédigée par Claude derrière `SYNAPSE_LLM=claude` (module
+   `vidal_claude`, sortie JSON par schéma, effort bas, repli serveur `fallbacks`, délai 20 s). Demande du
+   pharmacien (2026-12-03) : une réponse claire avec référence cliquable, pas une simple indication de rubrique.
+   La réponse (`reponse` : phrases `{texte, sources}`) reformule les extraits ; chaque phrase est vérifiée contre les
+   passages qu'elle cite (nombres, gravités et conduites, négations, formules rassurantes, noms) — une phrase hors
+   règle retire toute la réponse, les doses et niveaux restent donc ceux de VIDAL. Chaque renvoi ouvre la fiche
+   complète (`GET /v1/fiches/{groupe}`) au passage cité, surligné. Les extraits exacts restent affichés.
 
 ## Hors périmètre
 

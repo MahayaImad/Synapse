@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:synapse/ui/analysis/analysis_screen.dart';
+import 'package:synapse/ui/analysis/fiche_vidal_screen.dart';
 import 'package:synapse/ui/analysis/question_screen.dart';
 
 import '../app_harness.dart';
@@ -41,6 +42,9 @@ void main() {
             if (r.url.path.endsWith('/v1/question')) {
               recus.add(jsonDecode(r.body) as Map<String, Object?>);
               return serveur();
+            }
+            if (r.url.path.endsWith('/v1/fiches/6')) {
+              return http.Response.bytes(File('test/fixtures/api_fiche.json').readAsBytesSync(), 200);
             }
             return http.Response('', 503);
           },
@@ -99,20 +103,46 @@ void main() {
     await golden(tester, find.byType(MaterialApp), 'question_reponse_light');
   });
 
-  testWidgets('choix par Claude : synthèse signalée comme IA et citée, extraits VIDAL exacts', (tester) async {
+  testWidgets('réponse rédigée : renvois numérotés, clic → fiche VIDAL au passage cité', (tester) async {
     await open(tester, serveur: () => ok(question()
       ..['selection'] = 'claude'
-      ..['synthese'] = 'La rubrique Interactions médicamenteuses d\'AMLOR répond à la question.'));
+      ..['reponse'] = [
+        {'texte': 'Avec AMLOR, l\'association est déconseillée : risque de somnolence.', 'sources': [0]},
+        {'texte': 'Le hoquet est signalé avec DOLIPRANE, de fréquence inconnue.', 'sources': [1]},
+      ]));
     await ouvrir(tester);
     await tester.tap(find.text('Grossesse et allaitement ?'));
     await tester.pumpAndSettle();
-    expect(find.text('Synthèse — à vérifier dans les extraits'), findsOneWidget);
-    expect(find.text('La rubrique Interactions médicamenteuses d\'AMLOR répond à la question.'), findsOneWidget);
-    expect(find.text('Rédigée par l\'IA d\'après les extraits ci-dessous, sans dose ni avis.'), findsOneWidget);
-    expect(find.text('© VIDAL, livraison 999 (Novembre 2026)'), findsNWidgets(2));   // synthèse et pied de page
-    expect(find.textContaining('Extraits choisis par l\'IA'), findsOneWidget);
-    expect(find.text('Risques et mécanismes : Risque fictif de somnolence.'), findsOneWidget);
+    expect(find.text('Réponse'), findsOneWidget);
+    expect(find.textContaining('l\'association est déconseillée', findRichText: true), findsOneWidget);
+    expect(find.text('Références VIDAL'), findsOneWidget);
+    expect(find.textContaining('Rédigée par l\'IA'), findsOneWidget);
+    // Renvoi lu par le lecteur d'écran comme un lien vers la fiche
+    Finder renvoi(String debut) => find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.link == true && (w.properties.label ?? '').startsWith(debut));
+    expect(renvoi('Référence 1 : AMLOR, Interactions médicamenteuses'), findsOneWidget);
+    expect(renvoi('Référence 2 : DOLIPRANE, Effets indésirables'), findsOneWidget);
     await golden(tester, find.byType(MaterialApp), 'question_claude_light');
+
+    await tester.tap(renvoi('Référence 1 :'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fiche VIDAL · AMLOR'), findsOneWidget);
+    expect(find.text('Passage cité'), findsOneWidget);
+    expect(find.text('Risques et mécanismes : Risque fictif de somnolence.'), findsOneWidget);
+    expect(find.descendant(of: find.byType(FicheVidalScreen), matching: find.text('© VIDAL, livraison 999 (Novembre 2026)', skipOffstage: false)),
+        findsOneWidget);
+    await golden(tester, find.byType(MaterialApp), 'fiche_vidal_light');
+  });
+
+  testWidgets('sans réponse rédigée : la carte de l\'extrait ouvre aussi la fiche', (tester) async {
+    await open(tester, serveur: () => ok(question()));
+    await ouvrir(tester);
+    await tester.tap(find.text('Grossesse et allaitement ?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Réponse'), findsNothing);
+    await tester.tap(find.text('Risques et mécanismes : Risque fictif de somnolence.'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passage cité'), findsOneWidget);
   });
 
   testWidgets('question fréquente : recherche immédiate', (tester) async {

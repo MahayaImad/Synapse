@@ -198,15 +198,21 @@ def passages(fiche: Fiche) -> list[tuple[str, str, str, str | None]]:
                 continue
             ctx = " > ".join(x for x in (r.titre, section, " ; ".join(sous)) if x)
             out.append((r.code, ctx, b.texte, b.niveau))
-        g = r.grossesse
-        if g:
-            lib = g["legendes"]
-            for p in g["mois"]:
-                periode = f"mois {p['de']}" if p["de"] == p["a"] else f"mois {p['de']} à {p['a']}"
-                out.append((r.code, r.titre, f"Grossesse ({periode}) : {lib.get(p['niveau'], p['niveau'])}", p["niveau"]))
-            if g["allaitement"]:
-                out.append((r.code, r.titre, f"Allaitement : {lib.get(g['allaitement'], g['allaitement'])}",
-                            g["allaitement"]))
+        out.extend((r.code, r.titre, texte, niveau) for texte, niveau in lignes_grossesse(r.grossesse))
+    return out
+
+
+def lignes_grossesse(g: dict | None) -> list[tuple[str, str]]:
+    """Grille grossesse / allaitement en lignes lisibles (« Grossesse (mois 1 à 3) : Déconseillé »), avec niveau."""
+    if not g:
+        return []
+    lib = g["legendes"]
+    out = []
+    for p in g["mois"]:
+        periode = f"mois {p['de']}" if p["de"] == p["a"] else f"mois {p['de']} à {p['a']}"
+        out.append((f"Grossesse ({periode}) : {lib.get(p['niveau'], p['niveau'])}", p["niveau"]))
+    if g["allaitement"]:
+        out.append((f"Allaitement : {lib.get(g['allaitement'], g['allaitement'])}", g["allaitement"]))
     return out
 
 

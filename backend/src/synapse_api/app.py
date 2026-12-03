@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from synapse_admin.search import search
 from synapse_admin.vidal_analyse import analyser
 from synapse_admin.vidal_claude import SelecteurClaude
+from synapse_admin.vidal_fiches import lignes_grossesse
 from synapse_admin.vidal_recherche import Encodeur, EncodeurOllama
 from synapse_admin.vidal_recherche import rechercher as rechercher_passages
 
@@ -66,8 +67,9 @@ class AnalyseOut(BaseModel):
 
 def citation(groupe: int, revise_le: str | None) -> str:
     """Mention exigée par la licence VIDAL sur tout contenu affiché, mot à mot ou résumé."""
-    date = "/".join(reversed(revise_le.split("-"))) if revise_le else "inconnue"
-    return f"© VIDAL — fiche VMP {groupe}, révision du {date}"
+    if not revise_le:
+        return f"© VIDAL — fiche VMP {groupe}"
+    return f"© VIDAL — fiche VMP {groupe}, révision du {'/'.join(reversed(revise_le.split('-')))}"
 
 
 def _lecture(path) -> sqlite3.Connection:
@@ -155,12 +157,36 @@ def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: Selec
                 "fiches": fiches, "sans_fiche": [g for g in groupes if g not in lignes],
                 "avertissement": AVERTISSEMENT}
 
+    @app.get("/v1/fiches/{groupe}", dependencies=[Depends(cle)])
+    def fiche_vidal(groupe: int) -> dict:
+        """Une fiche VIDAL complète (référence d'une réponse) : texte exact par rubrique, citée."""
+        if config.fiches is None:
+            raise HTTPException(status_code=503, detail="fiches VIDAL non installées sur le serveur")
+        f = _lecture(config.fiches)
+        try:
+            meta = dict(f.execute("SELECT cle, valeur FROM meta"))
+            r = f.execute("SELECT titre, modifie_le, revise_le, atc, vigilance, contenu FROM fiche WHERE groupe=?",
+                          (groupe,)).fetchone()
+        finally:
+            f.close()
+        if r is None:
+            raise HTTPException(status_code=404, detail="fiche inconnue")
+        titre, modifie, revise, atc, vig, contenu = r
+        rubriques = json.loads(contenu)["rubriques"]
+        for rb in rubriques:   # grille grossesse en lignes, au même texte que les passages cités
+            rb["grossesse"] = [{"texte": t, "niveau": n} for t, n in lignes_grossesse(rb["grossesse"])]
+        return {"groupe": groupe, "titre": titre, "modifie_le": modifie, "revise_le": revise, "atc": atc,
+                "vigilance": vig, "citation": citation(groupe, revise), "rubriques": rubriques,
+                "source": f"© VIDAL, livraison {meta.get('vidal_livraison')} ({meta.get('vidal_date')})",
+                "avertissement": AVERTISSEMENT}
+
     @app.post("/v1/question", dependencies=[Depends(cle)])
     def question(demande: DemandeQuestion) -> dict:
         """Passages VIDAL exacts et cités des fiches des produits, les plus proches de la question.
 
-        Avec SYNAPSE_LLM=claude, Claude choisit parmi ces passages ceux qui répondent (il ne réécrit aucun texte VIDAL)
-        et peut ajouter une phrase de liaison filtrée (aucun chiffre, dose, gravité ni avis). Seuls la question et les
+        Avec SYNAPSE_LLM=claude, Claude rédige une réponse courte dont chaque phrase cite ses extraits (`sources` =
+        indices dans `extraits`) ; chaque phrase est vérifiée contre ses extraits (nombres, gravités, négations, noms),
+        sinon la réponse est retirée. Les extraits VIDAL exacts sont toujours renvoyés. Seuls la question et les
         passages lui sont envoyés. La question n'est ni enregistrée ni journalisée ; liste vide = « incertain »."""
         if config.fiches is None:
             raise HTTPException(status_code=503, detail="fiches VIDAL non installées sur le serveur")
@@ -186,16 +212,17 @@ def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: Selec
                 for g in connus[pid][1]:
                     par_groupe.setdefault(g, []).append({"id": pid, "marque": connus[pid][0]})
         r = rechercher_passages(config.fiches, list(fiches_), demande.question, encodeur, seuil=config.embedding_seuil)
-        passages, synthese, selection = r.passages, None, "recherche"
+        passages, reponse, selection = r.passages, [], "recherche"
         if selecteur is not None and passages:
             marques = {g: [p["marque"] for p in ps] for g, ps in par_groupe.items()}
             choix = selecteur.choisir(demande.question, passages, marques)
-            passages, synthese, selection = choix.passages, choix.liaison, choix.selection
+            passages, selection = choix.passages, choix.selection
+            reponse = [{"texte": p.texte, "sources": p.sources} for p in choix.reponse]
         extraits = [{"groupe": p.groupe, "fiche": fiches_[p.groupe][0], "produits": par_groupe[p.groupe],
                      "rubrique": p.rubrique, "rubrique_titre": p.contexte.split(" > ")[0], "contexte": p.contexte,
                      "texte": p.texte, "niveau": p.niveau, "citation": citation(p.groupe, fiches_[p.groupe][1])}
                     for p in passages]
-        return {"mode": r.mode, "selection": selection, "synthese": synthese, "incertain": not extraits,
+        return {"mode": r.mode, "selection": selection, "reponse": reponse, "incertain": not extraits,
                 "extraits": extraits,
                 "source": f"© VIDAL, livraison {meta.get('vidal_livraison')} ({meta.get('vidal_date')})",
                 "sans_fiche": [pid for pid in ids if pid in connus and any(g not in fiches_ for g in connus[pid][1])],

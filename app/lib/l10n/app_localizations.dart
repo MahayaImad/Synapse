@@ -1492,23 +1492,53 @@ abstract class AppLocalizations {
   /// **'Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.'**
   String get questionKeywordsOnly;
 
-  /// Titre de la phrase de liaison rédigée par l'IA (Claude) au-dessus des extraits VIDAL.
-  ///
-  /// In fr, this message translates to:
-  /// **'Synthèse — à vérifier dans les extraits'**
-  String get questionSummaryTitle;
-
-  /// No description provided for @questionSummaryBy.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rédigée par l\'IA d\'après les extraits ci-dessous, sans dose ni avis.'**
-  String get questionSummaryBy;
-
   /// No description provided for @questionChosenByAi.
   ///
   /// In fr, this message translates to:
   /// **'Extraits choisis par l\'IA parmi les fiches : texte VIDAL exact, à interpréter par le pharmacien.'**
   String get questionChosenByAi;
+
+  /// No description provided for @questionAnswerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse'**
+  String get questionAnswerTitle;
+
+  /// No description provided for @questionAnswerBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rédigée par l\'IA à partir des extraits VIDAL numérotés ci-dessous : vérifiez-les avant de délivrer.'**
+  String get questionAnswerBy;
+
+  /// No description provided for @questionReferences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Références VIDAL'**
+  String get questionReferences;
+
+  /// No description provided for @questionOpenFiche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir dans la fiche'**
+  String get questionOpenFiche;
+
+  /// Libellé lu par le lecteur d'écran pour un renvoi [n] de la réponse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence {n} : {marques}, {rubrique}. Ouvrir la fiche VIDAL.'**
+  String questionSourceLink(int n, String marques, String rubrique);
+
+  /// No description provided for @ficheVidalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche VIDAL · {marques}'**
+  String ficheVidalTitle(String marques);
+
+  /// No description provided for @ficheVidalCited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passage cité'**
+  String get ficheVidalCited;
 
   /// No description provided for @questionNoFiche.
   ///

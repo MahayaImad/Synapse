@@ -899,15 +899,34 @@ class AppLocalizationsFr extends AppLocalizations {
       'Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.';
 
   @override
-  String get questionSummaryTitle => 'Synthèse — à vérifier dans les extraits';
-
-  @override
-  String get questionSummaryBy =>
-      'Rédigée par l\'IA d\'après les extraits ci-dessous, sans dose ni avis.';
-
-  @override
   String get questionChosenByAi =>
       'Extraits choisis par l\'IA parmi les fiches : texte VIDAL exact, à interpréter par le pharmacien.';
+
+  @override
+  String get questionAnswerTitle => 'Réponse';
+
+  @override
+  String get questionAnswerBy =>
+      'Rédigée par l\'IA à partir des extraits VIDAL numérotés ci-dessous : vérifiez-les avant de délivrer.';
+
+  @override
+  String get questionReferences => 'Références VIDAL';
+
+  @override
+  String get questionOpenFiche => 'Voir dans la fiche';
+
+  @override
+  String questionSourceLink(int n, String marques, String rubrique) {
+    return 'Référence $n : $marques, $rubrique. Ouvrir la fiche VIDAL.';
+  }
+
+  @override
+  String ficheVidalTitle(String marques) {
+    return 'Fiche VIDAL · $marques';
+  }
+
+  @override
+  String get ficheVidalCited => 'Passage cité';
 
   @override
   String questionNoFiche(String marques) {

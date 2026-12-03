@@ -4,7 +4,8 @@ import 'api_client.dart';
 export 'analyse.dart' show ProduitRef;
 
 /// Réponse de POST /v1/question : passages VIDAL exacts, chacun cité, choisis par la recherche ou par Claude parmi les
-/// résultats de la recherche. Seule la « synthèse » (phrase de liaison filtrée par le serveur) est rédigée par l'IA.
+/// résultats de la recherche ; avec Claude, une réponse rédigée dont chaque phrase renvoie à ses extraits (vérifiée
+/// par le serveur contre ces extraits : nombres, gravités, négations, noms).
 /// Lecture stricte : un extrait sans citation « © VIDAL » rend la réponse invalide (exigence de la licence).
 
 /// Niveau de risque affiché par VIDAL ; valeur inconnue → « incertain », jamais ignorée.
@@ -46,12 +47,21 @@ class Extrait {
   final String citation;
 }
 
+/// Phrase de la réponse rédigée ; `sources` = indices dans `ReponseQuestion.extraits` (au moins un).
+class PhraseReponse {
+  const PhraseReponse(this.texte, this.sources);
+
+  final String texte;
+  final List<int> sources;
+}
+
 class ReponseQuestion {
   const ReponseQuestion({required this.hybride, required this.incertain, required this.extraits, required this.source,
-      required this.sansFiche, required this.inconnus, required this.avertissement, this.synthese, this.parClaude = false});
+      required this.sansFiche, required this.inconnus, required this.avertissement, this.reponse = const [],
+      this.parClaude = false});
 
-  /// Phrase de liaison rédigée par l'IA (sans chiffre, dose, gravité ni avis) : indique où lire, jamais quoi faire.
-  final String? synthese;
+  /// Réponse rédigée par l'IA à partir des extraits ; vide sans Claude ou si une phrase a été refusée par le serveur.
+  final List<PhraseReponse> reponse;
 
   /// Passages choisis par Claude parmi ceux de la recherche (texte toujours VIDAL exact).
   final bool parClaude;
@@ -80,15 +90,24 @@ class ReponseQuestion {
         }) {
       final liste = [for (final e in extraits) _extrait(e)];
       if (incertain != liste.isEmpty) throw _invalide;
-      final synthese = switch (j['synthese']) {
-        null => null,
-        final String t when t.trim().isEmpty => null,
-        final String t when liste.isNotEmpty => t.trim(),
+      final reponse = switch (j['reponse']) {
+        null => const <PhraseReponse>[],
+        final List<Object?> phrases => [for (final p in phrases) _phrase(p, liste.length)],
         _ => throw _invalide,
       };
       return ReponseQuestion(hybride: mode == 'hybride', incertain: incertain, extraits: List.unmodifiable(liste),
           source: source, sansFiche: _textes(sansFiche), inconnus: _textes(inconnus), avertissement: avertissement,
-          synthese: synthese, parClaude: j['selection'] == 'claude');
+          reponse: List.unmodifiable(reponse), parClaude: j['selection'] == 'claude');
+    }
+    throw _invalide;
+  }
+
+  static PhraseReponse _phrase(Object? j, int nbExtraits) {
+    if (j case {'texte': final String texte, 'sources': final List<Object?> sources}
+        when texte.trim().isNotEmpty &&
+            sources.isNotEmpty &&
+            sources.every((i) => i is int && i >= 0 && i < nbExtraits)) {
+      return PhraseReponse(texte.trim(), List.unmodifiable(sources.cast<int>()));
     }
     throw _invalide;
   }

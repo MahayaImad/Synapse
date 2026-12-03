@@ -617,12 +617,35 @@
   },
   "questionExact": "Texte VIDAL exact, à interpréter par le pharmacien.",
   "questionKeywordsOnly": "Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.",
-  "questionSummaryTitle": "Synthèse — à vérifier dans les extraits",
-  "@questionSummaryTitle": {
-    "description": "Titre de la phrase de liaison rédigée par l'IA (Claude) au-dessus des extraits VIDAL."
-  },
-  "questionSummaryBy": "Rédigée par l'IA d'après les extraits ci-dessous, sans dose ni avis.",
   "questionChosenByAi": "Extraits choisis par l'IA parmi les fiches : texte VIDAL exact, à interpréter par le pharmacien.",
+  "questionAnswerTitle": "Réponse",
+  "questionAnswerBy": "Rédigée par l'IA à partir des extraits VIDAL numérotés ci-dessous : vérifiez-les avant de délivrer.",
+  "questionReferences": "Références VIDAL",
+  "questionOpenFiche": "Voir dans la fiche",
+  "questionSourceLink": "Référence {n} : {marques}, {rubrique}. Ouvrir la fiche VIDAL.",
+  "@questionSourceLink": {
+    "description": "Libellé lu par le lecteur d'écran pour un renvoi [n] de la réponse.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "marques": {
+        "type": "String"
+      },
+      "rubrique": {
+        "type": "String"
+      }
+    }
+  },
+  "ficheVidalTitle": "Fiche VIDAL · {marques}",
+  "@ficheVidalTitle": {
+    "placeholders": {
+      "marques": {
+        "type": "String"
+      }
+    }
+  },
+  "ficheVidalCited": "Passage cité",
   "questionNoFiche": "Pas de fiche VIDAL pour : {marques}",
   "@questionNoFiche": {
     "placeholders": {

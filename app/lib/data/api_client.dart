@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'analyse.dart';
 import 'api_settings.dart';
+import 'fiche_vidal.dart';
 import 'question.dart';
 
 enum ApiFailure { notConfigured, unreachable, timeout, unauthorized, server, invalidResponse }
@@ -78,6 +79,9 @@ class ApiClient {
     return ReponseQuestion.fromJson(await _send('POST', '/v1/question',
         body: {'produits': produits, 'question': q}, timeout: timeout * 4)); // recherche + Claude (20 s au plus côté serveur)
   }
+
+  /// Fiche VIDAL complète d'un groupe DCI (référence d'une réponse). Rien d'autre que le numéro ne part.
+  Future<FicheVidal> fiche(int groupe) async => FicheVidal.fromJson(await _send('GET', '/v1/fiches/$groupe'));
 
   Future<Object?> _send(String method, String path, {Object? body, bool withKey = true, Duration? timeout}) async {
     final delai = timeout ?? this.timeout;

@@ -70,9 +70,12 @@ vraies questions.
 
 ### Sélection par Claude (facultative, désactivée par défaut)
 
-Avec `SYNAPSE_LLM=claude`, Claude reçoit la question et les passages trouvés (texte VIDAL), choisit ceux qui
-répondent et peut ajouter une phrase de liaison ; le serveur retire toute phrase qui contient un chiffre, une dose,
-une gravité ou un avis, et l'app n'affiche que le texte VIDAL exact des passages choisis. **Seuls la question et ces
+Avec `SYNAPSE_LLM=claude`, Claude rédige une réponse courte à la question à partir des passages trouvés (texte
+VIDAL) ; chaque phrase renvoie à ses extraits numérotés, qui ouvrent la fiche VIDAL au passage cité. Le serveur
+vérifie chaque phrase contre les seuls passages qu'elle cite : tout nombre (dose, durée, seuil), tout terme de
+gravité ou de conduite (contre-indiqué, déconseillé, précaution, surveiller…), toute négation d'une gravité et tout
+nom en capitales doivent y figurer, et les formules rassurantes (« sans risque », « compatible »…) sont refusées.
+Une seule phrase hors règle et la réponse entière est retirée : restent les extraits. **Seuls la question et ces
 passages partent chez Anthropic** (aucun identifiant, aucune ordonnance). Panne, délai (20 s) ou réponse invalide :
 l'API renvoie les passages de la recherche, sans Claude. La clé reste sur le serveur (jamais dans l'app, git ou un
 chat). Les requêtes activent le repli automatique côté serveur d'Anthropic (`fallbacks`) si le modèle est surchargé.

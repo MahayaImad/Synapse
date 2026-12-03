@@ -236,24 +236,25 @@ def _client_claude(tmp_path, client_llm):
 
 def test_question_claude_choisit_texte_vidal_exact(tmp_path):
     from test_vidal_claude import FauxClient
-    llm = FauxClient({"passages": [0], "liaison": "La rubrique Précautions de ZECLAR répond.",
-                      "incertain": False})
+    llm = FauxClient({"reponse": [{"texte": "Avec ZECLAR, la clairance de la créatinine < 30 ml/min relève des "
+                                            "précautions.", "sources": [0]}], "incertain": False})
     d = _client_claude(tmp_path, llm).post("/v1/question", headers=CLE,
                                            json={"produits": ["p3"], "question": "créatinine rein"}).json()
     assert d["selection"] == "claude" and len(d["extraits"]) == 1 and d["incertain"] is False
     assert d["extraits"][0]["texte"].startswith("Insuffisance rénale")         # texte VIDAL, pas celui de Claude
     assert d["extraits"][0]["citation"].startswith("© VIDAL — fiche VMP 6")
-    assert d["synthese"] == "La rubrique Précautions de ZECLAR répond."
+    assert d["reponse"] == [{"texte": "Avec ZECLAR, la clairance de la créatinine < 30 ml/min relève des précautions.",
+                              "sources": [0]}]
     envoye = json.dumps(llm.appels[0]["messages"], ensure_ascii=False)
     assert "créatinine rein" in envoye and "p3" not in envoye                   # ni identifiant ni donnée patient
 
 
 def test_question_claude_aucun_passage_incertain(tmp_path):
     from test_vidal_claude import FauxClient
-    llm = FauxClient({"passages": [], "liaison": "", "incertain": True})
+    llm = FauxClient({"reponse": [], "incertain": True})
     d = _client_claude(tmp_path, llm).post("/v1/question", headers=CLE,
                                            json={"produits": ["p3"], "question": "créatinine"}).json()
-    assert d["incertain"] is True and d["extraits"] == [] and d["synthese"] is None
+    assert d["incertain"] is True and d["extraits"] == [] and d["reponse"] == []
 
 
 def test_question_claude_en_panne_repli(tmp_path):
@@ -263,12 +264,30 @@ def test_question_claude_en_panne_repli(tmp_path):
     llm = FauxClient(erreur=anthropic.APITimeoutError(request=httpx2.Request("POST", "https://api.anthropic.com")))
     d = _client_claude(tmp_path, llm).post("/v1/question", headers=CLE,
                                            json={"produits": ["p3"], "question": "créatinine"}).json()
-    assert d["selection"] == "recherche" and d["synthese"] is None and d["extraits"]
+    assert d["selection"] == "recherche" and d["reponse"] == [] and d["extraits"]
 
 
 def test_question_sans_llm_par_defaut(client_question):
     d = client_question.post("/v1/question", headers=CLE, json={"produits": ["p3"], "question": "sommeil"}).json()
-    assert d["selection"] == "recherche" and d["synthese"] is None
+    assert d["selection"] == "recherche" and d["reponse"] == []
+
+
+def test_fiche_par_groupe(client_question):
+    d = client_question.get("/v1/fiches/6", headers=CLE).json()
+    assert d["groupe"] == 6 and d["citation"].startswith("© VIDAL — fiche VMP 6")
+    assert [r["code"] for r in d["rubriques"]][:2] == ["ind", "dos"]
+    prla = next(r for r in d["rubriques"] if r["code"] == "prla")
+    assert prla["grossesse"][0] == {"texte": "Grossesse (mois 1 à 3) : Déconseillé", "niveau": "III"}
+    assert next(r for r in d["rubriques"] if r["code"] == "ind")["grossesse"] == []
+    assert d["source"] == "© VIDAL, livraison 999 (Novembre 2026)"
+    assert client_question.get("/v1/fiches/999", headers=CLE).status_code == 404
+    assert client_question.get("/v1/fiches/6").status_code == 401
+
+
+def test_citation_sans_date():
+    from synapse_api.app import citation
+    assert citation(2988, None) == "© VIDAL — fiche VMP 2988"
+    assert citation(6, "2022-05-04") == "© VIDAL — fiche VMP 6, révision du 04/05/2022"
 
 
 def test_config_llm(monkeypatch, tmp_path):

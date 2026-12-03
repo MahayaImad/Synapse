@@ -6,7 +6,7 @@ import '../../data/question.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../api_messages.dart';
-import '../theme.dart';
+import 'fiche_vidal_screen.dart';
 
 sealed class _Etat {
   const _Etat();
@@ -224,17 +224,22 @@ class _Resultats extends StatelessWidget {
       if (r.incertain)
         _Message(icon: Icons.help_outline, titre: l.questionUncertainTitle, texte: l.questionUncertainText)
       else ...[
+        if (r.reponse.isNotEmpty) ...[
+          _ReponseRedigee(r),
+          const SizedBox(height: 18),
+        ],
         Semantics(
           header: true,
-          child: Text(l.questionResults(r.extraits.length),
+          child: Text(r.reponse.isNotEmpty ? l.questionReferences : l.questionResults(r.extraits.length),
               style: theme.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w800)),
         ),
         const SizedBox(height: 2),
         Text(r.parClaude ? l.questionChosenByAi : l.questionExact, style: discret),
         const SizedBox(height: 10),
-        if (r.synthese case final t?)
-          Padding(padding: const EdgeInsetsDirectional.only(bottom: 10), child: _Synthese(t, source: r.source)),
-        for (final e in r.extraits) Padding(padding: const EdgeInsetsDirectional.only(bottom: 10), child: _CarteExtrait(e)),
+        for (final (i, e) in r.extraits.indexed)
+          Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: 10),
+              child: _CarteExtrait(e, numero: r.reponse.isNotEmpty ? i + 1 : null)),
       ],
       const SizedBox(height: 6),
       if (!r.hybride) _Note(l.questionKeywordsOnly),
@@ -248,12 +253,15 @@ class _Resultats extends StatelessWidget {
   }
 }
 
-/// Phrase de liaison rédigée par l'IA : présentée comme telle, citée (licence VIDAL), jamais à la place des extraits.
-class _Synthese extends StatelessWidget {
-  const _Synthese(this.texte, {required this.source});
+/// Ouvre la fiche VIDAL de l'extrait, sur le passage cité.
+void _ouvrir(BuildContext context, Extrait e) => ouvrirFicheVidal(context,
+    groupe: e.groupe, marques: e.produits.map((p) => p.marque).join(', '), rubrique: e.rubrique, passage: e.texte);
 
-  final String texte;
-  final String source;
+/// Réponse rédigée par l'IA : chaque phrase suivie de ses renvois [n], qui ouvrent la fiche au passage cité.
+class _ReponseRedigee extends StatelessWidget {
+  const _ReponseRedigee(this.r);
+
+  final ReponseQuestion r;
 
   @override
   Widget build(BuildContext context) {
@@ -261,30 +269,78 @@ class _Synthese extends StatelessWidget {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
     final discret = theme.textTheme.bodySmall!.copyWith(color: s.onSurfaceVariant);
-    return Container(
-      decoration: BoxDecoration(
-        color: s.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-        border: BorderDirectional(start: BorderSide(color: s.outline, width: 4)),
+    return Card(
+      margin: EdgeInsets.zero,
+      color: s.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
+        // Réponse en français, comme les extraits : de gauche à droite.
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              ExcludeSemantics(child: Icon(Icons.auto_awesome_outlined, size: 20, color: s.primary)),
+              const SizedBox(width: 8),
+              Semantics(
+                header: true,
+                child: Text(l.questionAnswerTitle, style: theme.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w800)),
+              ),
+            ]),
+            const SizedBox(height: 8),
+            for (final p in r.reponse)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(bottom: 8),
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: p.texte),
+                    for (final i in p.sources) ...[
+                      const TextSpan(text: ' '),
+                      WidgetSpan(alignment: PlaceholderAlignment.middle, child: _Renvoi(i, r.extraits[i])),
+                    ],
+                  ]),
+                  style: theme.textTheme.bodyLarge!.copyWith(height: 1.45),
+                ),
+              ),
+            Text(l.questionAnswerBy, style: discret),
+            Text(r.source, style: discret),
+          ]),
+        ),
       ),
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          ExcludeSemantics(child: Icon(Icons.auto_awesome_outlined, size: 18, color: s.onSurfaceVariant)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(l.questionSummaryTitle, style: theme.textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w800)),
-            ),
+    );
+  }
+}
+
+/// Renvoi [n] vers un extrait : ouvre la fiche VIDAL au passage cité.
+class _Renvoi extends StatelessWidget {
+  const _Renvoi(this.i, this.e);
+
+  final int i;
+  final Extrait e;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final s = theme.colorScheme;
+    return Semantics(
+      link: true,
+      label: l.questionSourceLink(i + 1, e.produits.map((p) => p.marque).join(', '), e.rubriqueTitre),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => _ouvrir(context, e),
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 30, minHeight: 26),
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 6),
+          decoration: BoxDecoration(color: s.primaryContainer, borderRadius: BorderRadius.circular(8)),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text('${i + 1}',
+                style: theme.textTheme.labelLarge!.copyWith(color: s.onPrimaryContainer, fontWeight: FontWeight.w800)),
           ),
-        ]),
-        const SizedBox(height: 6),
-        Text(texte, style: theme.textTheme.bodyLarge, textDirection: TextDirection.ltr),   // toujours en français
-        const SizedBox(height: 6),
-        Text(l.questionSummaryBy, style: discret),
-        Text(source, style: discret, textDirection: TextDirection.ltr),
-      ]),
+        ),
+      ),
     );
   }
 }
@@ -308,19 +364,13 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// Niveaux de risque VIDAL (X critique … I bas) aux couleurs des gravités d'interaction.
-Gravite? _ton(NiveauRisque n) => switch (n) {
-      NiveauRisque.x => Gravite.ci,
-      NiveauRisque.iii => Gravite.ad,
-      NiveauRisque.ii => Gravite.pe,
-      NiveauRisque.i => Gravite.apc,
-      NiveauRisque.incertain => null,
-    };
-
 class _CarteExtrait extends StatelessWidget {
-  const _CarteExtrait(this.e);
+  const _CarteExtrait(this.e, {this.numero});
 
   final Extrait e;
+
+  /// Numéro de renvoi dans la réponse rédigée (absent sans réponse).
+  final int? numero;
 
   @override
   Widget build(BuildContext context) {
@@ -328,29 +378,38 @@ class _CarteExtrait extends StatelessWidget {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
     final niveau = e.niveau;
-    final g = niveau == null ? null : _ton(niveau);
-    final ton = g == null ? null : theme.extension<SeverityColors>()!.of(g);
     final sousTitres = e.contexte.split(' > ').skip(1).join(' › ');
     // Texte agrandi : le niveau passe sous le titre plutôt que de couper la rubrique en plein mot.
     final grand = MediaQuery.textScalerOf(context).scale(14) > 21;
     final titre = Text.rich(
       TextSpan(children: [
+        if (numero case final n?)
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 6),
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 24),
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(color: s.primaryContainer, borderRadius: BorderRadius.circular(6)),
+                child: Text('$n',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelMedium!.copyWith(color: s.onPrimaryContainer, fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ),
         TextSpan(text: e.produits.map((p) => p.marque).join(', '), style: const TextStyle(fontWeight: FontWeight.w800)),
         TextSpan(text: ' · ${e.rubriqueTitre}', style: TextStyle(color: s.primary, fontWeight: FontWeight.w700)),
       ]),
       style: theme.textTheme.titleSmall,
     );
-    final pastille = niveau == null
-        ? null
-        : Container(
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(color: ton?.pastille ?? s.onSurfaceVariant, borderRadius: BorderRadius.circular(10)),
-            child: Text(l.niveauRisque(niveau.libelle),
-                style: theme.textTheme.labelMedium!.copyWith(color: ton?.surPastille ?? s.surface, fontWeight: FontWeight.w800)),
-          );
+    final pastille = niveau == null ? null : PastilleNiveau(niveau);
     return Card(
       margin: EdgeInsets.zero,
-      child: Padding(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _ouvrir(context, e),
+        child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
         // Contenu VIDAL en français : toujours de gauche à droite, même dans l'interface arabe.
         child: Directionality(
@@ -372,8 +431,14 @@ class _CarteExtrait extends StatelessWidget {
             const SizedBox(height: 8),
             Text(e.texte, style: theme.textTheme.bodyLarge),
             const SizedBox(height: 8),
-            Text(e.citation, style: theme.textTheme.labelSmall!.copyWith(color: s.onSurfaceVariant)),
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(child: Text(e.citation, style: theme.textTheme.labelSmall!.copyWith(color: s.onSurfaceVariant))),
+              const SizedBox(width: 8),
+              Text(l.questionOpenFiche, style: theme.textTheme.labelLarge!.copyWith(color: s.primary, fontWeight: FontWeight.w700)),
+              Icon(Icons.chevron_right, size: 18, color: s.primary),
+            ]),
           ]),
+        ),
         ),
       ),
     );

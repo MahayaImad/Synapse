@@ -14,22 +14,27 @@ Map<String, Object?> questionJson() =>
     jsonDecode(File('test/fixtures/api_question.json').readAsStringSync()) as Map<String, Object?>;
 
 void main() {
-  test('synthèse et sélection par Claude : facultatives, synthèse jamais sans extrait', () {
+  test('réponse rédigée : facultative, chaque phrase renvoie à des extraits existants', () {
     final r0 = ReponseQuestion.fromJson(questionJson());
-    expect(r0.synthese, isNull);
+    expect(r0.reponse, isEmpty);
     expect(r0.parClaude, isFalse);
     final r = ReponseQuestion.fromJson(questionJson()
       ..['selection'] = 'claude'
-      ..['synthese'] = 'La rubrique Interactions médicamenteuses de ZECLAR répond.');
+      ..['reponse'] = [
+        {'texte': 'Avec ZECLAR, risque de somnolence.', 'sources': [0]},
+        {'texte': 'Le hoquet est signalé.', 'sources': [1, 0]},
+      ]);
     expect(r.parClaude, isTrue);
-    expect(r.synthese, 'La rubrique Interactions médicamenteuses de ZECLAR répond.');
-    expect(ReponseQuestion.fromJson(questionJson()..['synthese'] = '  ').synthese, isNull);
-    final vide = questionJson()
-      ..['extraits'] = <Object?>[]
-      ..['incertain'] = true
-      ..['synthese'] = 'Texte';
-    expect(() => ReponseQuestion.fromJson(vide), throwsA(isA<ApiException>()));
-    expect(() => ReponseQuestion.fromJson(questionJson()..['synthese'] = 3), throwsA(isA<ApiException>()));
+    expect(r.reponse.map((p) => p.texte), ['Avec ZECLAR, risque de somnolence.', 'Le hoquet est signalé.']);
+    expect(r.reponse.map((p) => p.sources), [[0], [1, 0]]);
+    for (final mauvaise in [
+      [{'texte': 'x', 'sources': [2]}],          // extrait inexistant
+      [{'texte': 'x', 'sources': <int>[]}],      // sans source
+      [{'texte': '  ', 'sources': [0]}],
+      'texte',
+    ]) {
+      expect(() => ReponseQuestion.fromJson(questionJson()..['reponse'] = mauvaise), throwsA(isA<ApiException>()));
+    }
   });
 
   test('lecture : extraits exacts, niveaux, citations', () {

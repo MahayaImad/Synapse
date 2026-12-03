@@ -1,0 +1,233 @@
+{
+  "groupe": 6,
+  "titre": "FICTIVOL cinq cents milligrammes cp",
+  "modifie_le": "2021-03-02",
+  "revise_le": "2022-05-04",
+  "atc": "Z01AA01 - FICTIVOL",
+  "vigilance": "Soyez prudent",
+  "citation": "© VIDAL — fiche VMP 6, révision du 04/05/2022",
+  "rubriques": [
+    {
+      "code": "ind",
+      "titre": "Indications",
+      "grossesse": [],
+      "blocs": [
+        {
+          "type": "texte",
+          "texte": "Ce médicament est indiqué dans les cas suivants :",
+          "niveau": null
+        },
+        {
+          "type": "element",
+          "texte": "Maladie imaginaire",
+          "niveau": null
+        }
+      ]
+    },
+    {
+      "code": "dos",
+      "titre": "Posologie",
+      "grossesse": [],
+      "blocs": [
+        {
+          "type": "titre",
+          "texte": "Unité de prise",
+          "niveau": null
+        },
+        {
+          "type": "texte",
+          "texte": "comprimé",
+          "niveau": null
+        },
+        {
+          "type": "element",
+          "texte": "fictivol : 500 mg",
+          "niveau": null
+        },
+        {
+          "type": "titre",
+          "texte": "Posologie",
+          "niveau": null
+        },
+        {
+          "type": "titre",
+          "texte": "Adulte",
+          "niveau": null
+        },
+        {
+          "type": "element",
+          "texte": "Poids >= 40 kg",
+          "niveau": null
+        },
+        {
+          "type": "element",
+          "texte": "Maladie imaginaire",
+          "niveau": null
+        },
+        {
+          "type": "element",
+          "texte": "1 comprimé 2 fois par jour",
+          "niveau": null
+        }
+      ]
+    },
+    {
+      "code": "Modalitsdadministrationdutraitement",
+      "titre": "Modalités d'administration du traitement",
+      "grossesse": [],
+      "blocs": [
+        {
+          "type": "element",
+          "texte": "Administrer au cours du repas",
+          "niveau": null
+        }
+      ]
+    },
+    {
+      "code": "con",
+      "titre": "Contre-indications",
+      "grossesse": [],
+      "blocs": [
+        {
+          "type": "titre",
+          "texte": "Niveau de gravité : Contre-indication absolue",
+          "niveau": "X"
+        },
+        {
+          "type": "element",
+          "texte": "Enfant de moins de 6 ans",
+          "niveau": "X"
+        },
+        {
+          "type": "element",
+          "texte": "Hypersensibilité au fictivol",
+          "niveau": "X"
+        }
+      ]
+    },
+    {
+      "code": "prec",
+      "titre": "Précautions",
+      "grossesse": [],
+      "blocs": [
+        {
+          "type": "titre",
+          "texte": "Niveau de gravité : Précautions",
+          "niveau": "II"
+        },
+        {
+          "type": "element",
+          "texte": "Grossesse",
+          "niveau": "II"
+        },
+        {
+          "type": "element",
+          "texte": "Insuffisance rénale sévère : clairance de la créatinine < 30 ml/min",
+          "niveau": "II"
+        }
+      ]
+    },
+    {
+      "code": "int",
+      "titre": "Interactions médicamenteuses",
+      "grossesse": [],
+      "blocs": [
+        {
+          "type": "note",
+          "texte": "Avertissement fictif sur les interactions.",
+          "niveau": null
+        },
+        {
+          "type": "titre",
+          "texte": "Niveau de gravité : Association déconseillée",
+          "niveau": "III"
+        },
+        {
+          "type": "titre",
+          "texte": "Fictivol + Imaginaires",
+          "niveau": "III"
+        },
+        {
+          "type": "titre",
+          "texte": "Fictivol + Chimériques",
+          "niveau": "III"
+        },
+        {
+          "type": "element",
+          "texte": "Risques et mécanismes : Risque fictif de somnolence.",
+          "niveau": "III"
+        },
+        {
+          "type": "element",
+          "texte": "Conduite à tenir : N/A",
+          "niveau": "III"
+        }
+      ]
+    },
+    {
+      "code": "prla",
+      "titre": "Grossesse et allaitement",
+      "grossesse": [
+        {
+          "texte": "Grossesse (mois 1 à 3) : Déconseillé",
+          "niveau": "III"
+        },
+        {
+          "texte": "Grossesse (mois 4 à 9) : Précaution",
+          "niveau": "II"
+        },
+        {
+          "texte": "Allaitement : Contre-indiqué",
+          "niveau": "X"
+        }
+      ],
+      "blocs": []
+    },
+    {
+      "code": "Informationdesprofessionnelsdesantetdespatients",
+      "titre": "Information des professionnels de santé et des patients",
+      "grossesse": [],
+      "blocs": [
+        {
+          "type": "element",
+          "texte": "Info du patient : boire beaucoup d'eau",
+          "niveau": null
+        }
+      ]
+    },
+    {
+      "code": "ade",
+      "titre": "Effets indésirables",
+      "grossesse": [],
+      "blocs": [
+        {
+          "type": "titre",
+          "texte": "SYSTÈME DIGESTIF",
+          "niveau": null
+        },
+        {
+          "type": "element",
+          "texte": "Fréquence de moyenne à élevée (≥1/1 000) : Nausée (Fréquent) ; Ballonnement (Peu fréquent)",
+          "niveau": null
+        },
+        {
+          "type": "element",
+          "texte": "Fréquence inconnue : Hoquet",
+          "niveau": null
+        },
+        {
+          "type": "titre",
+          "texte": "DERMATOLOGIE",
+          "niveau": null
+        },
+        {
+          "type": "element",
+          "texte": "Fréquence basse (<1/1 000) : Rougeur (Rare)",
+          "niveau": null
+        }
+      ]
+    }
+  ],
+  "source": "© VIDAL, livraison 999 (Novembre 2026)",
+  "avertissement": "Outil d'aide à la dispensation : la décision reste au pharmacien."
+}
