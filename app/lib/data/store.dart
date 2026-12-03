@@ -36,8 +36,16 @@ class NomenclatureStore extends ChangeNotifier {
 
   bool get isReady => _db != null;
 
+  /// Repère de la publication embarquée déjà installée (contenu : `published_at` du manifeste de l'APK).
+  File get _repere => File('${dir.path}/embarquee.publication');
+
+  /// Garde la copie installée si sa version est plus récente que celle de l'APK, ou de même version quand la
+  /// publication embarquée a déjà été installée (une mise à jour reçue ensuite reste alors en place).
+  /// Une nouvelle APK qui apporte une autre publication de la même version la remplace : les identifiants de
+  /// produits doivent être ceux de la publication du serveur d'analyse.
   Future<void> init() async {
-    final embeddedVersion = await _embeddedVersion();
+    final (embeddedVersion, embeddedPublication) = await _embeddedManifest();
+    final dejaInstallee = _repere.existsSync() && _repere.readAsStringSync() == embeddedPublication;
     NomenclatureDb? current;
     if (installedFile.existsSync()) {
       try {
@@ -53,7 +61,8 @@ class NomenclatureStore extends ChangeNotifier {
         current = null;
       }
     }
-    if (current != null && current.meta.version.compareTo(embeddedVersion) >= 0) {
+    final ecart = current?.meta.version.compareTo(embeddedVersion) ?? -1;
+    if (current != null && (ecart > 0 || (ecart == 0 && dejaInstallee))) {
       _db = current;
       notifyListeners();
       return;
@@ -68,6 +77,7 @@ class NomenclatureStore extends ChangeNotifier {
         current = null;
       }
       await install(tmp, notify: false);
+      _repere.writeAsStringSync(embeddedPublication, flush: true);
     } catch (_) {
       if (tmp.existsSync()) tmp.deleteSync();
       if (current == null && _db == null) rethrow;
@@ -76,10 +86,10 @@ class NomenclatureStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<String> _embeddedVersion() async {
+  Future<(String, String)> _embeddedManifest() async {
     final b = await loadAsset(embeddedManifestKey);
-    final json = jsonDecode(utf8.decode(b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes)));
-    return (json as Map<String, dynamic>)['version'] as String;
+    final json = jsonDecode(utf8.decode(b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes))) as Map<String, dynamic>;
+    return (json['version'] as String, json['published_at'] as String? ?? '');
   }
 
   /// Installe un fichier déjà téléchargé et vérifié (même dossier que [dir]).

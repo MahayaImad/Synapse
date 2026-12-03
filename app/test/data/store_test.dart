@@ -24,9 +24,10 @@ File relabel(Directory dir, String version, {String name = 'v.sqlite', String? d
   return f;
 }
 
-AssetBytes assetsFrom(File db, String version) => (key) async {
+AssetBytes assetsFrom(File db, String version, {String? publication}) => (key) async {
       if (key.endsWith('manifest.json')) {
-        return ByteData.sublistView(Uint8List.fromList(utf8.encode(jsonEncode({'version': version}))));
+        return ByteData.sublistView(Uint8List.fromList(
+            utf8.encode(jsonEncode({'version': version, 'published_at': ?publication}))));
       }
       return ByteData.sublistView(db.readAsBytesSync());
     };
@@ -70,6 +71,59 @@ void main() {
     await s2.init();
     expect(s2.meta.version, '2026-10');
     s2.dispose();
+  });
+
+  group('même version, autre publication (identifiants différents)', () {
+    bool contient(NomenclatureStore s, String marque) =>
+        s.db.raw.select('SELECT 1 FROM produit WHERE marque = ?', [marque]).isNotEmpty;
+
+    test('nouvelle APK : sa publication remplace la copie installée', () async {
+      final s = NomenclatureStore(dir: dir, loadAsset: assetsFrom(File(fixtureDb), '2026-08', publication: 'A'));
+      await s.init();
+      s.dispose();
+      final autre = relabel(root, '2026-08', dropBrand: 'AMLOR');
+      final s2 = NomenclatureStore(dir: dir, loadAsset: assetsFrom(autre, '2026-08', publication: 'B'));
+      await s2.init();
+      expect(contient(s2, 'AMLOR'), isFalse, reason: 'publication B installée');
+      s2.dispose();
+    });
+
+    test('copie installée par une ancienne app (sans repère) : remplacée', () async {
+      final s = NomenclatureStore(dir: dir, loadAsset: assetsFrom(File(fixtureDb), '2026-08'));
+      await s.init();
+      s.dispose();
+      for (final f in dir.listSync().whereType<File>()) {
+        if (!f.path.endsWith('nomenclature.sqlite')) f.deleteSync();
+      }
+      final autre = relabel(root, '2026-08', dropBrand: 'AMLOR');
+      final s2 = NomenclatureStore(dir: dir, loadAsset: assetsFrom(autre, '2026-08', publication: 'B'));
+      await s2.init();
+      expect(contient(s2, 'AMLOR'), isFalse);
+      s2.dispose();
+    });
+
+    test('mise à jour reçue après l\'APK : conservée aux lancements suivants', () async {
+      final assets = assetsFrom(File(fixtureDb), '2026-08', publication: 'A');
+      final s = NomenclatureStore(dir: dir, loadAsset: assets);
+      await s.init();
+      final recue = relabel(dir, '2026-08', name: 'recue.sqlite', dropBrand: 'AMLOR');
+      await s.install(recue);
+      s.dispose();
+      final s2 = NomenclatureStore(dir: dir, loadAsset: assets);
+      await s2.init();
+      expect(contient(s2, 'AMLOR'), isFalse, reason: 'la mise à jour reçue reste en place');
+      s2.dispose();
+    });
+
+    test('version installée plus récente : jamais remplacée par l\'APK', () async {
+      final s = NomenclatureStore(dir: dir, loadAsset: assetsFrom(relabel(root, '2026-10'), '2026-10', publication: 'X'));
+      await s.init();
+      s.dispose();
+      final s2 = NomenclatureStore(dir: dir, loadAsset: assetsFrom(File(fixtureDb), '2026-08', publication: 'B'));
+      await s2.init();
+      expect(s2.meta.version, '2026-10');
+      s2.dispose();
+    });
   });
 
   test('copie de l\'APK impossible : la base installée reste utilisée', () async {
