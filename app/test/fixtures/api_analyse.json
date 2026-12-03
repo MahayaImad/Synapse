@@ -1,0 +1,49 @@
+{
+  "demande": {
+    "produits": [
+      "p2",
+      "p3",
+      "p8",
+      "zzz"
+    ]
+  },
+  "reponse": {
+    "source": "VIDAL Novembre 2026, livraison 999 · nomenclature 2026-08",
+    "alertes": [
+      {
+        "produit_a": {
+          "id": "p2",
+          "marque": "COUMADINE"
+        },
+        "produit_b": {
+          "id": "p3",
+          "marque": "ZECLAR"
+        },
+        "gravite": 30,
+        "libelle": "association déconseillée",
+        "risque": "Augmentation de l'effet de l'antivitamine K et du risque hémorragique.",
+        "conduite": "",
+        "classes": [
+          "Antivitamines K",
+          "Macrolides (sauf spiramycine)"
+        ],
+        "liaison_a_verifier": false,
+        "source": "VIDAL Novembre 2026, livraison 999 · nomenclature 2026-08"
+      }
+    ],
+    "non_verifiables": [
+      {
+        "id": "p8",
+        "marque": "NIMESIL",
+        "couverture": "aucun",
+        "manquants": [
+          "NIMESULIDE"
+        ]
+      }
+    ],
+    "inconnus": [
+      "zzz"
+    ],
+    "avertissement": "Outil d'aide à la dispensation : la décision reste au pharmacien."
+  }
+}

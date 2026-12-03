@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import 'analyse.dart';
 import 'api_settings.dart';
 
 enum ApiFailure { notConfigured, unreachable, timeout, unauthorized, server, invalidResponse }
@@ -53,6 +54,15 @@ class ApiClient {
   Future<ServerVersion> testConnection() async {
     await health();
     return version();
+  }
+
+  /// Interactions entre 2 et 30 produits (doublons retirés). Seuls les identifiants partent.
+  Future<ResultatAnalyse> analyser(List<String> ids) async {
+    final produits = ids.toSet().toList();
+    if (produits.length < 2 || produits.length > 30) {
+      throw ArgumentError.value(produits.length, 'ids', 'de 2 à 30 produits distincts');
+    }
+    return ResultatAnalyse.fromJson(await _send('POST', '/v1/analyse', body: {'produits': produits}));
   }
 
   Future<Object?> _send(String method, String path, {Object? body, bool withKey = true}) async {

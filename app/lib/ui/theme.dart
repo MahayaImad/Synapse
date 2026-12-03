@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../data/gravite.dart';
+
+export '../data/gravite.dart';
+
 /// Palette décidée le 2026-12-03 (PRODUCT.md § Brand Commitments, maquettes `docs/maquettes/`).
 abstract final class SynapsePalette {
   static const acier = Color(0xFF355872); // bandeau, bouton principal, onglet actif, liens
@@ -13,8 +17,6 @@ abstract final class SynapsePalette {
   static const separateur = Color(0xFFDCE6EC);
 }
 
-/// Niveaux de gravité VIDAL affichés (40 CI, 30 AD, 20 PE, 10 APC).
-enum Gravite { ci, ad, pe, apc }
 
 /// Ton d'un niveau de gravité : pastille avec sigle, bandeau clair avec texte foncé.
 @immutable
