@@ -843,6 +843,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les effets indésirables des médicaments seront affichés dans une prochaine version.'**
   String get effetsSoon;
+
+  /// No description provided for @addProduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter {marque}'**
+  String addProduct(String marque);
+
+  /// No description provided for @addProductRetired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter {marque} (retiré)'**
+  String addProductRetired(String marque);
+
+  /// No description provided for @added.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté'**
+  String get added;
+
+  /// No description provided for @addedSnack.
+  ///
+  /// In fr, this message translates to:
+  /// **'{marque} ajouté'**
+  String addedSnack(String marque);
+
+  /// No description provided for @seeAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'analyse'**
+  String get seeAnalysis;
+
+  /// No description provided for @close.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get close;
+
+  /// No description provided for @done.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get done;
+
+  /// No description provided for @doneCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{Terminé · 1 médicament} other{Terminé · {n} médicaments}}'**
+  String doneCount(int n);
+
+  /// No description provided for @alreadyInAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'{marque} est déjà dans l\'analyse'**
+  String alreadyInAnalysis(String marque);
+
+  /// No description provided for @ordonnanceFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyse limitée à 30 médicaments au plus.'**
+  String get ordonnanceFull;
+
+  /// No description provided for @retiredSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{marque} est retiré'**
+  String retiredSheetTitle(String marque);
+
+  /// No description provided for @addInstead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter {marque} à la place'**
+  String addInstead(String marque);
+
+  /// No description provided for @addShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get addShort;
+
+  /// No description provided for @addAnyway.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter {marque} quand même'**
+  String addAnyway(String marque);
+
+  /// No description provided for @addToAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter {marque} à l\'analyse'**
+  String addToAnalysis(String marque);
+
+  /// No description provided for @addRetiredToAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter {marque} (retiré) à l\'analyse'**
+  String addRetiredToAnalysis(String marque);
+
+  /// No description provided for @codeDciLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'code DCI {code}'**
+  String codeDciLabel(String code);
 }
 
 class _AppLocalizationsDelegate

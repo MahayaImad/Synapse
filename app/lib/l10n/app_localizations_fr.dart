@@ -445,4 +445,83 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get effetsSoon =>
       'Les effets indésirables des médicaments seront affichés dans une prochaine version.';
+
+  @override
+  String addProduct(String marque) {
+    return 'Ajouter $marque';
+  }
+
+  @override
+  String addProductRetired(String marque) {
+    return 'Ajouter $marque (retiré)';
+  }
+
+  @override
+  String get added => 'Ajouté';
+
+  @override
+  String addedSnack(String marque) {
+    return '$marque ajouté';
+  }
+
+  @override
+  String get seeAnalysis => 'Voir l\'analyse';
+
+  @override
+  String get close => 'Fermer';
+
+  @override
+  String get done => 'Terminé';
+
+  @override
+  String doneCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Terminé · $n médicaments',
+      one: 'Terminé · 1 médicament',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alreadyInAnalysis(String marque) {
+    return '$marque est déjà dans l\'analyse';
+  }
+
+  @override
+  String get ordonnanceFull => 'Analyse limitée à 30 médicaments au plus.';
+
+  @override
+  String retiredSheetTitle(String marque) {
+    return '$marque est retiré';
+  }
+
+  @override
+  String addInstead(String marque) {
+    return 'Ajouter $marque à la place';
+  }
+
+  @override
+  String get addShort => 'Ajouter';
+
+  @override
+  String addAnyway(String marque) {
+    return 'Ajouter $marque quand même';
+  }
+
+  @override
+  String addToAnalysis(String marque) {
+    return 'Ajouter $marque à l\'analyse';
+  }
+
+  @override
+  String addRetiredToAnalysis(String marque) {
+    return 'Ajouter $marque (retiré) à l\'analyse';
+  }
+
+  @override
+  String codeDciLabel(String code) {
+    return 'code DCI $code';
+  }
 }

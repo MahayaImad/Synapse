@@ -228,5 +228,99 @@
   "inconnuServeur": "Non vérifié · inconnu du serveur",
   "analysisRunning": "Analyse en cours…",
   "interactionsDetailSoon": "Le détail des interactions arrive dans une prochaine version.",
-  "effetsSoon": "Les effets indésirables des médicaments seront affichés dans une prochaine version."
+  "effetsSoon": "Les effets indésirables des médicaments seront affichés dans une prochaine version.",
+  "addProduct": "Ajouter {marque}",
+  "@addProduct": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "addProductRetired": "Ajouter {marque} (retiré)",
+  "@addProductRetired": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "added": "Ajouté",
+  "addedSnack": "{marque} ajouté",
+  "@addedSnack": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "seeAnalysis": "Voir l'analyse",
+  "close": "Fermer",
+  "done": "Terminé",
+  "doneCount": "{n, plural, =1{Terminé · 1 médicament} other{Terminé · {n} médicaments}}",
+  "@doneCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "alreadyInAnalysis": "{marque} est déjà dans l'analyse",
+  "@alreadyInAnalysis": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "ordonnanceFull": "Analyse limitée à 30 médicaments au plus.",
+  "retiredSheetTitle": "{marque} est retiré",
+  "@retiredSheetTitle": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "addInstead": "Ajouter {marque} à la place",
+  "@addInstead": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "addShort": "Ajouter",
+  "addAnyway": "Ajouter {marque} quand même",
+  "@addAnyway": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "addToAnalysis": "Ajouter {marque} à l'analyse",
+  "@addToAnalysis": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "addRetiredToAnalysis": "Ajouter {marque} (retiré) à l'analyse",
+  "@addRetiredToAnalysis": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "codeDciLabel": "code DCI {code}",
+  "@codeDciLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

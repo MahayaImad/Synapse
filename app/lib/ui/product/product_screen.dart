@@ -5,6 +5,7 @@ import '../../data/product.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../format.dart';
+import '../analysis/ajout.dart';
 import '../theme.dart';
 import '../widgets/info_row.dart';
 import '../widgets/product_tile.dart';
@@ -77,11 +78,12 @@ class _Sheet extends StatelessWidget {
         ];
 
     return Scaffold(
+      floatingActionButton: _BoutonAnalyse(p),
       body: CustomScrollView(slivers: [
         // Titre centré, toujours visible : le nom du produit reste en haut pendant la lecture de la fiche.
         SliverAppBar(pinned: true, title: Text(p.marque, maxLines: 1, overflow: TextOverflow.ellipsis)),
         SliverPadding(
-          padding: const EdgeInsetsDirectional.only(bottom: 24),
+          padding: const EdgeInsetsDirectional.only(bottom: 88), // sous le bouton « + »
           sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const SizedBox(height: 8),
           Card(
@@ -268,6 +270,48 @@ class _Note extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
       child: Text(text, style: theme.textTheme.bodyMedium!.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+    );
+  }
+}
+
+/// Bouton rond de la fiche : « + » pour ajouter à l'analyse (C), coche verte si déjà ajouté (C2).
+class _BoutonAnalyse extends StatelessWidget {
+  const _BoutonAnalyse(this.p);
+
+  final Product p;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final o = Services.of(context).ordonnance;
+    return ListenableBuilder(
+      listenable: o,
+      builder: (context, _) {
+        if (!o.contient(p.id)) {
+          return FloatingActionButton(
+            heroTag: null,
+            tooltip: p.statut == ProductStatus.retire ? l.addRetiredToAnalysis(p.marque) : l.addToAnalysis(p.marque),
+            onPressed: () => ajouterALAnalyse(context, p),
+            child: const Icon(Icons.add),
+          );
+        }
+        final vert = Theme.of(context).extension<AccentColors>()!.vert;
+        return Semantics(
+          label: l.alreadyInAnalysis(p.marque),
+          image: true,
+          excludeSemantics: true,
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Color.alphaBlend(vert.withValues(alpha: 0.14), Theme.of(context).colorScheme.surface),
+              border: Border.all(color: vert, width: 2),
+            ),
+            child: Icon(Icons.check, color: vert),
+          ),
+        );
+      },
     );
   }
 }

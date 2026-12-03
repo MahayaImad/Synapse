@@ -8,12 +8,17 @@ import '../../data/store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../format.dart';
+import '../analysis/ajout.dart';
 import '../theme.dart';
 import '../product/product_screen.dart';
 import '../widgets/product_tile.dart';
 
+/// Recherche dans la nomenclature. En mode ajout (depuis l'analyse, écran 3) : bouton « + » sur chaque
+/// résultat, « Ajouté » pour ceux déjà dans l'ordonnance, « Fermer » et « Terminé ».
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.addMode = false});
+
+  final bool addMode;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -80,7 +85,16 @@ class _SearchScreenState extends State<SearchScreen> {
               child: SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 14),
+                  padding: EdgeInsetsDirectional.fromSTEB(widget.addMode ? 4 : 16, 10, 16, 14),
+                  child: Row(children: [
+                    if (widget.addMode)
+                      IconButton(
+                        tooltip: l.close,
+                        color: chrome.onHeader,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.close),
+                      ),
+                    Expanded(
                   child: TextField(
                     controller: _controller,
                     autofocus: true,
@@ -109,6 +123,8 @@ class _SearchScreenState extends State<SearchScreen> {
                             ),
                     ),
                   ),
+                    ),
+                  ]),
                 ),
               ),
             ),
@@ -117,7 +133,13 @@ class _SearchScreenState extends State<SearchScreen> {
               child: Text(l.nomenclatureVersion(version),
                   style: theme.textTheme.labelMedium!.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ),
-            Expanded(child: _body(l, theme, version)),
+            Expanded(
+              child: widget.addMode
+                  ? ListenableBuilder(
+                      listenable: Services.of(context).ordonnance, builder: (_, _) => _body(l, theme, version))
+                  : _body(l, theme, version),
+            ),
+            if (widget.addMode) _Termine(),
           ],
       ),
     );
@@ -139,9 +161,36 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(children: [
           for (var i = 0; i < _results.length; i++) ...[
             if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
-            ProductTile(_results[i], onTap: () => _open(_results[i])),
+            ProductTile(_results[i],
+                onTap: () => _open(_results[i]), action: widget.addMode ? BoutonAjoutLigne(_results[i]) : null),
           ],
         ]),
+      ),
+    );
+  }
+}
+
+/// Pied du mode ajout : « Terminé · N médicaments ».
+class _Termine extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = Theme.of(context).colorScheme;
+    final o = Services.of(context).ordonnance;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: s.surfaceContainerLowest, border: Border(top: BorderSide(color: s.outlineVariant))),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 16),
+          child: ListenableBuilder(
+            listenable: o,
+            builder: (context, _) => FilledButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: Text(o.produits.isEmpty ? l.done : l.doneCount(o.produits.length)),
+            ),
+          ),
+        ),
       ),
     );
   }

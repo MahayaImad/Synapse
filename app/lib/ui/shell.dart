@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import 'about/about_screen.dart';
 import 'analysis/analysis_screen.dart';
 import 'search/search_screen.dart';
+import 'shell_scope.dart';
 
 /// Onglets de la barre du bas, dans l'ordre affiché.
 enum ShellTab { home, search, analysis, about }
@@ -37,6 +38,11 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  void _showAnalysis() {
+    _navigators[ShellTab.analysis]!.currentState?.popUntil((r) => r.isFirst);
+    setState(() => _tab = ShellTab.analysis);
+  }
+
   Widget _root(ShellTab t, AppLocalizations l) => switch (t) {
         ShellTab.home => ComingSoonScreen(title: l.navHome, message: l.homeSoon, icon: Icons.home_outlined),
         ShellTab.search => const SearchScreen(),
@@ -48,7 +54,9 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     _visited.add(_tab);
-    return Scaffold(
+    return ShellScope(
+      showAnalysis: _showAnalysis,
+      child: Scaffold(
       body: IndexedStack(
         index: _tab.index,
         children: [
@@ -78,6 +86,7 @@ class _AppShellState extends State<AppShell> {
           NavigationDestination(icon: const Icon(Icons.info_outline), selectedIcon: const Icon(Icons.info), label: l.navAbout),
         ],
       ),
+    ),
     );
   }
 }

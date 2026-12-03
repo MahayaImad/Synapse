@@ -161,7 +161,7 @@ class _OrdonnanceTab extends StatelessWidget {
   final VoidCallback onVoirInteractions;
 
   void _ajouter(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchScreen()));
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchScreen(addMode: true)));
 
   void _retirer(BuildContext context, Product p) {
     final l = AppLocalizations.of(context);
