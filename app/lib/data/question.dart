@@ -3,7 +3,8 @@ import 'api_client.dart';
 
 export 'analyse.dart' show ProduitRef;
 
-/// Réponse de POST /v1/question : passages VIDAL exacts, chacun cité, choisis par recherche (aucun texte généré).
+/// Réponse de POST /v1/question : passages VIDAL exacts, chacun cité, choisis par la recherche ou par Claude parmi les
+/// résultats de la recherche. Seule la « synthèse » (phrase de liaison filtrée par le serveur) est rédigée par l'IA.
 /// Lecture stricte : un extrait sans citation « © VIDAL » rend la réponse invalide (exigence de la licence).
 
 /// Niveau de risque affiché par VIDAL ; valeur inconnue → « incertain », jamais ignorée.
@@ -47,7 +48,13 @@ class Extrait {
 
 class ReponseQuestion {
   const ReponseQuestion({required this.hybride, required this.incertain, required this.extraits, required this.source,
-      required this.sansFiche, required this.inconnus, required this.avertissement});
+      required this.sansFiche, required this.inconnus, required this.avertissement, this.synthese, this.parClaude = false});
+
+  /// Phrase de liaison rédigée par l'IA (sans chiffre, dose, gravité ni avis) : indique où lire, jamais quoi faire.
+  final String? synthese;
+
+  /// Passages choisis par Claude parmi ceux de la recherche (texte toujours VIDAL exact).
+  final bool parClaude;
 
   /// Recherche par le sens active ; sinon mots-clés seuls.
   final bool hybride;
@@ -73,8 +80,15 @@ class ReponseQuestion {
         }) {
       final liste = [for (final e in extraits) _extrait(e)];
       if (incertain != liste.isEmpty) throw _invalide;
+      final synthese = switch (j['synthese']) {
+        null => null,
+        final String t when t.trim().isEmpty => null,
+        final String t when liste.isNotEmpty => t.trim(),
+        _ => throw _invalide,
+      };
       return ReponseQuestion(hybride: mode == 'hybride', incertain: incertain, extraits: List.unmodifiable(liste),
-          source: source, sansFiche: _textes(sansFiche), inconnus: _textes(inconnus), avertissement: avertissement);
+          source: source, sansFiche: _textes(sansFiche), inconnus: _textes(inconnus), avertissement: avertissement,
+          synthese: synthese, parClaude: j['selection'] == 'claude');
     }
     throw _invalide;
   }

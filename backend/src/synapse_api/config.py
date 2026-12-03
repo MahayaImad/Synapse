@@ -20,6 +20,8 @@ class Config:
     embedding_url: str | None = None   # Ollama local (recherche par le sens) ; absent : plein texte seul
     embedding_modele: str = "bge-m3"
     embedding_seuil: float = 0.5       # similarité cosinus minimale d'un passage retenu par le sens
+    llm: str = "off"                   # off | claude : Claude choisit les passages pertinents (clé ANTHROPIC_API_KEY)
+    llm_modele: str = "claude-opus-5-5"
 
 
 def lire_config() -> Config:
@@ -35,6 +37,12 @@ def lire_config() -> Config:
         seuil = float(os.environ.get("SYNAPSE_EMBEDDING_SEUIL", "0.5"))
     except ValueError as e:
         raise ConfigInvalide("SYNAPSE_EMBEDDING_SEUIL doit être un nombre (ex. 0.5)") from e
+    llm = (os.environ.get("SYNAPSE_LLM") or "off").strip().lower()
+    if llm not in ("off", "claude"):
+        raise ConfigInvalide("SYNAPSE_LLM doit valoir off ou claude")
+    if llm == "claude" and not os.environ.get("ANTHROPIC_API_KEY"):
+        raise ConfigInvalide("SYNAPSE_LLM=claude sans ANTHROPIC_API_KEY : ajouter la clé dans api.env (chmod 600)")
     return Config(Path(os.environ["SYNAPSE_NOMENCLATURE"]), Path(os.environ["SYNAPSE_ANALYSE"]), cles, sans_cle,
                   Path(fiches) if fiches else None, os.environ.get("SYNAPSE_EMBEDDING_URL") or None,
-                  os.environ.get("SYNAPSE_EMBEDDING_MODELE") or "bge-m3", seuil)
+                  os.environ.get("SYNAPSE_EMBEDDING_MODELE") or "bge-m3", seuil, llm,
+                  os.environ.get("SYNAPSE_LLM_MODELE") or "claude-opus-5-5")

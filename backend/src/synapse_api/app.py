@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from synapse_admin.search import search
 from synapse_admin.vidal_analyse import analyser
+from synapse_admin.vidal_claude import SelecteurClaude
 from synapse_admin.vidal_recherche import Encodeur, EncodeurOllama
 from synapse_admin.vidal_recherche import rechercher as rechercher_passages
 
@@ -73,10 +74,13 @@ def _lecture(path) -> sqlite3.Connection:
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 
 
-def creer_app(config: Config, encodeur: Encodeur | None = None) -> FastAPI:
+def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: SelecteurClaude | None = None) -> FastAPI:
     if encodeur is None and config.embedding_url:
         # Question : 3 s au plus pour le sens (Ollama occupé, par ex. pendant le calcul des vecteurs), puis mots-clés seuls
         encodeur = EncodeurOllama(config.embedding_url, config.embedding_modele, delai=3)
+    if selecteur is None and config.llm == "claude":
+        import anthropic  # clé lue dans ANTHROPIC_API_KEY ; 20 s au plus, puis passages de la recherche seule
+        selecteur = SelecteurClaude(anthropic.Anthropic(timeout=20.0, max_retries=1), config.llm_modele)
     app = FastAPI(title="API Synapse", version="1", docs_url="/v1/docs", openapi_url="/v1/openapi.json")
 
     def cle(x_cle_api: str | None = Header(default=None)) -> None:
@@ -153,9 +157,11 @@ def creer_app(config: Config, encodeur: Encodeur | None = None) -> FastAPI:
 
     @app.post("/v1/question", dependencies=[Depends(cle)])
     def question(demande: DemandeQuestion) -> dict:
-        """Passages VIDAL exacts et cités des fiches des produits, les plus proches de la question (aucun LLM).
+        """Passages VIDAL exacts et cités des fiches des produits, les plus proches de la question.
 
-        La question n'est ni enregistrée ni journalisée ; liste vide = « incertain »."""
+        Avec SYNAPSE_LLM=claude, Claude choisit parmi ces passages ceux qui répondent (il ne réécrit aucun texte VIDAL)
+        et peut ajouter une phrase de liaison filtrée (aucun chiffre, dose, gravité ni avis). Seuls la question et les
+        passages lui sont envoyés. La question n'est ni enregistrée ni journalisée ; liste vide = « incertain »."""
         if config.fiches is None:
             raise HTTPException(status_code=503, detail="fiches VIDAL non installées sur le serveur")
         ids = list(dict.fromkeys(demande.produits))
@@ -180,11 +186,17 @@ def creer_app(config: Config, encodeur: Encodeur | None = None) -> FastAPI:
                 for g in connus[pid][1]:
                     par_groupe.setdefault(g, []).append({"id": pid, "marque": connus[pid][0]})
         r = rechercher_passages(config.fiches, list(fiches_), demande.question, encodeur, seuil=config.embedding_seuil)
+        passages, synthese, selection = r.passages, None, "recherche"
+        if selecteur is not None and passages:
+            marques = {g: [p["marque"] for p in ps] for g, ps in par_groupe.items()}
+            choix = selecteur.choisir(demande.question, passages, marques)
+            passages, synthese, selection = choix.passages, choix.liaison, choix.selection
         extraits = [{"groupe": p.groupe, "fiche": fiches_[p.groupe][0], "produits": par_groupe[p.groupe],
                      "rubrique": p.rubrique, "rubrique_titre": p.contexte.split(" > ")[0], "contexte": p.contexte,
                      "texte": p.texte, "niveau": p.niveau, "citation": citation(p.groupe, fiches_[p.groupe][1])}
-                    for p in r.passages]
-        return {"mode": r.mode, "incertain": not extraits, "extraits": extraits,
+                    for p in passages]
+        return {"mode": r.mode, "selection": selection, "synthese": synthese, "incertain": not extraits,
+                "extraits": extraits,
                 "source": f"© VIDAL, livraison {meta.get('vidal_livraison')} ({meta.get('vidal_date')})",
                 "sans_fiche": [pid for pid in ids if pid in connus and any(g not in fiches_ for g in connus[pid][1])],
                 "inconnus": [pid for pid in ids if pid not in connus], "avertissement": AVERTISSEMENT}

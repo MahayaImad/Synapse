@@ -899,6 +899,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.';
 
   @override
+  String get questionSummaryTitle => 'Synthèse — à vérifier dans les extraits';
+
+  @override
+  String get questionSummaryBy =>
+      'Rédigée par l\'IA d\'après les extraits ci-dessous, sans dose ni avis.';
+
+  @override
+  String get questionChosenByAi =>
+      'Extraits choisis par l\'IA parmi les fiches : texte VIDAL exact, à interpréter par le pharmacien.';
+
+  @override
   String questionNoFiche(String marques) {
     return 'Pas de fiche VIDAL pour : $marques';
   }

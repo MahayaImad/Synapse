@@ -1,4 +1,5 @@
 """API Synapse : clé, recherche, fiche, analyse (mini-base VIDAL factice, aucune donnée VIDAL)."""
+import json
 import sqlite3
 from pathlib import Path
 
@@ -218,3 +219,71 @@ def test_config_embedding(monkeypatch, tmp_path):
     monkeypatch.setenv("SYNAPSE_EMBEDDING_SEUIL", "0.55")
     c = lire_config()
     assert (c.embedding_url, c.embedding_seuil) == ("http://127.0.0.1:11434", 0.55)
+
+
+def _client_claude(tmp_path, client_llm):
+    from synapse_admin.vidal_claude import SelecteurClaude
+    from synapse_admin.vidal_fiches import publier_fiches
+    from test_vidal_fiches import _dossier
+    nomenclature = nomenclature_db(tmp_path / "n3.sqlite")
+    analyse = tmp_path / "analyse3.sqlite"
+    publier(vidal_db(tmp_path / "v3.db"), nomenclature, liaison_yaml(tmp_path / "l3.yaml"), None, analyse)
+    fiches = tmp_path / "f3.sqlite"
+    publier_fiches(_dossier(tmp_path, (6,)), fiches, {"date": "Novembre 2026", "livraison": "999"})
+    cfg = Config(nomenclature=nomenclature, analyse=analyse, cles=("secret-de-test",), fiches=fiches)
+    return TestClient(creer_app(cfg, selecteur=SelecteurClaude(client_llm)))
+
+
+def test_question_claude_choisit_texte_vidal_exact(tmp_path):
+    from test_vidal_claude import FauxClient
+    llm = FauxClient({"passages": [0], "liaison": "La rubrique Précautions de ZECLAR répond.",
+                      "incertain": False})
+    d = _client_claude(tmp_path, llm).post("/v1/question", headers=CLE,
+                                           json={"produits": ["p3"], "question": "créatinine rein"}).json()
+    assert d["selection"] == "claude" and len(d["extraits"]) == 1 and d["incertain"] is False
+    assert d["extraits"][0]["texte"].startswith("Insuffisance rénale")         # texte VIDAL, pas celui de Claude
+    assert d["extraits"][0]["citation"].startswith("© VIDAL — fiche VMP 6")
+    assert d["synthese"] == "La rubrique Précautions de ZECLAR répond."
+    envoye = json.dumps(llm.appels[0]["messages"], ensure_ascii=False)
+    assert "créatinine rein" in envoye and "p3" not in envoye                   # ni identifiant ni donnée patient
+
+
+def test_question_claude_aucun_passage_incertain(tmp_path):
+    from test_vidal_claude import FauxClient
+    llm = FauxClient({"passages": [], "liaison": "", "incertain": True})
+    d = _client_claude(tmp_path, llm).post("/v1/question", headers=CLE,
+                                           json={"produits": ["p3"], "question": "créatinine"}).json()
+    assert d["incertain"] is True and d["extraits"] == [] and d["synthese"] is None
+
+
+def test_question_claude_en_panne_repli(tmp_path):
+    import anthropic
+    import httpx2
+    from test_vidal_claude import FauxClient
+    llm = FauxClient(erreur=anthropic.APITimeoutError(request=httpx2.Request("POST", "https://api.anthropic.com")))
+    d = _client_claude(tmp_path, llm).post("/v1/question", headers=CLE,
+                                           json={"produits": ["p3"], "question": "créatinine"}).json()
+    assert d["selection"] == "recherche" and d["synthese"] is None and d["extraits"]
+
+
+def test_question_sans_llm_par_defaut(client_question):
+    d = client_question.post("/v1/question", headers=CLE, json={"produits": ["p3"], "question": "sommeil"}).json()
+    assert d["selection"] == "recherche" and d["synthese"] is None
+
+
+def test_config_llm(monkeypatch, tmp_path):
+    monkeypatch.setenv("SYNAPSE_NOMENCLATURE", str(tmp_path / "n"))
+    monkeypatch.setenv("SYNAPSE_ANALYSE", str(tmp_path / "a"))
+    monkeypatch.setenv("SYNAPSE_API_CLES", "k")
+    monkeypatch.delenv("SYNAPSE_LLM", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert lire_config().llm == "off"
+    monkeypatch.setenv("SYNAPSE_LLM", "claude")
+    with pytest.raises(ConfigInvalide, match="ANTHROPIC_API_KEY"):
+        lire_config()
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "factice")
+    c = lire_config()
+    assert c.llm == "claude" and c.llm_modele == "claude-opus-5-5"
+    monkeypatch.setenv("SYNAPSE_LLM", "gpt")
+    with pytest.raises(ConfigInvalide):
+        lire_config()

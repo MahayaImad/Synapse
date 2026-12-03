@@ -14,6 +14,24 @@ Map<String, Object?> questionJson() =>
     jsonDecode(File('test/fixtures/api_question.json').readAsStringSync()) as Map<String, Object?>;
 
 void main() {
+  test('synthèse et sélection par Claude : facultatives, synthèse jamais sans extrait', () {
+    final r0 = ReponseQuestion.fromJson(questionJson());
+    expect(r0.synthese, isNull);
+    expect(r0.parClaude, isFalse);
+    final r = ReponseQuestion.fromJson(questionJson()
+      ..['selection'] = 'claude'
+      ..['synthese'] = 'La rubrique Interactions médicamenteuses de ZECLAR répond.');
+    expect(r.parClaude, isTrue);
+    expect(r.synthese, 'La rubrique Interactions médicamenteuses de ZECLAR répond.');
+    expect(ReponseQuestion.fromJson(questionJson()..['synthese'] = '  ').synthese, isNull);
+    final vide = questionJson()
+      ..['extraits'] = <Object?>[]
+      ..['incertain'] = true
+      ..['synthese'] = 'Texte';
+    expect(() => ReponseQuestion.fromJson(vide), throwsA(isA<ApiException>()));
+    expect(() => ReponseQuestion.fromJson(questionJson()..['synthese'] = 3), throwsA(isA<ApiException>()));
+  });
+
   test('lecture : extraits exacts, niveaux, citations', () {
     final r = ReponseQuestion.fromJson(questionJson());
     expect(r.hybride, isTrue);

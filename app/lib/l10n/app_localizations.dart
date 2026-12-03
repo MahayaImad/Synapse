@@ -1492,6 +1492,24 @@ abstract class AppLocalizations {
   /// **'Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.'**
   String get questionKeywordsOnly;
 
+  /// Titre de la phrase de liaison rédigée par l'IA (Claude) au-dessus des extraits VIDAL.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synthèse — à vérifier dans les extraits'**
+  String get questionSummaryTitle;
+
+  /// No description provided for @questionSummaryBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rédigée par l\'IA d\'après les extraits ci-dessous, sans dose ni avis.'**
+  String get questionSummaryBy;
+
+  /// No description provided for @questionChosenByAi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Extraits choisis par l\'IA parmi les fiches : texte VIDAL exact, à interpréter par le pharmacien.'**
+  String get questionChosenByAi;
+
   /// No description provided for @questionNoFiche.
   ///
   /// In fr, this message translates to:

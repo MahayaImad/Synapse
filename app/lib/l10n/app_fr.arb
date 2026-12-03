@@ -617,6 +617,12 @@
   },
   "questionExact": "Texte VIDAL exact, à interpréter par le pharmacien.",
   "questionKeywordsOnly": "Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.",
+  "questionSummaryTitle": "Synthèse — à vérifier dans les extraits",
+  "@questionSummaryTitle": {
+    "description": "Titre de la phrase de liaison rédigée par l'IA (Claude) au-dessus des extraits VIDAL."
+  },
+  "questionSummaryBy": "Rédigée par l'IA d'après les extraits ci-dessous, sans dose ni avis.",
+  "questionChosenByAi": "Extraits choisis par l'IA parmi les fiches : texte VIDAL exact, à interpréter par le pharmacien.",
   "questionNoFiche": "Pas de fiche VIDAL pour : {marques}",
   "@questionNoFiche": {
     "placeholders": {

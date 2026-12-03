@@ -99,6 +99,22 @@ void main() {
     await golden(tester, find.byType(MaterialApp), 'question_reponse_light');
   });
 
+  testWidgets('choix par Claude : synthèse signalée comme IA et citée, extraits VIDAL exacts', (tester) async {
+    await open(tester, serveur: () => ok(question()
+      ..['selection'] = 'claude'
+      ..['synthese'] = 'La rubrique Interactions médicamenteuses d\'AMLOR répond à la question.'));
+    await ouvrir(tester);
+    await tester.tap(find.text('Grossesse et allaitement ?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Synthèse — à vérifier dans les extraits'), findsOneWidget);
+    expect(find.text('La rubrique Interactions médicamenteuses d\'AMLOR répond à la question.'), findsOneWidget);
+    expect(find.text('Rédigée par l\'IA d\'après les extraits ci-dessous, sans dose ni avis.'), findsOneWidget);
+    expect(find.text('© VIDAL, livraison 999 (Novembre 2026)'), findsNWidgets(2));   // synthèse et pied de page
+    expect(find.textContaining('Extraits choisis par l\'IA'), findsOneWidget);
+    expect(find.text('Risques et mécanismes : Risque fictif de somnolence.'), findsOneWidget);
+    await golden(tester, find.byType(MaterialApp), 'question_claude_light');
+  });
+
   testWidgets('question fréquente : recherche immédiate', (tester) async {
     await open(tester, serveur: () => ok(question()));
     await ouvrir(tester);

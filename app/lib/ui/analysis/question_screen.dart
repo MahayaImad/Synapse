@@ -230,8 +230,10 @@ class _Resultats extends StatelessWidget {
               style: theme.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w800)),
         ),
         const SizedBox(height: 2),
-        Text(l.questionExact, style: discret),
+        Text(r.parClaude ? l.questionChosenByAi : l.questionExact, style: discret),
         const SizedBox(height: 10),
+        if (r.synthese case final t?)
+          Padding(padding: const EdgeInsetsDirectional.only(bottom: 10), child: _Synthese(t, source: r.source)),
         for (final e in r.extraits) Padding(padding: const EdgeInsetsDirectional.only(bottom: 10), child: _CarteExtrait(e)),
       ],
       const SizedBox(height: 6),
@@ -243,6 +245,47 @@ class _Resultats extends StatelessWidget {
       const SizedBox(height: 4),
       Text(r.avertissement, style: discret.copyWith(fontWeight: FontWeight.w700)),
     ]);
+  }
+}
+
+/// Phrase de liaison rédigée par l'IA : présentée comme telle, citée (licence VIDAL), jamais à la place des extraits.
+class _Synthese extends StatelessWidget {
+  const _Synthese(this.texte, {required this.source});
+
+  final String texte;
+  final String source;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final s = theme.colorScheme;
+    final discret = theme.textTheme.bodySmall!.copyWith(color: s.onSurfaceVariant);
+    return Container(
+      decoration: BoxDecoration(
+        color: s.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: BorderDirectional(start: BorderSide(color: s.outline, width: 4)),
+      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          ExcludeSemantics(child: Icon(Icons.auto_awesome_outlined, size: 18, color: s.onSurfaceVariant)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(l.questionSummaryTitle, style: theme.textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w800)),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        Text(texte, style: theme.textTheme.bodyLarge, textDirection: TextDirection.ltr),   // toujours en français
+        const SizedBox(height: 6),
+        Text(l.questionSummaryBy, style: discret),
+        Text(source, style: discret, textDirection: TextDirection.ltr),
+      ]),
+    );
   }
 }
 

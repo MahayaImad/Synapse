@@ -76,7 +76,7 @@ class ApiClient {
     }
     if (q.length < 3 || q.length > 500) throw ArgumentError.value(q.length, 'question', 'de 3 à 500 caractères');
     return ReponseQuestion.fromJson(await _send('POST', '/v1/question',
-        body: {'produits': produits, 'question': q}, timeout: timeout * 2));
+        body: {'produits': produits, 'question': q}, timeout: timeout * 4)); // recherche + Claude (20 s au plus côté serveur)
   }
 
   Future<Object?> _send(String method, String path, {Object? body, bool withKey = true, Duration? timeout}) async {

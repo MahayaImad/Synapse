@@ -104,7 +104,10 @@ structurées ; aucun historique de conversation conservé sur le serveur.
    d'index approximatif), fusion par rang réciproque (RRF, k = 60), seuil cosinus 0.5 à calibrer. Repli plein texte si
    l'encodeur est absent. Un vecteur par couple (contexte, texte) distinct.
 3. App : onglet Effets indésirables et section Précautions et conseils de la fiche E, avec citation.
-4. Écran de question dans l'app, puis sélection par Claude derrière `SYNAPSE_LLM`.
+4. Fait : écran de question dans l'app ; sélection par Claude derrière `SYNAPSE_LLM=claude` (module
+   `vidal_claude`, sortie JSON par schéma, effort bas, repli serveur `fallbacks`, délai 20 s) : la réponse porte
+   `selection` (`claude` | `recherche`) et `synthese` (phrase de liaison filtrée ou `null`). Le titre de rubrique des
+   passages choisis est permis dans la liaison (indiquer où lire), pas les sous-titres (qui portent des niveaux).
 
 ## Hors périmètre
 

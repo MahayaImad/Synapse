@@ -68,6 +68,24 @@ tail -f ~/vecteurs.log
 Le seuil de similarité (`SYNAPSE_EMBEDDING_SEUIL`, défaut 0.5) se règle dans `api.env` après évaluation sur de
 vraies questions.
 
+### Sélection par Claude (facultative, désactivée par défaut)
+
+Avec `SYNAPSE_LLM=claude`, Claude reçoit la question et les passages trouvés (texte VIDAL), choisit ceux qui
+répondent et peut ajouter une phrase de liaison ; le serveur retire toute phrase qui contient un chiffre, une dose,
+une gravité ou un avis, et l'app n'affiche que le texte VIDAL exact des passages choisis. **Seuls la question et ces
+passages partent chez Anthropic** (aucun identifiant, aucune ordonnance). Panne, délai (20 s) ou réponse invalide :
+l'API renvoie les passages de la recherche, sans Claude. La clé reste sur le serveur (jamais dans l'app, git ou un
+chat). Les requêtes activent le repli automatique côté serveur d'Anthropic (`fallbacks`) si le modèle est surchargé.
+
+```bash
+grep -q '^ANTHROPIC_API_KEY=' ~/.config/synapse/api.env || { read -rs K && echo "ANTHROPIC_API_KEY=$K" >> ~/.config/synapse/api.env; unset K; }
+grep -q '^SYNAPSE_LLM=' ~/.config/synapse/api.env || echo "SYNAPSE_LLM=claude" >> ~/.config/synapse/api.env
+chmod 600 ~/.config/synapse/api.env && sudo systemctl restart synapse-api
+```
+
+`read -rs` attend la clé sans rien afficher : la coller puis Entrée. Pour désactiver : `SYNAPSE_LLM=off` dans
+`api.env`, puis redémarrer. Le modèle se change avec `SYNAPSE_LLM_MODELE` (défaut `claude-opus-5-5`).
+
 ## 3. Clé d'accès (hors git)
 
 ```bash
@@ -205,6 +223,8 @@ connexion ». Certificat : `sudo certbot certificates` (date d'expiration).
 | 502 Bad Gateway | Nginx marche, l'API est arrêtée : `sudo systemctl start synapse-api` |
 | `/v1/produits/…/vidal` répond 503 | `SYNAPSE_FICHES` absent du service : recopier `synapse-api.service`, `daemon-reload`, redémarrer |
 | `/v1/question` répond `"mode": "mots-clés"` | Ollama arrêté, `bge-m3` absent, ou vecteurs pas encore calculés |
+| Le service refuse de démarrer : « SYNAPSE_LLM=claude sans ANTHROPIC_API_KEY » | clé absente de `api.env` (voir Sélection par Claude) |
+| `/v1/question` répond `"selection": "recherche"` avec `SYNAPSE_LLM=claude` | clé invalide, crédit épuisé, Internet coupé ou délai de 20 s dépassé : `journalctl -u synapse-api` |
 | 429 Too Many Requests | limite de 10 requêtes/s atteinte (normal en rafale) |
 | L'app : « serveur injoignable » avec `http://…:8100` | l'app n'accepte le HTTP que vers 192.168.100.33 : utiliser `https://mahaya.ddns.me/synapse` |
 | L'app refuse l'adresse `https://mahaya.ddns.me/synapse` | APK antérieure au préfixe : installer la nouvelle APK |
