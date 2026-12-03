@@ -53,7 +53,7 @@ void main() {
         return http.Response('?', 404);
       });
 
-  List<String> leftovers() => dir.listSync().map((e) => e.path.split('/').last).where((n) => n != 'nomenclature.sqlite').toList();
+  List<String> leftovers() => dir.listSync().map((e) => e.path.split('/').last).where((n) => n != 'nomenclature.sqlite' && n != 'embarquee.publication').toList();
 
   test('URL vide → désactivé', () async {
     final r = await service(server(), u: '').check();
