@@ -6,6 +6,24 @@ export 'gravite.dart';
 /// Résultat de POST /v1/analyse. Lecture stricte : un élément mal formé rend toute la réponse invalide,
 /// pour qu'aucune alerte ne soit jamais ignorée en silence.
 
+/// Niveau affiché et filtrable : les quatre gravités VIDAL, plus « incertain » pour un code inconnu.
+enum Niveau {
+  ci,
+  ad,
+  pe,
+  apc,
+  incertain;
+
+  /// Null pour « incertain ».
+  Gravite? get gravite => switch (this) {
+        ci => Gravite.ci,
+        ad => Gravite.ad,
+        pe => Gravite.pe,
+        apc => Gravite.apc,
+        incertain => null,
+      };
+}
+
 class ProduitRef {
   const ProduitRef(this.id, this.marque);
 
@@ -34,6 +52,17 @@ class Alerte {
 
   /// Null : code inconnu, affiché « incertain » avec [libelle].
   Gravite? get gravite => graviteDe(code);
+
+  Niveau get niveau => switch (gravite) {
+        Gravite.ci => Niveau.ci,
+        Gravite.ad => Niveau.ad,
+        Gravite.pe => Niveau.pe,
+        Gravite.apc => Niveau.apc,
+        null => Niveau.incertain,
+      };
+
+  /// Identifie l'alerte d'une analyse à l'autre (case « J'ai pris en compte »).
+  String get cle => [produitA.id, produitB.id, code, libelle, risque, conduite].join('\u0000');
 }
 
 /// Pourquoi un produit n'a pas pu être vérifié.
@@ -85,6 +114,8 @@ class ResultatAnalyse {
 
   /// Tous les produits ont été vérifiés et aucune correspondance n'est à confirmer.
   bool get complet => nonVerifiables.isEmpty && inconnus.isEmpty && !alertes.any((a) => a.liaisonAVerifier);
+
+  int compte(Niveau n) => alertes.where((a) => a.niveau == n).length;
 
   /// Seul cas où « Aucune interaction trouvée » peut s'afficher.
   bool get aucuneInteraction => alertes.isEmpty && complet;

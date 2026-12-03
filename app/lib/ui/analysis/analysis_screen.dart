@@ -6,11 +6,11 @@ import '../../data/ordonnance.dart';
 import '../../data/product.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
-import '../api_messages.dart';
 import '../format.dart';
 import '../product/product_screen.dart';
 import '../search/search_screen.dart';
 import '../theme.dart';
+import 'interactions_tab.dart';
 
 /// Onglet Analyse : ordonnance en cours (écrans 1 et 2), interactions, effets indésirables.
 class AnalysisScreen extends StatefulWidget {
@@ -23,8 +23,12 @@ class AnalysisScreen extends StatefulWidget {
 class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProviderStateMixin {
   late final _tabs = TabController(length: 3, vsync: this);
 
+  /// Niveau affiché seul dans la synthèse et le détail (en mémoire).
+  final _filtre = ValueNotifier<Niveau?>(null);
+
   @override
   void dispose() {
+    _filtre.dispose();
     _tabs.dispose();
     super.dispose();
   }
@@ -82,7 +86,10 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
           Expanded(
             child: TabBarView(controller: _tabs, children: [
               _OrdonnanceTab(o, onVoirInteractions: () => _tabs.animateTo(1)),
-              _InteractionsTab(o),
+              InteractionsTab(o,
+                  filtre: _filtre,
+                  onAjouter: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => const SearchScreen(addMode: true)))),
               _Bientot(icon: Icons.healing_outlined, message: l.effetsSoon),
             ]),
           ),
@@ -438,47 +445,11 @@ class _BoutonPhoto extends StatelessWidget {
   }
 }
 
-class _InteractionsTab extends StatelessWidget {
-  const _InteractionsTab(this.o);
-
-  final Ordonnance o;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return switch (o.analyse) {
-      AnalyseInactive() => _Bientot(icon: Icons.description_outlined, message: l.ordonnanceEmptyText, titre: false),
-      AnalyseEnCours() => Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 16),
-            Text(l.analysisRunning, style: theme.textTheme.bodyLarge),
-          ]),
-        ),
-      AnalyseEchec(:final echec) => Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsetsDirectional.all(32),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.cloud_off_outlined, size: 48, color: theme.colorScheme.error),
-              const SizedBox(height: 12),
-              Text(apiFailureMessage(l, echec), textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
-              const SizedBox(height: 16),
-              FilledButton.icon(onPressed: o.reanalyser, icon: const Icon(Icons.refresh), label: Text(l.retry)),
-            ]),
-          ),
-        ),
-      AnalyseTerminee() => _Bientot(icon: Icons.hub_outlined, message: l.interactionsDetailSoon),
-    };
-  }
-}
-
 class _Bientot extends StatelessWidget {
-  const _Bientot({required this.icon, required this.message, this.titre = true});
+  const _Bientot({required this.icon, required this.message});
 
   final IconData icon;
   final String message;
-  final bool titre;
 
   @override
   Widget build(BuildContext context) {
@@ -496,10 +467,8 @@ class _Bientot extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          if (titre) ...[
-            Text(l.comingSoon, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-          ],
+          Text(l.comingSoon, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 8),
           Text(message,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge!.copyWith(color: theme.colorScheme.onSurfaceVariant)),

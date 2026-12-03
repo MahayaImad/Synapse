@@ -227,7 +227,6 @@
   },
   "inconnuServeur": "Non vérifié · inconnu du serveur",
   "analysisRunning": "Analyse en cours…",
-  "interactionsDetailSoon": "Le détail des interactions arrive dans une prochaine version.",
   "effetsSoon": "Les effets indésirables des médicaments seront affichés dans une prochaine version.",
   "addProduct": "Ajouter {marque}",
   "@addProduct": {
@@ -322,5 +321,211 @@
         "type": "String"
       }
     }
-  }
+  },
+  "niveauCi": "Contre-indication",
+  "niveauAd": "Association déconseillée",
+  "niveauPe": "Précaution d'emploi",
+  "niveauApc": "À prendre en compte",
+  "niveauIncertain": "Incertain",
+  "niveauAdCourt": "Déconseillée",
+  "groupeCi": "Contre-indications ({n})",
+  "@groupeCi": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupeAd": "Associations déconseillées ({n})",
+  "@groupeAd": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupePe": "Précautions d'emploi ({n})",
+  "@groupePe": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupeApc": "À prendre en compte ({n})",
+  "@groupeApc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupeIncertain": "Incertain ({n})",
+  "@groupeIncertain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "filtrerGravite": "Filtrer par gravité",
+  "filtreAide": "Touchez un niveau pour n'afficher que celui-ci (niveaux à 0 grisés).",
+  "niveauCompte": "{niveau} : {n}",
+  "@niveauCompte": {
+    "placeholders": {
+      "niveau": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ciBandeau": "{n, plural, =1{1 contre-indication} other{{n} contre-indications}}",
+  "@ciBandeau": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ciATraiter": "{couple} — à traiter avant la délivrance",
+  "@ciATraiter": {
+    "placeholders": {
+      "couple": {
+        "type": "String"
+      }
+    }
+  },
+  "ciAutres": "{couple} et {n, plural, =1{1 autre} other{{n} autres}} — à traiter avant la délivrance",
+  "@ciAutres": {
+    "placeholders": {
+      "couple": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "couple": "{a} × {b}",
+  "@couple": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "voirDetail": "{n, plural, =1{Voir le détail de 1 alerte} other{Voir le détail des {n} alertes}}",
+  "@voirDetail": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "diagrammeLegende": "Couleur = niveau le plus grave du couple · touchez le diagramme pour le détail",
+  "diagrammeVide": "Aucune alerte de ce niveau.",
+  "diagrammeSemantique": "Diagramme : {description}",
+  "@diagrammeSemantique": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "diagrammePaire": "{a} et {b} : {niveaux}",
+  "@diagrammePaire": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "niveaux": {
+        "type": "String"
+      }
+    }
+  },
+  "nonVerifiableCourt": "non vérifiable",
+  "listeAuLieuDiagramme": "{n} médicaments : liste à la place du diagramme (au-delà de 8, le cercle devient illisible).",
+  "@listeAuLieuDiagramme": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "aucuneInteraction": "Aucune interaction trouvée",
+  "aucuneInteractionTexte": "Aucune interaction n'a été trouvée entre les médicaments de l'ordonnance.",
+  "aucuneInteractionVerifies": "Aucune interaction trouvée entre les médicaments vérifiés",
+  "absenceAlerte": "L'absence d'alerte ne veut pas dire absence d'interaction.",
+  "noteAucune": "interactions non vérifiables (absent de VIDAL).",
+  "notePartielle": "vérifié en partie ({manquants} absent de VIDAL).",
+  "@notePartielle": {
+    "placeholders": {
+      "manquants": {
+        "type": "String"
+      }
+    }
+  },
+  "noteLiaison": "interactions non vérifiées (correspondance à vérifier).",
+  "noteAutre": "interactions non vérifiables ({raison}).",
+  "@noteAutre": {
+    "placeholders": {
+      "raison": {
+        "type": "String"
+      }
+    }
+  },
+  "noteInconnu": "non vérifié (inconnu du serveur).",
+  "interactionsVideTitre": "Pas encore d'interactions à vérifier",
+  "interactionsVideTexte": "Ajoutez au moins deux médicaments à l'ordonnance pour vérifier leurs interactions.",
+  "photoBientot": "Photo d'ordonnance · bientôt",
+  "alertesTitre": "{n, plural, =1{1 alerte} other{{n} alertes}}",
+  "@alertesTitre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "niveauxAffiches": "Niveaux affichés :",
+  "tousModifier": "Tous · modifier",
+  "niveauModifier": "{niveau} · modifier",
+  "@niveauModifier": {
+    "placeholders": {
+      "niveau": {
+        "type": "String"
+      }
+    }
+  },
+  "risque": "Risque",
+  "conduite": "Conduite à tenir",
+  "lireSuite": "Lire la suite",
+  "reduire": "Réduire",
+  "prisEnCompte": "J'ai pris en compte",
+  "liaisonAVerifier": "Correspondance du produit à vérifier",
+  "nonVerifies": "Non vérifiés ({n})",
+  "@nonVerifies": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ficheDe": "Fiche de {marque}",
+  "@ficheDe": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "analyseIndisponible": "L'analyse a changé : revenez à la synthèse.",
+  "verifieEnPartieCourt": "vérifié en partie"
 }

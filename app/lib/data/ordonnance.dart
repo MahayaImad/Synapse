@@ -55,7 +55,20 @@ class Ordonnance extends ChangeNotifier {
   int _demande = 0;
   bool _ferme = false;
 
+  final _prisEnCompte = <String>{};
+
   List<Product> get produits => List.unmodifiable(_produits);
+
+  /// Alertes cochées « J'ai pris en compte » (clés [Alerte.cle]) ; en mémoire, effacées par « vider ».
+  Set<String> get prisEnCompte => Set.unmodifiable(_prisEnCompte);
+
+  bool estPrisEnCompte(Alerte a) => _prisEnCompte.contains(a.cle);
+
+  void basculerPrisEnCompte(Alerte a) {
+    if (!_prisEnCompte.remove(a.cle)) _prisEnCompte.add(a.cle);
+    notifyListeners();
+  }
+
   EtatAnalyse get analyse => _analyse;
 
   bool contient(String id) => _produits.any((p) => p.id == id);
@@ -85,6 +98,7 @@ class Ordonnance extends ChangeNotifier {
   void vider() {
     if (_produits.isEmpty) return;
     _produits.clear();
+    _prisEnCompte.clear();
     _changement();
   }
 

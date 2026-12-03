@@ -439,10 +439,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get analysisRunning => 'Analyse en cours…';
 
   @override
-  String get interactionsDetailSoon =>
-      'Le détail des interactions arrive dans une prochaine version.';
-
-  @override
   String get effetsSoon =>
       'Les effets indésirables des médicaments seront affichés dans une prochaine version.';
 
@@ -524,4 +520,229 @@ class AppLocalizationsFr extends AppLocalizations {
   String codeDciLabel(String code) {
     return 'code DCI $code';
   }
+
+  @override
+  String get niveauCi => 'Contre-indication';
+
+  @override
+  String get niveauAd => 'Association déconseillée';
+
+  @override
+  String get niveauPe => 'Précaution d\'emploi';
+
+  @override
+  String get niveauApc => 'À prendre en compte';
+
+  @override
+  String get niveauIncertain => 'Incertain';
+
+  @override
+  String get niveauAdCourt => 'Déconseillée';
+
+  @override
+  String groupeCi(int n) {
+    return 'Contre-indications ($n)';
+  }
+
+  @override
+  String groupeAd(int n) {
+    return 'Associations déconseillées ($n)';
+  }
+
+  @override
+  String groupePe(int n) {
+    return 'Précautions d\'emploi ($n)';
+  }
+
+  @override
+  String groupeApc(int n) {
+    return 'À prendre en compte ($n)';
+  }
+
+  @override
+  String groupeIncertain(int n) {
+    return 'Incertain ($n)';
+  }
+
+  @override
+  String get filtrerGravite => 'Filtrer par gravité';
+
+  @override
+  String get filtreAide =>
+      'Touchez un niveau pour n\'afficher que celui-ci (niveaux à 0 grisés).';
+
+  @override
+  String niveauCompte(String niveau, int n) {
+    return '$niveau : $n';
+  }
+
+  @override
+  String ciBandeau(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n contre-indications',
+      one: '1 contre-indication',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ciATraiter(String couple) {
+    return '$couple — à traiter avant la délivrance';
+  }
+
+  @override
+  String ciAutres(String couple, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n autres',
+      one: '1 autre',
+    );
+    return '$couple et $_temp0 — à traiter avant la délivrance';
+  }
+
+  @override
+  String couple(String a, String b) {
+    return '$a × $b';
+  }
+
+  @override
+  String voirDetail(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Voir le détail des $n alertes',
+      one: 'Voir le détail de 1 alerte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diagrammeLegende =>
+      'Couleur = niveau le plus grave du couple · touchez le diagramme pour le détail';
+
+  @override
+  String get diagrammeVide => 'Aucune alerte de ce niveau.';
+
+  @override
+  String diagrammeSemantique(String description) {
+    return 'Diagramme : $description';
+  }
+
+  @override
+  String diagrammePaire(String a, String b, String niveaux) {
+    return '$a et $b : $niveaux';
+  }
+
+  @override
+  String get nonVerifiableCourt => 'non vérifiable';
+
+  @override
+  String listeAuLieuDiagramme(int n) {
+    return '$n médicaments : liste à la place du diagramme (au-delà de 8, le cercle devient illisible).';
+  }
+
+  @override
+  String get aucuneInteraction => 'Aucune interaction trouvée';
+
+  @override
+  String get aucuneInteractionTexte =>
+      'Aucune interaction n\'a été trouvée entre les médicaments de l\'ordonnance.';
+
+  @override
+  String get aucuneInteractionVerifies =>
+      'Aucune interaction trouvée entre les médicaments vérifiés';
+
+  @override
+  String get absenceAlerte =>
+      'L\'absence d\'alerte ne veut pas dire absence d\'interaction.';
+
+  @override
+  String get noteAucune => 'interactions non vérifiables (absent de VIDAL).';
+
+  @override
+  String notePartielle(String manquants) {
+    return 'vérifié en partie ($manquants absent de VIDAL).';
+  }
+
+  @override
+  String get noteLiaison =>
+      'interactions non vérifiées (correspondance à vérifier).';
+
+  @override
+  String noteAutre(String raison) {
+    return 'interactions non vérifiables ($raison).';
+  }
+
+  @override
+  String get noteInconnu => 'non vérifié (inconnu du serveur).';
+
+  @override
+  String get interactionsVideTitre => 'Pas encore d\'interactions à vérifier';
+
+  @override
+  String get interactionsVideTexte =>
+      'Ajoutez au moins deux médicaments à l\'ordonnance pour vérifier leurs interactions.';
+
+  @override
+  String get photoBientot => 'Photo d\'ordonnance · bientôt';
+
+  @override
+  String alertesTitre(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n alertes',
+      one: '1 alerte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get niveauxAffiches => 'Niveaux affichés :';
+
+  @override
+  String get tousModifier => 'Tous · modifier';
+
+  @override
+  String niveauModifier(String niveau) {
+    return '$niveau · modifier';
+  }
+
+  @override
+  String get risque => 'Risque';
+
+  @override
+  String get conduite => 'Conduite à tenir';
+
+  @override
+  String get lireSuite => 'Lire la suite';
+
+  @override
+  String get reduire => 'Réduire';
+
+  @override
+  String get prisEnCompte => 'J\'ai pris en compte';
+
+  @override
+  String get liaisonAVerifier => 'Correspondance du produit à vérifier';
+
+  @override
+  String nonVerifies(int n) {
+    return 'Non vérifiés ($n)';
+  }
+
+  @override
+  String ficheDe(String marque) {
+    return 'Fiche de $marque';
+  }
+
+  @override
+  String get analyseIndisponible =>
+      'L\'analyse a changé : revenez à la synthèse.';
+
+  @override
+  String get verifieEnPartieCourt => 'vérifié en partie';
 }

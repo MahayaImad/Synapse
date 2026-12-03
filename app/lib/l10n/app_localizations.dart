@@ -832,12 +832,6 @@ abstract class AppLocalizations {
   /// **'Analyse en cours…'**
   String get analysisRunning;
 
-  /// No description provided for @interactionsDetailSoon.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le détail des interactions arrive dans une prochaine version.'**
-  String get interactionsDetailSoon;
-
   /// No description provided for @effetsSoon.
   ///
   /// In fr, this message translates to:
@@ -945,6 +939,312 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'code DCI {code}'**
   String codeDciLabel(String code);
+
+  /// No description provided for @niveauCi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contre-indication'**
+  String get niveauCi;
+
+  /// No description provided for @niveauAd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Association déconseillée'**
+  String get niveauAd;
+
+  /// No description provided for @niveauPe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précaution d\'emploi'**
+  String get niveauPe;
+
+  /// No description provided for @niveauApc.
+  ///
+  /// In fr, this message translates to:
+  /// **'À prendre en compte'**
+  String get niveauApc;
+
+  /// No description provided for @niveauIncertain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Incertain'**
+  String get niveauIncertain;
+
+  /// No description provided for @niveauAdCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déconseillée'**
+  String get niveauAdCourt;
+
+  /// No description provided for @groupeCi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contre-indications ({n})'**
+  String groupeCi(int n);
+
+  /// No description provided for @groupeAd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Associations déconseillées ({n})'**
+  String groupeAd(int n);
+
+  /// No description provided for @groupePe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précautions d\'emploi ({n})'**
+  String groupePe(int n);
+
+  /// No description provided for @groupeApc.
+  ///
+  /// In fr, this message translates to:
+  /// **'À prendre en compte ({n})'**
+  String groupeApc(int n);
+
+  /// No description provided for @groupeIncertain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Incertain ({n})'**
+  String groupeIncertain(int n);
+
+  /// No description provided for @filtrerGravite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtrer par gravité'**
+  String get filtrerGravite;
+
+  /// No description provided for @filtreAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez un niveau pour n\'afficher que celui-ci (niveaux à 0 grisés).'**
+  String get filtreAide;
+
+  /// No description provided for @niveauCompte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{niveau} : {n}'**
+  String niveauCompte(String niveau, int n);
+
+  /// No description provided for @ciBandeau.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 contre-indication} other{{n} contre-indications}}'**
+  String ciBandeau(int n);
+
+  /// No description provided for @ciATraiter.
+  ///
+  /// In fr, this message translates to:
+  /// **'{couple} — à traiter avant la délivrance'**
+  String ciATraiter(String couple);
+
+  /// No description provided for @ciAutres.
+  ///
+  /// In fr, this message translates to:
+  /// **'{couple} et {n, plural, =1{1 autre} other{{n} autres}} — à traiter avant la délivrance'**
+  String ciAutres(String couple, int n);
+
+  /// No description provided for @couple.
+  ///
+  /// In fr, this message translates to:
+  /// **'{a} × {b}'**
+  String couple(String a, String b);
+
+  /// No description provided for @voirDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{Voir le détail de 1 alerte} other{Voir le détail des {n} alertes}}'**
+  String voirDetail(int n);
+
+  /// No description provided for @diagrammeLegende.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur = niveau le plus grave du couple · touchez le diagramme pour le détail'**
+  String get diagrammeLegende;
+
+  /// No description provided for @diagrammeVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune alerte de ce niveau.'**
+  String get diagrammeVide;
+
+  /// No description provided for @diagrammeSemantique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Diagramme : {description}'**
+  String diagrammeSemantique(String description);
+
+  /// No description provided for @diagrammePaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'{a} et {b} : {niveaux}'**
+  String diagrammePaire(String a, String b, String niveaux);
+
+  /// No description provided for @nonVerifiableCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'non vérifiable'**
+  String get nonVerifiableCourt;
+
+  /// No description provided for @listeAuLieuDiagramme.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} médicaments : liste à la place du diagramme (au-delà de 8, le cercle devient illisible).'**
+  String listeAuLieuDiagramme(int n);
+
+  /// No description provided for @aucuneInteraction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune interaction trouvée'**
+  String get aucuneInteraction;
+
+  /// No description provided for @aucuneInteractionTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune interaction n\'a été trouvée entre les médicaments de l\'ordonnance.'**
+  String get aucuneInteractionTexte;
+
+  /// No description provided for @aucuneInteractionVerifies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune interaction trouvée entre les médicaments vérifiés'**
+  String get aucuneInteractionVerifies;
+
+  /// No description provided for @absenceAlerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'absence d\'alerte ne veut pas dire absence d\'interaction.'**
+  String get absenceAlerte;
+
+  /// No description provided for @noteAucune.
+  ///
+  /// In fr, this message translates to:
+  /// **'interactions non vérifiables (absent de VIDAL).'**
+  String get noteAucune;
+
+  /// No description provided for @notePartielle.
+  ///
+  /// In fr, this message translates to:
+  /// **'vérifié en partie ({manquants} absent de VIDAL).'**
+  String notePartielle(String manquants);
+
+  /// No description provided for @noteLiaison.
+  ///
+  /// In fr, this message translates to:
+  /// **'interactions non vérifiées (correspondance à vérifier).'**
+  String get noteLiaison;
+
+  /// No description provided for @noteAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'interactions non vérifiables ({raison}).'**
+  String noteAutre(String raison);
+
+  /// No description provided for @noteInconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'non vérifié (inconnu du serveur).'**
+  String get noteInconnu;
+
+  /// No description provided for @interactionsVideTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore d\'interactions à vérifier'**
+  String get interactionsVideTitre;
+
+  /// No description provided for @interactionsVideTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez au moins deux médicaments à l\'ordonnance pour vérifier leurs interactions.'**
+  String get interactionsVideTexte;
+
+  /// No description provided for @photoBientot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo d\'ordonnance · bientôt'**
+  String get photoBientot;
+
+  /// No description provided for @alertesTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 alerte} other{{n} alertes}}'**
+  String alertesTitre(int n);
+
+  /// No description provided for @niveauxAffiches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Niveaux affichés :'**
+  String get niveauxAffiches;
+
+  /// No description provided for @tousModifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous · modifier'**
+  String get tousModifier;
+
+  /// No description provided for @niveauModifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'{niveau} · modifier'**
+  String niveauModifier(String niveau);
+
+  /// No description provided for @risque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Risque'**
+  String get risque;
+
+  /// No description provided for @conduite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conduite à tenir'**
+  String get conduite;
+
+  /// No description provided for @lireSuite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire la suite'**
+  String get lireSuite;
+
+  /// No description provided for @reduire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire'**
+  String get reduire;
+
+  /// No description provided for @prisEnCompte.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai pris en compte'**
+  String get prisEnCompte;
+
+  /// No description provided for @liaisonAVerifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Correspondance du produit à vérifier'**
+  String get liaisonAVerifier;
+
+  /// No description provided for @nonVerifies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non vérifiés ({n})'**
+  String nonVerifies(int n);
+
+  /// No description provided for @ficheDe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche de {marque}'**
+  String ficheDe(String marque);
+
+  /// No description provided for @analyseIndisponible.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'analyse a changé : revenez à la synthèse.'**
+  String get analyseIndisponible;
+
+  /// No description provided for @verifieEnPartieCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'vérifié en partie'**
+  String get verifieEnPartieCourt;
 }
 
 class _AppLocalizationsDelegate
