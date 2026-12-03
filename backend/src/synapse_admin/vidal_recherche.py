@@ -8,6 +8,7 @@ produit aucun texte ; si l'encodeur est absent ou en panne, la recherche continu
 from __future__ import annotations
 
 import json
+import math
 import re
 import sqlite3
 import unicodedata
@@ -130,6 +131,32 @@ def requete_fts(question: str) -> str | None:
     return " OR ".join(f'"{m}"*' for m in dict.fromkeys(mots)) or None
 
 
+def _termes(question: str) -> list[str]:
+    return list(dict.fromkeys(m for m in re.findall(r"\w+", _sans_accents(question)) if len(m) >= 3 and m not in _VIDES))
+
+
+def _bm25(lignes: dict[int, tuple], question: str, profondeur: int, k1: float = 1.2, b: float = 0.75) -> list[int]:
+    """BM25 sur les seuls passages des fiches de l'ordonnance (quelques centaines) : rapide même serveur chargé.
+    Un mot de la question trouve aussi les mots qui commencent par lui (« créat » → « créatinine ») ;
+    contexte et texte comptent ; accents ignorés."""
+    termes = _termes(question)
+    if not termes or not lignes:
+        return []
+    docs = {pid: re.findall(r"\w+", _sans_accents(f"{r[3]} {r[4]}")) for pid, r in lignes.items()}
+    moyenne = sum(map(len, docs.values())) / len(docs) or 1
+    tf = {pid: {t: sum(1 for m in mots if m.startswith(t)) for t in termes} for pid, mots in docs.items()}
+    n = len(docs)
+    df = {t: sum(1 for d in tf.values() if d[t]) for t in termes}
+    idf = {t: math.log(1 + (n - df[t] + 0.5) / (df[t] + 0.5)) for t in termes}
+    scores = {}
+    for pid, f in tf.items():
+        long_ = len(docs[pid])
+        s = sum(idf[t] * f[t] * (k1 + 1) / (f[t] + k1 * (1 - b + b * long_ / moyenne)) for t in termes if f[t])
+        if s > 0:
+            scores[pid] = s
+    return sorted(scores, key=lambda pid: (-scores[pid], pid))[:profondeur]
+
+
 def _rrf(*classements: list[int], k: int = 60) -> dict[int, float]:
     score: dict[int, float] = {}
     for cl in classements:
@@ -149,12 +176,7 @@ def rechercher(fiches: Path, groupes: list[int], question: str, encodeur: Encode
     try:
         lignes = {r[0]: r for r in c.execute(
             f"SELECT id, groupe, rubrique, contexte, texte, niveau FROM passage WHERE groupe IN ({marques})", groupes)}
-        mots: list[int] = []
-        q = requete_fts(question)
-        if q:
-            mots = [r[0] for r in c.execute(
-                f"SELECT rowid FROM passage_fts WHERE passage_fts MATCH ? AND groupe IN ({marques}) "
-                f"ORDER BY bm25(passage_fts) LIMIT ?", (q, *groupes, profondeur))]
+        mots = _bm25(lignes, question, profondeur)
         sens: list[int] = []
         hybride = False
         meta = dict(c.execute("SELECT cle, valeur FROM meta"))

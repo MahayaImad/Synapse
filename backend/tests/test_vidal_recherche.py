@@ -183,3 +183,19 @@ def test_cli_vecteurs_ollama_absent(fiches):
     from synapse_admin.cli import app
     r = CliRunner().invoke(app, ["vidal", "vecteurs", "--fiches", str(fiches), "--url", "http://127.0.0.1:9"])
     assert r.exit_code == 1 and "ollama pull bge-m3" in r.output
+
+
+def test_mots_cles_sans_index_global(fiches):
+    # La recherche ne parcourt que les passages des fiches de l'ordonnance, jamais l'index de toutes les fiches
+    c = sqlite3.connect(fiches)
+    c.execute("DROP TABLE passage_fts")
+    c.commit()
+    c.close()
+    r = rechercher(fiches, [6], "clairance de la creatinine ?", None)
+    assert r.passages[0].texte.startswith("Insuffisance rénale sévère")
+
+
+def test_mots_cles_prefixe_et_classement(fiches):
+    textes = [p.texte for p in rechercher(fiches, [6], "somnol créat", None).passages]
+    assert set(textes) == {"Risques et mécanismes : Risque fictif de somnolence.",
+                           "Insuffisance rénale sévère : clairance de la créatinine < 30 ml/min"}

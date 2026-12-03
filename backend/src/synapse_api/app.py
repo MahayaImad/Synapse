@@ -75,7 +75,8 @@ def _lecture(path) -> sqlite3.Connection:
 
 def creer_app(config: Config, encodeur: Encodeur | None = None) -> FastAPI:
     if encodeur is None and config.embedding_url:
-        encodeur = EncodeurOllama(config.embedding_url, config.embedding_modele, delai=10)
+        # Question : 3 s au plus pour le sens (Ollama occupé, par ex. pendant le calcul des vecteurs), puis mots-clés seuls
+        encodeur = EncodeurOllama(config.embedding_url, config.embedding_modele, delai=3)
     app = FastAPI(title="API Synapse", version="1", docs_url="/v1/docs", openapi_url="/v1/openapi.json")
 
     def cle(x_cle_api: str | None = Header(default=None)) -> None:
