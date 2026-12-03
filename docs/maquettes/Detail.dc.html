@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Détail des interactions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#355872}a:hover{color:#284459}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F7F8F0; font-family: Nunito, system-ui, sans-serif; color: #17293A;">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 14px 12px; background: #355872;">
+    <a href="Interactions.dc.html" aria-label="Retour à la synthèse" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="margin: 0; flex-grow: 1; text-align: center; font-size: 20px; font-weight: 800; color: #FFFFFF;">3 alertes</h1>
+    <div style="width: 44px;"></div>
+  </header>
+  <main style="flex-grow: 1; overflow: hidden; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="font-size: 13px; color: #4A5A68;">Niveaux affichés :</span>
+      <a href="Interactions.dc.html" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: #E3EEF6; color: #284459; text-decoration: none; font-size: 13px; font-weight: 800;">Tous · modifier</a>
+    </div>
+    <sc-for list="{{ groupes }}" as="g" hint-placeholder-count="2">
+      <section style="display: flex; flex-direction: column; gap: 8px;">
+        <h2 style="{{ g.titreStyle }}">{{ g.titre }}</h2>
+        <sc-for list="{{ g.alertes }}" as="a" hint-placeholder-count="1">
+          <article style="background: #FFFFFF; border-radius: 16px; box-shadow: 0 1px 3px rgba(53,88,114,0.12); overflow: hidden;">
+            <div style="{{ a.bandeau }}">
+              <span style="{{ a.pastille }}">{{ a.code }}</span>
+              <span style="font-size: 16px; font-weight: 800;"><a href="FicheAnalyse.dc.html" style="color: inherit;">{{ a.produitA }}</a> × <a href="FicheAnalyse.dc.html" style="color: inherit;">{{ a.produitB }}</a></span>
+            </div>
+            <div style="padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 5px;">
+              <p style="margin: 0; font-size: 12px; color: #355872; font-weight: 700;">{{ a.classes }}</p>
+              <p style="margin: 0; font-size: 14px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;"><strong>Risque</strong> · {{ a.risque }} <sc-if value="{{ a.aConduite }}" hint-placeholder-val="{{ true }}"><strong>Conduite à tenir</strong> · {{ a.conduite }}</sc-if></p>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <button style="height: 36px; padding: 0; border: 0; background: transparent; color: #355872; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;">Lire la suite</button>
+                <label style="display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 13px; font-weight: 700; color: #2C3E4E; cursor: pointer;">
+                  <input type="checkbox" checked="{{ a.vu }}" style="width: 20px; height: 20px; accent-color: #00A896; margin: 0;">J'ai pris en compte
+                </label>
+              </div>
+            </div>
+          </article>
+        </sc-for>
+      </section>
+    </sc-for>
+  </main>
+  <footer style="flex-shrink: 0; padding: 8px 16px 10px; background: #FFFFFF; border-top: 1px solid #DCE6EC;">
+    <p style="margin: 0; text-align: center; font-size: 11px; line-height: 1.45; color: #4A5A68;">VIDAL novembre 2026 (livraison 261120101) · nomenclature août 2026 · la décision reste au pharmacien</p>
+  </footer>
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 8px 12px; background: #355872; flex-shrink: 0;">
+    <a href="Accueil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"></path><path d="M10 20v-5h4v5"></path></svg>Accueil
+    </a>
+    <a href="Ajout.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Recherche
+    </a>
+    <a href="Ordonnance.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; background: #9CD5FF; color: #17293A; text-decoration: none; font-size: 12px; font-weight: 800;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#17293A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>Analyse
+    </a>
+    <a href="Accueil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>À propos
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const niveaux = {
+PE: { libelle: 'Précaution d\u2019emploi', titre: 'Précautions d\u2019emploi', fond: '#FCEFD2', texte: '#6E4700', pastille: '#8A5A00' },
+APC: { libelle: 'À prendre en compte', titre: 'À prendre en compte', fond: '#ECEDEE', texte: '#3C4043', pastille: '#5F6368' }
+};
+const alerte = (code, produitA, produitB, classes, risque, conduite, vu) => {
+const n = niveaux[code];
+return {
+code, produitA, produitB, classes, risque, conduite, aConduite: !!conduite, vu,
+bandeau: 'display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: ' + n.fond + '; color: ' + n.texte + ';',
+pastille: 'min-width: 34px; height: 26px; padding: 0 6px; box-sizing: border-box; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: ' + n.pastille + '; color: #FFFFFF;'
+};
+};
+const groupe = (code, alertes) => ({
+titre: niveaux[code].titre + ' (' + alertes.length + ')', alertes,
+titreStyle: 'margin: 4px 0 0; font-size: 15px; font-weight: 800; color: ' + niveaux[code].texte + ';'
+});
+return { groupes: [
+groupe('PE', [
+alerte('PE', 'LOMAC', 'PLAVIX', 'Oméprazole / Clopidogrel',
+'Diminution des concentrations plasmatiques du métabolite actif du clopidogrel par inhibition de son métabolisme hépatique, avec un risque de moindre efficacité.',
+'Envisager une alternative thérapeutique : un autre IPP ou un autre antisécrétoire gastrique moins ou non interactif.', true),
+alerte('PE', 'ALDACTONE', 'TRIATEC', 'Spironolactone / Inhibiteurs de l\u2019enzyme de conversion',
+'Avec la spironolactone de 12,5 à 50 mg par jour et des doses faibles d\u2019IEC, dans l\u2019insuffisance cardiaque : risque d\u2019hyperkaliémie potentiellement létale.',
+'Vérifier l\u2019absence d\u2019hyperkaliémie et d\u2019insuffisance rénale, puis surveiller kaliémie et fonction rénale.', false)
+]),
+groupe('APC', [
+alerte('APC', 'ALDACTONE', 'TRIATEC', 'Hyperkaliémiants',
+'Risque majoré d\u2019hyperkaliémie potentiellement fatale par addition des effets, plus prononcé chez le sujet âgé et l\u2019insuffisant rénal.', '', false)
+])
+] };
+}
+}
+</script>
+</body>
+</html>

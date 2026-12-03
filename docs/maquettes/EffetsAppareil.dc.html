@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Effets d'un appareil — Effets indésirables</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#355872}a:hover{color:#284459}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F7F8F0; font-family: Nunito, system-ui, sans-serif; color: #17293A;">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 14px 12px; background: #355872;">
+    <a href="Accueil.dc.html" aria-label="Retour" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="margin: 0; flex-grow: 1; text-align: center; font-size: 20px; font-weight: 800; color: #FFFFFF;">Analyse</h1>
+    <div style="width: 44px;"></div>
+  </header>
+  <nav style="display: flex; background: #FFFFFF; border-bottom: 1px solid #DCE6EC;">
+    <a href="Ordonnance.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 56px; padding: 0 4px; text-align: center; line-height: 1.15; text-decoration: none; font-weight: 700; font-size: 14px; color: #56677A; border-bottom: 3px solid transparent;">Ordonnance</a>
+    <a href="Interactions.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 56px; padding: 0 4px; text-align: center; line-height: 1.15; text-decoration: none; font-weight: 700; font-size: 14px; color: #56677A; border-bottom: 3px solid transparent;">Interactions</a>
+    <a href="EffetsIndesirables.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 56px; padding: 0 4px; text-align: center; line-height: 1.15; text-decoration: none; font-weight: 800; font-size: 14px; color: #17293A; border-bottom: 3px solid #355872;">Effets indésirables</a>
+  </nav>
+  <main style="flex-grow: 1; overflow: hidden; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <a href="EffetsIndesirables.dc.html" aria-label="Retour aux appareils" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#355872" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+      <span style="width: 10px; height: 32px; border-radius: 5px; background: #2F80ED;"></span>
+      <h2 style="margin: 0; font-size: 18px; font-weight: 800;">Système cardiovasculaire · 16</h2>
+    </div>
+    <sc-for list="{{ effets }}" as="e" hint-placeholder-count="5">
+      <article style="padding: 10px 14px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(53,88,114,0.12); display: flex; flex-direction: column; gap: 6px;">
+        <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <span style="font-size: 16px; font-weight: 800;">{{ e.effet }}</span>
+          <span style="padding: 2px 10px; border-radius: 10px; background: #E3EEF6; color: #284459; font-size: 12px; font-weight: 800;">{{ e.frequence }}</span>
+        </span>
+        <span style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <sc-for list="{{ e.produits }}" as="m" hint-placeholder-count="2">
+            <a href="FicheAnalyse.dc.html" style="display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 15px; border: 1px solid #7AAACE; color: #284459; text-decoration: none; font-size: 13px; font-weight: 800;">{{ m }}</a>
+          </sc-for>
+        </span>
+      </article>
+    </sc-for>
+    <p style="margin: 0; text-align: center; font-size: 11px; color: #4A5A68;">VIDAL novembre 2026 (livraison 261120101) · fréquences issues des RCP · chiffres d'exemple</p>
+  </main>
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 8px 12px; background: #355872; flex-shrink: 0;">
+    <a href="Accueil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"></path><path d="M10 20v-5h4v5"></path></svg>Accueil
+    </a>
+    <a href="Ajout.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Recherche
+    </a>
+    <a href="Ordonnance.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; background: #9CD5FF; color: #17293A; text-decoration: none; font-size: 12px; font-weight: 800;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#17293A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>Analyse
+    </a>
+    <a href="Accueil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>À propos
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const e = (effet, frequence, produits) => ({ effet, frequence, produits });
+return { effets: [
+e('Hypotension', 'Fréquent', ['TRIATEC', 'ALDACTONE']),
+e('Vertiges', 'Fréquent', ['TRIATEC']),
+e('Hématome', 'Fréquent', ['PLAVIX']),
+e('Palpitations', 'Peu fréquent', ['TRIATEC']),
+e('Œdème périphérique', 'Fréquence inconnue', ['ZOCOR'])
+] };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Interactions, synthèse</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#355872}a:hover{color:#284459}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F7F8F0; font-family: Nunito, system-ui, sans-serif; color: #17293A;">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 14px 12px; background: #355872;">
+    <a href="Ordonnance.dc.html" aria-label="Retour" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="margin: 0; flex-grow: 1; text-align: center; font-size: 20px; font-weight: 800; color: #FFFFFF;">Analyse</h1>
+    <div style="width: 44px;"></div>
+  </header>
+  <nav style="display: flex; background: #FFFFFF; border-bottom: 1px solid #DCE6EC;">
+    <a href="Ordonnance.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 56px; padding: 0 4px; text-align: center; line-height: 1.15; text-decoration: none; font-weight: 700; font-size: 14px; color: #56677A; border-bottom: 3px solid transparent;">Ordonnance <span style="min-width: 24px; height: 24px; border-radius: 12px; background: #E3EEF6; color: #17293A; font-size: 13px; display: inline-flex; align-items: center; justify-content: center;">5</span></a>
+    <a href="Interactions.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 56px; padding: 0 4px; text-align: center; line-height: 1.15; text-decoration: none; font-weight: 800; font-size: 14px; color: #17293A; border-bottom: 3px solid #355872;">Interactions <span style="min-width: 24px; height: 24px; border-radius: 12px; background: #8A5A00; color: #FFFFFF; font-size: 13px; display: inline-flex; align-items: center; justify-content: center;">3</span></a>
+    <a href="EffetsIndesirables.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 56px; padding: 0 4px; text-align: center; line-height: 1.15; text-decoration: none; font-weight: 700; font-size: 14px; color: #56677A; border-bottom: 3px solid transparent;">Effets indésirables</a>
+  </nav>
+  <main style="flex-grow: 1; overflow: hidden; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 12px;">
+    <div role="group" aria-label="Filtrer par gravité" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
+      <sc-for list="{{ niveaux }}" as="n" hint-placeholder-count="4">
+        <button aria-pressed="{{ n.actif }}" style="{{ n.style }}">
+          <span style="{{ n.pastille }}">{{ n.code }}</span>
+          <span style="flex-grow: 1; text-align: left;">{{ n.libelle }}</span>
+          <span style="font-weight: 800;">{{ n.nombre }}</span>
+        </button>
+      </sc-for>
+    </div>
+    <p style="margin: -4px 0 0; font-size: 12px; color: #4A5A68;">Touchez un niveau pour n'afficher que celui-ci (niveaux à 0 grisés).</p>
+    <figure style="margin: 0; padding: 8px 0 0; background: #FFFFFF; border-radius: 16px; box-shadow: 0 1px 3px rgba(53,88,114,0.12); display: flex; flex-direction: column; align-items: center;">
+      <svg width="358" height="300" viewBox="-30 0 360 300" role="img" aria-label="Diagramme : PLAVIX et LOMAC en précaution d'emploi ; ALDACTONE et TRIATEC en précaution d'emploi et à prendre en compte ; NIMESIL non vérifiable">
+        <circle cx="150" cy="150" r="110" fill="none" stroke="#9CD5FF" stroke-width="1.5" stroke-dasharray="3 5"></circle>
+        <path d="M150 40 Q150 150 254.6 116" fill="none" stroke="#A87A12" stroke-width="10" stroke-linecap="round"></path>
+        <path d="M214.7 239 Q150 170 85.3 239" fill="none" stroke="#A87A12" stroke-width="10" stroke-linecap="round"></path>
+        <path d="M214.7 239 Q150 205 85.3 239" fill="none" stroke="#9AA0A6" stroke-width="5" stroke-linecap="round"></path>
+        <circle cx="150" cy="40" r="9" fill="#355872"></circle>
+        <circle cx="254.6" cy="116" r="9" fill="#355872"></circle>
+        <circle cx="214.7" cy="239" r="9" fill="#355872"></circle>
+        <circle cx="85.3" cy="239" r="9" fill="#355872"></circle>
+        <circle cx="45.4" cy="116" r="9" fill="#FFFFFF" stroke="#8A9AAA" stroke-width="2" stroke-dasharray="3 3"></circle>
+        <text x="150" y="22" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#17293A">PLAVIX</text>
+        <text x="268" y="112" text-anchor="start" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#17293A">LOMAC</text>
+        <text x="226" y="266" text-anchor="start" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#17293A">ALDACTONE</text>
+        <text x="74" y="266" text-anchor="end" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#17293A">TRIATEC</text>
+        <text x="32" y="112" text-anchor="end" font-family="Nunito, sans-serif" font-size="13" font-weight="700" fill="#56677A">NIMESIL</text>
+        <text x="32" y="128" text-anchor="end" font-family="Nunito, sans-serif" font-size="11" fill="#56677A">non vérifiable</text>
+      </svg>
+      <figcaption style="padding: 2px 12px 12px; font-size: 12px; color: #4A5A68; text-align: center;">Couleur = niveau le plus grave du couple · touchez un trait ou un médicament pour le détail</figcaption>
+    </figure>
+    <div role="note" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: #FBFCF7; border: 1px solid #DCE6EC;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#56677A" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.5"></path></svg>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #22333F;"><strong>NIMESIL</strong> : interactions non vérifiables (nimésulide absent de VIDAL). L'absence d'alerte ne veut pas dire absence d'interaction.</p>
+    </div>
+  </main>
+  <footer style="flex-shrink: 0; padding: 12px 16px 18px; display: flex; flex-direction: column; gap: 6px;">
+    <a href="Detail.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border-radius: 26px; background: #355872; color: #FFFFFF; text-decoration: none; font-size: 17px; font-weight: 800;">Voir le détail des 3 alertes
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+    </a>
+    <p style="margin: 0; text-align: center; font-size: 11px; color: #4A5A68;">VIDAL Novembre 2026 · nomenclature août 2026 · la décision reste au pharmacien</p>
+  </footer>
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 8px 12px; background: #355872; flex-shrink: 0;">
+    <a href="Accueil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"></path><path d="M10 20v-5h4v5"></path></svg>Accueil
+    </a>
+    <a href="Ajout.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Recherche
+    </a>
+    <a href="Ordonnance.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; background: #9CD5FF; color: #17293A; text-decoration: none; font-size: 12px; font-weight: 800;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#17293A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>Analyse
+    </a>
+    <a href="Accueil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>À propos
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const base = 'display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px 0 8px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; ';
+const niveau = (code, libelle, nombre, fond, texte, pastille) => ({
+code, libelle, nombre, actif: nombre > 0 ? 'true' : 'false',
+style: base + (nombre > 0 ? 'background: ' + fond + '; color: ' + texte + '; border: 1.5px solid ' + pastille + ';' : 'background: #FBFCF7; color: #56677A; border: 1px solid #DCE6EC;'),
+pastille: 'min-width: 34px; height: 28px; padding: 0 6px; box-sizing: border-box; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; ' + (nombre > 0 ? 'background: ' + pastille + '; color: #FFFFFF;' : 'background: #E2E8EC; color: #56677A;')
+});
+return { niveaux: [
+niveau('CI', 'Contre-indication', 0, '#FBE4E4', '#8E1B1B', '#B42318'),
+niveau('AD', 'Déconseillée', 0, '#FDE7D9', '#7C2D12', '#A8320A'),
+niveau('PE', 'Précaution d’emploi', 2, '#FCEFD2', '#6E4700', '#8A5A00'),
+niveau('APC', 'À prendre en compte', 1, '#ECEDEE', '#3C4043', '#5F6368')
+] };
+}
+}
+</script>
+</body>
+</html>

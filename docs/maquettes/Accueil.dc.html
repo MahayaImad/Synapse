@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#355872}a:hover{color:#284459}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F7F8F0; font-family: Nunito, system-ui, sans-serif; color: #17293A;">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 14px 12px 14px 20px; background: #355872;">
+    <span style="flex-grow: 1; font-size: 24px; font-weight: 800; letter-spacing: 0.5px; color: #FFFFFF;">Synapse</span>
+    <button aria-label="À propos et mises à jour" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>
+    </button>
+  </header>
+  <main style="flex-grow: 1; overflow: hidden; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px;">
+    <a href="Ajout.dc.html" style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 8px 0 8px; border-radius: 16px; background: #FFFFFF; border: 1px solid #7AAACE; box-shadow: 0 2px 6px rgba(53,88,114,0.12); text-decoration: none;">
+      <span style="width: 40px; height: 40px; border-radius: 20px; background: #355872; display: flex; align-items: center; justify-content: center;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      </span>
+      <span style="font-size: 16px; color: #56677A;">Marque, DCI ou laboratoire</span>
+    </a>
+    <section style="display: flex; flex-direction: column; gap: 12px;">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 800;">Les essentiels</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+        <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 14px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(53,88,114,0.12); text-decoration: none; color: #17293A;">
+          <span style="width: 48px; height: 48px; border-radius: 14px; background: #2F80ED; display: flex; align-items: center; justify-content: center;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h3"></path><circle cx="15" cy="15.5" r="2.5"></circle><path d="M17 17.5l2 2"></path></svg>
+          </span>
+          <span style="font-size: 15px; font-weight: 800; line-height: 1.25;">Analyser une ordonnance</span>
+          <span style="font-size: 12px; color: #4A5A68;">Interactions entre médicaments</span>
+        </a>
+        <a href="Ajout.dc.html" style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 14px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(53,88,114,0.12); text-decoration: none; color: #17293A;">
+          <span style="width: 48px; height: 48px; border-radius: 14px; background: #00A896; display: flex; align-items: center; justify-content: center;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"></path></svg>
+          </span>
+          <span style="font-size: 15px; font-weight: 800; line-height: 1.25;">Équivalents marque ↔ DCI</span>
+          <span style="font-size: 12px; color: #4A5A68;">Même code DCI, même dosage</span>
+        </a>
+        <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 14px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(53,88,114,0.12); text-decoration: none; color: #17293A;">
+          <span style="width: 48px; height: 48px; border-radius: 14px; background: #7C5CFF; display: flex; align-items: center; justify-content: center;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+          </span>
+          <span style="font-size: 15px; font-weight: 800; line-height: 1.25;">Photo d'ordonnance</span>
+          <span style="font-size: 12px; color: #4A5A68;">Bientôt</span>
+        </a>
+        <a href="Ajout.dc.html" style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 14px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(53,88,114,0.12); text-decoration: none; color: #17293A;">
+          <span style="width: 48px; height: 48px; border-radius: 14px; background: #2E9E4F; display: flex; align-items: center; justify-content: center;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 8l8 8"></path></svg>
+          </span>
+          <span style="font-size: 15px; font-weight: 800; line-height: 1.25;">Retirés et non renouvelés</span>
+          <span style="font-size: 12px; color: #4A5A68;">Avec leurs équivalents</span>
+        </a>
+      </div>
+    </section>
+    <section style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(53,88,114,0.12);">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#355872" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"></path></svg>
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 15px; font-weight: 800;">Données à jour</span>
+        <span style="font-size: 13px; color: #4A5A68;">Nomenclature août 2026 · 9 551 produits · VIDAL novembre 2026</span>
+      </div>
+    </section>
+  </main>
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 8px 12px; background: #355872;">
+    <a href="Accueil.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; background: #9CD5FF; color: #17293A; text-decoration: none; font-size: 12px; font-weight: 800;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#17293A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"></path><path d="M10 20v-5h4v5"></path></svg>Accueil
+    </a>
+    <a href="Ajout.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Recherche
+    </a>
+    <a href="Ordonnance.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>Analyse
+    </a>
+    <a href="Accueil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>À propos
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Effets indésirables</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#355872}a:hover{color:#284459}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F7F8F0; font-family: Nunito, system-ui, sans-serif; color: #17293A;">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 14px 12px; background: #355872;">
+    <a href="Accueil.dc.html" aria-label="Retour" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="margin: 0; flex-grow: 1; text-align: center; font-size: 20px; font-weight: 800; color: #FFFFFF;">Analyse</h1>
+    <div style="width: 44px;"></div>
+  </header>
+  <nav style="display: flex; background: #FFFFFF; border-bottom: 1px solid #DCE6EC;">
+    <a href="Ordonnance.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 56px; padding: 0 4px; text-align: center; line-height: 1.15; text-decoration: none; font-weight: 700; font-size: 14px; color: #56677A; border-bottom: 3px solid transparent;">Ordonnance</a>
+    <a href="Interactions.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 56px; padding: 0 4px; text-align: center; line-height: 1.15; text-decoration: none; font-weight: 700; font-size: 14px; color: #56677A; border-bottom: 3px solid transparent;">Interactions</a>
+    <a href="EffetsIndesirables.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 56px; padding: 0 4px; text-align: center; line-height: 1.15; text-decoration: none; font-weight: 800; font-size: 14px; color: #17293A; border-bottom: 3px solid #355872;">Effets indésirables</a>
+  </nav>
+  <main style="flex-grow: 1; overflow: hidden; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px;">
+    <label for="ei" style="display: flex; align-items: center; gap: 10px; height: 46px; flex-shrink: 0; padding: 0 14px; border-radius: 23px; background: #FFFFFF; border: 1px solid #7AAACE;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#355872" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="ei" placeholder="Rechercher un effet (ex. somnolence)" aria-label="Rechercher un effet indésirable" style="flex-grow: 1; min-width: 0; border: 0; outline: none; font-family: inherit; font-size: 15px; background: transparent; color: #17293A;">
+    </label>
+    <div role="group" aria-label="Fréquence" style="display: flex; gap: 6px; overflow: hidden; flex-shrink: 0;">
+      <button aria-pressed="true" style="height: 34px; padding: 0 12px; flex-shrink: 0; border-radius: 17px; border: 0; background: #355872; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;">Très fréquent</button>
+      <button aria-pressed="true" style="height: 34px; padding: 0 12px; flex-shrink: 0; border-radius: 17px; border: 0; background: #355872; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;">Fréquent</button>
+      <button aria-pressed="false" style="height: 34px; padding: 0 12px; flex-shrink: 0; border-radius: 17px; border: 1px solid #7AAACE; background: #FFFFFF; color: #2C3E4E; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">Peu fréquent</button>
+      <button aria-pressed="false" style="height: 34px; padding: 0 12px; flex-shrink: 0; border-radius: 17px; border: 1px solid #7AAACE; background: #FFFFFF; color: #2C3E4E; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">Rare</button>
+    </div>
+    <div style="display: flex; gap: 8px; flex-shrink: 0;">
+      <div role="tablist" aria-label="Vue" style="flex-grow: 1; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 22px; background: #E3EEF6;">
+        <button role="tab" aria-selected="true" style="height: 38px; border: 0; border-radius: 19px; background: #FFFFFF; color: #17293A; font-family: inherit; font-size: 14px; font-weight: 800; box-shadow: 0 1px 2px rgba(53,88,114,0.18); cursor: pointer;">Par appareil</button>
+        <button role="tab" aria-selected="false" style="height: 38px; border: 0; border-radius: 19px; background: transparent; color: #4A5A68; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;">Par médicament</button>
+      </div>
+      <button aria-label="Portée : toute l'ordonnance, 5 médicaments" style="display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid #DCE6EC; background: #FFFFFF; color: #17293A; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;">Tous (5)<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#355872" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+    </div>
+    <section style="padding: 10px 14px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #355872; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 800; color: #284459;">Effets communs à plusieurs médicaments</h2>
+      <sc-for list="{{ partages }}" as="e" hint-placeholder-count="2">
+        <a href="EffetsAppareil.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 40px; text-decoration: none; color: #17293A;">
+          <span style="min-width: 26px; height: 26px; border-radius: 13px; background: #E3EEF6; color: #284459; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;">{{ e.n }}</span>
+          <span style="flex-grow: 1; display: flex; flex-direction: column;">
+            <span style="font-size: 15px; font-weight: 800;">{{ e.effet }}</span>
+            <span style="font-size: 12px; color: #4A5A68;">{{ e.produits }}</span>
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#56677A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </sc-for>
+    </section>
+    <sc-for list="{{ appareils }}" as="a" hint-placeholder-count="4">
+      <a href="EffetsAppareil.dc.html" style="display: flex; flex-direction: column; gap: 6px; padding: 9px 12px; border-radius: 12px; background: #FFFFFF; text-decoration: none; color: #17293A; flex-shrink: 0;">
+        <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <span style="font-size: 15px; font-weight: 800;">{{ a.nom }}</span>
+          <span style="display: flex; align-items: center; gap: 6px;"><span style="{{ a.compteur }}">{{ a.nombre }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#56677A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </span>
+        <span style="display: block; height: 8px; border-radius: 4px; background: #E3EEF6;"><span style="{{ a.barre }}"></span></span>
+      </a>
+    </sc-for>
+    <p style="margin: 0; text-align: center; font-size: 11px; color: #4A5A68;">VIDAL novembre 2026 (livraison 261120101) · chiffres d'exemple</p>
+  </main>
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 8px 12px; background: #355872; flex-shrink: 0;">
+    <a href="Accueil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"></path><path d="M10 20v-5h4v5"></path></svg>Accueil
+    </a>
+    <a href="Ajout.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Recherche
+    </a>
+    <a href="Ordonnance.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; background: #9CD5FF; color: #17293A; text-decoration: none; font-size: 12px; font-weight: 800;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#17293A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>Analyse
+    </a>
+    <a href="Accueil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 700;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>À propos
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const max = 16;
+const a = (nom, nombre, c) => ({ nom, nombre,
+barre: 'display: block; height: 8px; border-radius: 4px; background: ' + c + '; width: ' + Math.round(100 * nombre / max) + '%;',
+compteur: 'min-width: 30px; height: 24px; padding: 0 8px; box-sizing: border-box; border-radius: 12px; background: ' + c + '; font-size: 13px; font-weight: 800; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;' });
+return {
+partages: [
+{ n: 2, effet: 'Hyperkaliémie', produits: 'ALDACTONE · TRIATEC' },
+{ n: 2, effet: 'Hypotension', produits: 'TRIATEC · ALDACTONE' }
+],
+appareils: [a('Système cardiovasculaire', 16, '#2F80ED'), a('Système digestif', 13, '#00A896'), a('Peau', 8, '#7C5CFF'), a('Métabolisme', 5, '#0891B2')]
+};
+}
+}
+</script>
+</body>
+</html>
