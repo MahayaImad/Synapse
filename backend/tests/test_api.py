@@ -86,3 +86,52 @@ def test_config_refuse_sans_cle(monkeypatch, tmp_path):
         lire_config()
     monkeypatch.setenv("SYNAPSE_API_CLES", "a, b")
     assert lire_config().cles == ("a", "b")
+
+
+@pytest.fixture
+def client_fiches(tmp_path):
+    from synapse_admin.vidal_fiches import publier_fiches
+    from test_vidal_fiches import _dossier
+    nomenclature = nomenclature_db(tmp_path / "n.sqlite")
+    analyse = tmp_path / "analyse.sqlite"
+    publier(vidal_db(tmp_path / "v.db"), nomenclature, liaison_yaml(tmp_path / "l.yaml"), None, analyse)
+    fiches = tmp_path / "fiches.sqlite"
+    publier_fiches(_dossier(tmp_path, (11,)), fiches, {"date": "Novembre 2026", "livraison": "999"})
+    return TestClient(creer_app(Config(nomenclature=nomenclature, analyse=analyse, cles=("secret-de-test",),
+                                       fiches=fiches)))
+
+
+def test_fiches_vidal_d_un_produit(client_fiches):
+    # NOFEB (p17) est lié aux groupes 11 et 16 ; seule la fiche 11 existe
+    r = client_fiches.get("/v1/produits/p17/vidal", headers=CLE)
+    assert r.status_code == 200
+    d = r.json()
+    assert d["source"] == "© VIDAL, livraison 999 (Novembre 2026)"
+    assert [f["groupe"] for f in d["fiches"]] == [11] and d["sans_fiche"] == [16]
+    f = d["fiches"][0]
+    assert f["citation"] == "© VIDAL — fiche VMP 11, révision du 04/05/2022"
+    assert f["titre"] == "FICTIVOL cinq cents milligrammes cp" and f["vigilance"] == "Soyez prudent"
+    con = next(r for r in f["rubriques"] if r["code"] == "con")
+    assert con["blocs"][1] == {"type": "element", "texte": "Enfant de moins de 6 ans", "niveau": "X"}
+    assert "décision reste au pharmacien" in d["avertissement"]
+
+
+def test_fiches_vidal_produit_sans_groupe_ou_inconnu(client_fiches):
+    d = client_fiches.get("/v1/produits/p8/vidal", headers=CLE).json()
+    assert d["fiches"] == [] and d["sans_fiche"] == []
+    assert client_fiches.get("/v1/produits/zzz/vidal", headers=CLE).status_code == 404
+    assert client_fiches.get("/v1/produits/p17/vidal").status_code == 401
+
+
+def test_fiches_vidal_non_installees(client):
+    assert client.get("/v1/produits/p17/vidal", headers=CLE).status_code == 503
+
+
+def test_config_fiches_facultatives(monkeypatch, tmp_path):
+    monkeypatch.setenv("SYNAPSE_NOMENCLATURE", str(tmp_path / "n"))
+    monkeypatch.setenv("SYNAPSE_ANALYSE", str(tmp_path / "a"))
+    monkeypatch.setenv("SYNAPSE_API_CLES", "k")
+    monkeypatch.delenv("SYNAPSE_FICHES", raising=False)
+    assert lire_config().fiches is None
+    monkeypatch.setenv("SYNAPSE_FICHES", str(tmp_path / "f"))
+    assert lire_config().fiches == tmp_path / "f"

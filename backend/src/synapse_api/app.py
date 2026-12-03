@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import hmac
+import json
 import sqlite3
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
@@ -55,6 +56,12 @@ class AnalyseOut(BaseModel):
     avertissement: str = AVERTISSEMENT
 
 
+def citation(groupe: int, revise_le: str | None) -> str:
+    """Mention exigée par la licence VIDAL sur tout contenu affiché, mot à mot ou résumé."""
+    date = "/".join(reversed(revise_le.split("-"))) if revise_le else "inconnue"
+    return f"© VIDAL — fiche VMP {groupe}, révision du {date}"
+
+
 def _lecture(path) -> sqlite3.Connection:
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 
@@ -101,6 +108,38 @@ def creer_app(config: Config) -> FastAPI:
         d = dict(zip(cles_, r[:9]))
         d["non_couverts"] = [m for m in (r[9] or "").split(" | ") if m]
         return d
+
+    @app.get("/v1/produits/{produit_id}/vidal", dependencies=[Depends(cle)])
+    def fiches_vidal(produit_id: str) -> dict:
+        """Fiches VIDAL des groupes DCI liés au produit : texte exact par rubrique, toujours cité (« © VIDAL »)."""
+        if config.fiches is None:
+            raise HTTPException(status_code=503, detail="fiches VIDAL non installées sur le serveur")
+        c = _lecture(config.analyse)
+        try:
+            r = c.execute("SELECT groupes FROM produit WHERE id=?", (produit_id,)).fetchone()
+        finally:
+            c.close()
+        if r is None:
+            raise HTTPException(status_code=404, detail="produit inconnu")
+        groupes = [int(g) for g in (r[0] or "").split()]
+        f = _lecture(config.fiches)
+        try:
+            meta = dict(f.execute("SELECT cle, valeur FROM meta"))
+            lignes = {g: (t, m, rv, atc, vig, contenu) for g, t, m, rv, atc, vig, contenu in f.execute(
+                f"SELECT groupe, titre, modifie_le, revise_le, atc, vigilance, contenu FROM fiche "
+                f"WHERE groupe IN ({','.join('?' * len(groupes))})", groupes)} if groupes else {}
+        finally:
+            f.close()
+        fiches = []
+        for g in groupes:
+            if g not in lignes:
+                continue
+            titre, modifie, revise, atc, vig, contenu = lignes[g]
+            fiches.append({"groupe": g, "titre": titre, "modifie_le": modifie, "revise_le": revise, "atc": atc,
+                           "vigilance": vig, "citation": citation(g, revise), **json.loads(contenu)})
+        return {"source": f"© VIDAL, livraison {meta.get('vidal_livraison')} ({meta.get('vidal_date')})",
+                "fiches": fiches, "sans_fiche": [g for g in groupes if g not in lignes],
+                "avertissement": AVERTISSEMENT}
 
     @app.post("/v1/analyse", dependencies=[Depends(cle)], response_model=AnalyseOut)
     def analyse(demande: DemandeAnalyse) -> AnalyseOut:

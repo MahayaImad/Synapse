@@ -1,6 +1,6 @@
 # Conception — Fiches VIDAL par groupe DCI et questions du pharmacien (RAG)
 
-Statut : **proposition, à valider**. Décisions de l'utilisateur (2026-12-03) : réponses en **extraits cités**,
+Statut : **étape 1 faite** (import des fiches, `GET /v1/produits/{id}/vidal`). Décisions de l'utilisateur (2026-12-03) : réponses en **extraits cités**,
 LLM = **API Claude**, fiches HTML **sur le serveur**.
 
 ## But
@@ -19,14 +19,15 @@ poser une question en langage courant sur ces fiches.
    phrase de liaison ; il ne recopie ni ne reformule un chiffre, une unité, une posologie ou un niveau de gravité.
 3. **« Incertain » plutôt qu'une réponse douteuse** : aucun passage pertinent → « Je ne trouve pas cette information
    dans les fiches VIDAL des médicaments de l'ordonnance ».
-4. **Source et version** sur chaque extrait : « VIDAL, fiche VMP 153, rubrique Posologie, livraison … ».
+4. **Citation obligatoire** (licence VIDAL, précisée le 2026-12-03 : contenu mot à mot ou résumé autorisé **à
+   condition de citer VIDAL**) : chaque extrait, chaque fiche et chaque synthèse affichent « © VIDAL — fiche VMP n,
+   révision du … » et la livraison. Un contenu VIDAL sans citation est un défaut bloquant.
 5. **Le pharmacien décide** ; avertissement permanent sous chaque réponse.
 
-## Prérequis bloquant pour l'API Claude
+## API Claude
 
-Le cahier des charges (§ Licences) exige que la licence autorise explicitement la reformulation par LLM et **l'envoi
-à un fournisseur de LLM**. Avec l'API Claude, la question et les extraits VIDAL partent chez Anthropic (hors
-d'Algérie). Tant que cette autorisation n'est pas écrite :
+La licence autorise le résumé cité (réponse de l'utilisateur, 2026-12-03). Avec l'API Claude, la question et les
+extraits VIDAL partent chez Anthropic (hors d'Algérie) : à garder par écrit avec la licence. Par défaut :
 
 - le module LLM est livré **désactivé** (`SYNAPSE_LLM=off`) ; le mode « extraits seuls » (recherche sans LLM)
   fonctionne déjà ;
@@ -53,9 +54,10 @@ App ──HTTPS──▶ /synapse/v1/question {produits, question} ────�
   `Mesuresassocierautraitement`, `Informationdesprofessionnelsdesantetdespatients`, `ade`, etc.
 - Conserve pour chaque passage : VMP id, rubrique, niveau de risque affiché (X, III, II, I), texte exact, dates de
   modification et de révision de la fiche, livraison VIDAL.
-- Rattache chaque produit de la nomenclature à sa fiche : produit → commonnamegroup (liaison VIDAL existante,
-  `vidal_link`) → VMP (table VIDAL à confirmer, voir « À sonder »). Produit sans fiche : « fiche non disponible ».
-- Écrit `fiches-AAAA-MM-vidal-LIVRAISON.sqlite` (lien stable `~/synapse-donnees/fiches.sqlite`, comme l'analyse) avec
+- Rattache chaque produit à sa fiche : `vmp_<n>.html` = groupe `commonNameGroupId` n (vérifié : 5 614 groupes,
+  5 615 fiches, table `commonnamegroup_document` 1 pour 1) ; les groupes de chaque produit sont déjà dans le fichier
+  d'analyse (`produit.groupes`). Groupe sans fiche : listé dans `sans_fiche`.
+- Écrit `fiches-vidal-LIVRAISON.sqlite` (lien stable `~/synapse-donnees/fiches.sqlite`, comme l'analyse) avec
   un index plein texte FTS5 (français, sans accents). Rapport : fiches lues, rubriques inconnues, produits sans fiche.
 
 ### 2. Fiche structurée (`GET /v1/produits/{id}/fiche`, sans LLM)
@@ -93,12 +95,12 @@ structurées ; aucun historique de conversation conservé sur le serveur.
 - Évaluation sur le serveur (hors git) : 50 questions réelles de pharmacien, vérification que 100 % des doses
   affichées sont du texte VIDAL exact (cible du cahier des charges : 0 dose inventée).
 
-## À sonder sur le serveur (avant le plan)
+## Étapes
 
-1. Le dossier des `vmp_<id>.html` et leur nombre.
-2. La table VIDAL de la ligne `153,"tianeptine sodique * 12,5 mg ; voie orale ; cp",…,1` (nom et colonnes) et le
-   lien VMP ↔ commonnamegroup ↔ produits.
-3. La licence VIDAL : autorisation écrite d'envoi à un fournisseur de LLM (sinon : extraits seuls, ou modèle local).
+1. Fait : import (`synapse-admin vidal fiches`), passages indexés (FTS5, contexte = titres au-dessus), point d'accès
+   `GET /v1/produits/{id}/vidal` (503 si `SYNAPSE_FICHES` absent).
+2. App : onglet Effets indésirables et section Précautions et conseils de la fiche E, avec citation.
+3. `POST /v1/question` en extraits seuls (recherche FTS), puis sélection par Claude derrière `SYNAPSE_LLM`.
 
 ## Hors périmètre
 

@@ -13,6 +13,8 @@ EnvironmentFile=/home/imad/.config/synapse/api.env
 # Liens vers les fichiers en vigueur : mis à jour après chaque publication, pris en compte sans redémarrer l'API
 Environment=SYNAPSE_NOMENCLATURE=/home/imad/synapse-donnees/nomenclature.sqlite
 Environment=SYNAPSE_ANALYSE=/home/imad/synapse-donnees/analyse.sqlite
+# Fiches VIDAL par groupe DCI (synapse-admin vidal fiches)
+Environment=SYNAPSE_FICHES=/home/imad/synapse-donnees/fiches.sqlite
 # Adresse d'écoute : 127.0.0.1 (derrière Nginx) par défaut ; 0.0.0.0 pour le réseau local (pilote, voir README).
 # Une ligne SYNAPSE_API_HOTE=… dans api.env remplace cette valeur.
 Environment=SYNAPSE_API_HOTE=127.0.0.1

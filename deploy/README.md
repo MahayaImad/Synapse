@@ -21,7 +21,9 @@ Fichiers Nginx (`deploy/nginx/`) :
 
 Ajouter une autre application : créer `/etc/nginx/snippets/autre-appli.conf` avec ses `location /autre-appli/ { … }`,
 décommenter la ligne `include` correspondante dans `mahaya.conf`, puis `sudo nginx -t && sudo systemctl reload nginx`.
-- Le contenu VIDAL ne quitte pas le serveur ; l'API ne reçoit que des identifiants de produits, rien n'est enregistré.
+- Le contenu VIDAL reste sur le serveur ; l'API ne reçoit que des identifiants de produits, rien n'est enregistré.
+  Tout contenu VIDAL renvoyé à l'app (`/v1/produits/{id}/vidal`) porte sa citation « © VIDAL — fiche VMP n, révision
+  du … » (licence : mot à mot ou résumé autorisés avec citation).
 
 ## 1. Code et dépendances
 
@@ -31,14 +33,22 @@ cd ~/Synapse && git pull && cd backend && uv sync && cd ..
 
 ## 2. Fichiers en vigueur (liens)
 
-L'API lit deux fichiers par des liens stables ; après chaque publication mensuelle, on change les liens (l'API prend
+L'API lit trois fichiers par des liens stables ; après chaque publication mensuelle, on change les liens (l'API prend
 en compte le nouveau fichier sans redémarrer).
 
 ```bash
 mkdir -p ~/synapse-donnees
 ln -sfn ~/Synapse/nomenclature/publications/nomenclature-2026-08.sqlite ~/synapse-donnees/nomenclature.sqlite
 ln -sfn ~/Synapse/nomenclature/vidal/analyse-2026-08-vidal-261120101.sqlite ~/synapse-donnees/analyse.sqlite
+ln -sfn ~/Synapse/nomenclature/vidal/fiches-vidal-261120101.sqlite ~/synapse-donnees/fiches.sqlite
 ls -l ~/synapse-donnees
+```
+
+Les fiches VIDAL (`documents/html-vmp/vmp_<groupe>.html`, jamais dans git) sont transformées une fois par livraison
+VIDAL :
+
+```bash
+uv run --project backend synapse-admin vidal fiches --vidal vidal_db/vidalmobile.db --dossier documents/html-vmp
 ```
 
 ## 3. Clé d'accès (hors git)
@@ -176,6 +186,7 @@ connexion ». Certificat : `sudo certbot certificates` (date d'expiration).
 | `nginx -t` : « cannot load certificate » | mahaya.conf installé avant le certificat : revenir à 5.3 |
 | `nginx` ne démarre pas : « Address already in use » | Caddy ou autre service sur 80/443 : `sudo ss -ltnp \| grep -E ':80 \|:443 '` |
 | 502 Bad Gateway | Nginx marche, l'API est arrêtée : `sudo systemctl start synapse-api` |
+| `/v1/produits/…/vidal` répond 503 | `SYNAPSE_FICHES` absent du service : recopier `synapse-api.service`, `daemon-reload`, redémarrer |
 | 429 Too Many Requests | limite de 10 requêtes/s atteinte (normal en rafale) |
 | L'app : « serveur injoignable » avec `http://…:8100` | l'app n'accepte le HTTP que vers 192.168.100.33 : utiliser `https://mahaya.ddns.me/synapse` |
 | L'app refuse l'adresse `https://mahaya.ddns.me/synapse` | APK antérieure au préfixe : installer la nouvelle APK |
@@ -188,4 +199,11 @@ connexion ». Certificat : `sudo certbot certificates` (date d'expiration).
 uv run --project backend synapse-admin vidal publier --vidal vidal_db/vidalmobile.db
 ln -sfn ~/Synapse/nomenclature/publications/nomenclature-AAAA-MM.sqlite ~/synapse-donnees/nomenclature.sqlite
 ln -sfn ~/Synapse/nomenclature/vidal/analyse-AAAA-MM-vidal-LIVRAISON.sqlite ~/synapse-donnees/analyse.sqlite
+```
+
+Nouvelle livraison VIDAL (fiches HTML mises à jour) :
+
+```bash
+uv run --project backend synapse-admin vidal fiches --vidal vidal_db/vidalmobile.db --dossier documents/html-vmp
+ln -sfn ~/Synapse/nomenclature/vidal/fiches-vidal-LIVRAISON.sqlite ~/synapse-donnees/fiches.sqlite
 ```

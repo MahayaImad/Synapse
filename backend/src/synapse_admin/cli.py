@@ -232,6 +232,24 @@ def vidal_publier(ctx: typer.Context,
     typer.echo(f"Produits à vérifier : {sortie.parent / 'produits-a-verifier.tsv'}")
 
 
+@vidal_app.command("fiches")
+def vidal_fiches(ctx: typer.Context,
+                 vidal: Path = typer.Option(..., "--vidal", exists=True, dir_okay=False, help="vidalmobile.db (lecture seule)"),
+                 dossier: Path = typer.Option(..., "--dossier", exists=True, file_okay=False, help="Dossier des vmp_<groupe>.html"),
+                 sortie: Path = typer.Option(None, "--sortie", help="Fichier des fiches (défaut : <workdir>/vidal/fiches-vidal-<livraison>.sqlite)")):
+    """Construit le fichier SQLite des fiches VIDAL par groupe DCI (serveur seulement : contenu VIDAL)."""
+    from .vidal_analyse import IndexGroupes
+    from .vidal_fiches import publier_fiches
+    info = IndexGroupes.load(vidal).info
+    sortie = sortie or ctx.obj["workdir"] / "vidal" / f"fiches-vidal-{info.get('livraison')}.sqlite"
+    sortie.parent.mkdir(parents=True, exist_ok=True)
+    r = publier_fiches(dossier, sortie, info)
+    typer.echo(f"{r['fiches']} fiches   {r['passages']} passages indexés")
+    if r["invalides"]:
+        typer.secho(f"{len(r['invalides'])} illisible(s) : {', '.join(r['invalides'][:20])}", fg=typer.colors.YELLOW)
+    typer.echo(f"Fichier des fiches : {sortie}")
+
+
 @app.command("analyse")
 def analyse_cmd(produits: list[str] = typer.Argument(..., help="Identifiants de produits, ou marque (+ dosage) à chercher"),
                 base: Path = typer.Option(..., "--base", exists=True, dir_okay=False, help="Fichier d'analyse publié"),
