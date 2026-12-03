@@ -250,6 +250,33 @@ def vidal_fiches(ctx: typer.Context,
     typer.echo(f"Fichier des fiches : {sortie}")
 
 
+@vidal_app.command("vecteurs")
+def vidal_vecteurs(fiches: Path = typer.Option(..., "--fiches", exists=True, dir_okay=False, help="Fichier des fiches (vidal fiches)"),
+                   url: str = typer.Option("http://127.0.0.1:11434", "--url", help="Ollama local"),
+                   modele: str = typer.Option("bge-m3", "--modele", help="Modèle d'embedding servi par Ollama"),
+                   lot: int = typer.Option(32, "--lot", min=1, help="Textes encodés par appel"),
+                   refaire: bool = typer.Option(False, "--refaire", help="Tout recalculer (changement de modèle)")):
+    """Calcule les vecteurs des passages (recherche par le sens) ; long, reprend là où il s'est arrêté."""
+    import time
+
+    from .vidal_recherche import EncodeurIndisponible, EncodeurOllama, ModeleDifferent, calculer_vecteurs
+    debut, dernier = time.monotonic(), [0.0]
+
+    def progression(fait: int, total: int) -> None:
+        if time.monotonic() - dernier[0] >= 30 or fait == total:
+            dernier[0] = time.monotonic()
+            ecoule = dernier[0] - debut
+            reste = ecoule / fait * (total - fait) if fait else 0
+            typer.echo(f"  {fait}/{total}   reste environ {int(reste // 60)} min")
+    try:
+        r = calculer_vecteurs(fiches, EncodeurOllama(url, modele), lot=lot, refaire=refaire, progression=progression)
+    except ModeleDifferent as e:
+        _fail(str(e))
+    except EncodeurIndisponible as e:
+        _fail(f"{e}. Ollama est-il lancé, et le modèle installé ? (`ollama pull {modele}`, ex. `ollama pull bge-m3`)")
+    typer.echo(f"{r['nouveaux']} vecteurs calculés ({modele}), {r['total']} au total — {fiches}")
+
+
 @app.command("analyse")
 def analyse_cmd(produits: list[str] = typer.Argument(..., help="Identifiants de produits, ou marque (+ dosage) à chercher"),
                 base: Path = typer.Option(..., "--base", exists=True, dir_okay=False, help="Fichier d'analyse publié"),

@@ -99,8 +99,12 @@ structurées ; aucun historique de conversation conservé sur le serveur.
 
 1. Fait : import (`synapse-admin vidal fiches`), passages indexés (FTS5, contexte = titres au-dessus), point d'accès
    `GET /v1/produits/{id}/vidal` (503 si `SYNAPSE_FICHES` absent).
-2. App : onglet Effets indésirables et section Précautions et conseils de la fiche E, avec citation.
-3. `POST /v1/question` en extraits seuls (recherche FTS), puis sélection par Claude derrière `SYNAPSE_LLM`.
+2. Fait : recherche hybride (`POST /v1/question`, extraits seuls, aucun LLM) : plein texte BM25 + vecteurs BGE-M3
+   locaux (Ollama, `synapse-admin vidal vecteurs`), limitée aux fiches des produits (comparaison directe, pas
+   d'index approximatif), fusion par rang réciproque (RRF, k = 60), seuil cosinus 0.5 à calibrer. Repli plein texte si
+   l'encodeur est absent. Un vecteur par couple (contexte, texte) distinct.
+3. App : onglet Effets indésirables et section Précautions et conseils de la fiche E, avec citation.
+4. Écran de question dans l'app, puis sélection par Claude derrière `SYNAPSE_LLM`.
 
 ## Hors périmètre
 

@@ -14,6 +14,8 @@ from pydantic import BaseModel, Field
 
 from synapse_admin.search import search
 from synapse_admin.vidal_analyse import analyser
+from synapse_admin.vidal_recherche import Encodeur, EncodeurOllama
+from synapse_admin.vidal_recherche import rechercher as rechercher_passages
 
 from .config import Config, lire_config
 
@@ -22,6 +24,11 @@ AVERTISSEMENT = "Outil d'aide à la dispensation : la décision reste au pharmac
 
 class DemandeAnalyse(BaseModel):
     produits: list[str] = Field(min_length=2, max_length=30, description="Identifiants de produits de la nomenclature")
+
+
+class DemandeQuestion(BaseModel):
+    produits: list[str] = Field(min_length=1, max_length=30, description="Identifiants des produits de l'ordonnance")
+    question: str = Field(min_length=3, max_length=500, description="Question du pharmacien, sans donnée patient")
 
 
 class ProduitRef(BaseModel):
@@ -66,7 +73,9 @@ def _lecture(path) -> sqlite3.Connection:
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 
 
-def creer_app(config: Config) -> FastAPI:
+def creer_app(config: Config, encodeur: Encodeur | None = None) -> FastAPI:
+    if encodeur is None and config.embedding_url:
+        encodeur = EncodeurOllama(config.embedding_url, config.embedding_modele, delai=10)
     app = FastAPI(title="API Synapse", version="1", docs_url="/v1/docs", openapi_url="/v1/openapi.json")
 
     def cle(x_cle_api: str | None = Header(default=None)) -> None:
@@ -140,6 +149,44 @@ def creer_app(config: Config) -> FastAPI:
         return {"source": f"© VIDAL, livraison {meta.get('vidal_livraison')} ({meta.get('vidal_date')})",
                 "fiches": fiches, "sans_fiche": [g for g in groupes if g not in lignes],
                 "avertissement": AVERTISSEMENT}
+
+    @app.post("/v1/question", dependencies=[Depends(cle)])
+    def question(demande: DemandeQuestion) -> dict:
+        """Passages VIDAL exacts et cités des fiches des produits, les plus proches de la question (aucun LLM).
+
+        La question n'est ni enregistrée ni journalisée ; liste vide = « incertain »."""
+        if config.fiches is None:
+            raise HTTPException(status_code=503, detail="fiches VIDAL non installées sur le serveur")
+        ids = list(dict.fromkeys(demande.produits))
+        c = _lecture(config.analyse)
+        try:
+            connus = {pid: (marque, [int(g) for g in (gr or "").split()]) for pid, marque, gr in c.execute(
+                f"SELECT id, marque, groupes FROM produit WHERE id IN ({','.join('?' * len(ids))})", ids)}
+        finally:
+            c.close()
+        f = _lecture(config.fiches)
+        try:
+            meta = dict(f.execute("SELECT cle, valeur FROM meta"))
+            tous = sorted({g for _, gs in connus.values() for g in gs})
+            fiches_ = {g: (t, rv) for g, t, rv in f.execute(
+                f"SELECT groupe, titre, revise_le FROM fiche WHERE groupe IN ({','.join('?' * len(tous))})",
+                tous)} if tous else {}
+        finally:
+            f.close()
+        par_groupe: dict[int, list[dict]] = {}
+        for pid in ids:
+            if pid in connus:
+                for g in connus[pid][1]:
+                    par_groupe.setdefault(g, []).append({"id": pid, "marque": connus[pid][0]})
+        r = rechercher_passages(config.fiches, list(fiches_), demande.question, encodeur, seuil=config.embedding_seuil)
+        extraits = [{"groupe": p.groupe, "fiche": fiches_[p.groupe][0], "produits": par_groupe[p.groupe],
+                     "rubrique": p.rubrique, "rubrique_titre": p.contexte.split(" > ")[0], "contexte": p.contexte,
+                     "texte": p.texte, "niveau": p.niveau, "citation": citation(p.groupe, fiches_[p.groupe][1])}
+                    for p in r.passages]
+        return {"mode": r.mode, "incertain": not extraits, "extraits": extraits,
+                "source": f"© VIDAL, livraison {meta.get('vidal_livraison')} ({meta.get('vidal_date')})",
+                "sans_fiche": [pid for pid in ids if pid in connus and any(g not in fiches_ for g in connus[pid][1])],
+                "inconnus": [pid for pid in ids if pid not in connus], "avertissement": AVERTISSEMENT}
 
     @app.post("/v1/analyse", dependencies=[Depends(cle)], response_model=AnalyseOut)
     def analyse(demande: DemandeAnalyse) -> AnalyseOut:

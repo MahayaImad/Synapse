@@ -135,3 +135,86 @@ def test_config_fiches_facultatives(monkeypatch, tmp_path):
     assert lire_config().fiches is None
     monkeypatch.setenv("SYNAPSE_FICHES", str(tmp_path / "f"))
     assert lire_config().fiches == tmp_path / "f"
+
+
+@pytest.fixture
+def client_question(tmp_path_factory):
+    tmp_path = tmp_path_factory.mktemp("question")
+    from synapse_admin.vidal_fiches import publier_fiches
+    from synapse_admin.vidal_recherche import calculer_vecteurs
+    from test_vidal_fiches import _dossier
+    from test_vidal_recherche import FauxEncodeur
+    nomenclature = nomenclature_db(tmp_path / "n.sqlite")
+    analyse = tmp_path / "analyse.sqlite"
+    publier(vidal_db(tmp_path / "v.db"), nomenclature, liaison_yaml(tmp_path / "l.yaml"), None, analyse)
+    fiches = tmp_path / "fiches.sqlite"
+    publier_fiches(_dossier(tmp_path, (11, 6)), fiches, {"date": "Novembre 2026", "livraison": "999"})
+    calculer_vecteurs(fiches, FauxEncodeur())
+    cfg = Config(nomenclature=nomenclature, analyse=analyse, cles=("secret-de-test",), fiches=fiches,
+                 embedding_seuil=0.1)
+    return TestClient(creer_app(cfg, encodeur=FauxEncodeur()))
+
+
+def test_question_extraits_cites(client_question):
+    # PARALIQ (p11) et NOFEB (p17) partagent le groupe 11 ; ZECLAR (p3) a le groupe 6 ; inconnu ignoré
+    r = client_question.post("/v1/question", headers=CLE, json={
+        "produits": ["p11", "p17", "p3", "zzz"], "question": "est-ce que ça donne sommeil ?"})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["mode"] == "hybride" and d["incertain"] is False
+    e = d["extraits"][0]
+    assert e["texte"] == "Risques et mécanismes : Risque fictif de somnolence." and e["niveau"] == "III"
+    assert e["rubrique"] == "int" and e["rubrique_titre"] == "Interactions médicamenteuses"
+    assert e["citation"].startswith("© VIDAL — fiche VMP ") and e["citation"].endswith("révision du 04/05/2022")
+    par_groupe = {x["groupe"]: [p["marque"] for p in x["produits"]] for x in d["extraits"]}
+    assert par_groupe[11] == ["PARALIQ", "NOFEB"] and par_groupe[6] == ["ZECLAR"]
+    assert all(x["fiche"] == "FICTIVOL cinq cents milligrammes cp" for x in d["extraits"])
+    assert d["inconnus"] == ["zzz"] and d["sans_fiche"] == ["p17"]       # NOFEB : groupe 16 sans fiche
+    assert d["source"] == "© VIDAL, livraison 999 (Novembre 2026)" and "pharmacien" in d["avertissement"]
+
+
+def test_question_rien_trouve_incertain(client_question):
+    d = client_question.post("/v1/question", headers=CLE,
+                             json={"produits": ["p3"], "question": "xyzzy plugh"}).json()
+    assert d["incertain"] is True and d["extraits"] == []
+
+
+@pytest.mark.parametrize("corps", [{"produits": [], "question": "allaitement"},
+                                   {"produits": ["p3"], "question": "a"},
+                                   {"produits": ["p3"], "question": "x" * 501}])
+def test_question_limites(client_question, corps):
+    assert client_question.post("/v1/question", headers=CLE, json=corps).status_code == 422
+
+
+def test_question_cle_et_fiches_obligatoires(client_question, client):
+    assert client_question.post("/v1/question", json={"produits": ["p3"], "question": "allaitement"}).status_code == 401
+    assert client.post("/v1/question", headers=CLE,
+                       json={"produits": ["p3"], "question": "allaitement"}).status_code == 503
+
+
+def test_question_sans_encodeur_mots_cles(tmp_path):
+    from synapse_admin.vidal_fiches import publier_fiches
+    from test_vidal_fiches import _dossier
+    nomenclature = nomenclature_db(tmp_path / "n2.sqlite")
+    analyse = tmp_path / "analyse2.sqlite"
+    publier(vidal_db(tmp_path / "v2.db"), nomenclature, liaison_yaml(tmp_path / "l2.yaml"), None, analyse)
+    fiches = tmp_path / "f2.sqlite"
+    publier_fiches(_dossier(tmp_path, (6,)), fiches, {})
+    c = TestClient(creer_app(Config(nomenclature=nomenclature, analyse=analyse, cles=("secret-de-test",), fiches=fiches)))
+    d = c.post("/v1/question", headers=CLE, json={"produits": ["p3"], "question": "créatinine"}).json()
+    assert d["mode"] == "mots-clés" and d["extraits"][0]["texte"].startswith("Insuffisance rénale")
+
+
+def test_config_embedding(monkeypatch, tmp_path):
+    monkeypatch.setenv("SYNAPSE_NOMENCLATURE", str(tmp_path / "n"))
+    monkeypatch.setenv("SYNAPSE_ANALYSE", str(tmp_path / "a"))
+    monkeypatch.setenv("SYNAPSE_API_CLES", "k")
+    monkeypatch.delenv("SYNAPSE_EMBEDDING_URL", raising=False)
+    monkeypatch.delenv("SYNAPSE_EMBEDDING_MODELE", raising=False)
+    monkeypatch.delenv("SYNAPSE_EMBEDDING_SEUIL", raising=False)
+    c = lire_config()
+    assert (c.embedding_url, c.embedding_modele, c.embedding_seuil) == (None, "bge-m3", 0.5)
+    monkeypatch.setenv("SYNAPSE_EMBEDDING_URL", "http://127.0.0.1:11434")
+    monkeypatch.setenv("SYNAPSE_EMBEDDING_SEUIL", "0.55")
+    c = lire_config()
+    assert (c.embedding_url, c.embedding_seuil) == ("http://127.0.0.1:11434", 0.55)

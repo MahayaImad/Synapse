@@ -17,6 +17,9 @@ class Config:
     cles: tuple[str, ...] = ()    # clés d'accès acceptées (en-tête X-Cle-API)
     sans_cle: bool = False        # développement seulement
     fiches: Path | None = None    # fiches VIDAL par groupe (synapse-admin vidal fiches), facultatif
+    embedding_url: str | None = None   # Ollama local (recherche par le sens) ; absent : plein texte seul
+    embedding_modele: str = "bge-m3"
+    embedding_seuil: float = 0.5       # similarité cosinus minimale d'un passage retenu par le sens
 
 
 def lire_config() -> Config:
@@ -28,5 +31,10 @@ def lire_config() -> Config:
     if not cles and not sans_cle:
         raise ConfigInvalide("aucune clé d'accès : définir SYNAPSE_API_CLES (ou SYNAPSE_API_SANS_CLE=1 en développement)")
     fiches = os.environ.get("SYNAPSE_FICHES")
+    try:
+        seuil = float(os.environ.get("SYNAPSE_EMBEDDING_SEUIL", "0.5"))
+    except ValueError as e:
+        raise ConfigInvalide("SYNAPSE_EMBEDDING_SEUIL doit être un nombre (ex. 0.5)") from e
     return Config(Path(os.environ["SYNAPSE_NOMENCLATURE"]), Path(os.environ["SYNAPSE_ANALYSE"]), cles, sans_cle,
-                  Path(fiches) if fiches else None)
+                  Path(fiches) if fiches else None, os.environ.get("SYNAPSE_EMBEDDING_URL") or None,
+                  os.environ.get("SYNAPSE_EMBEDDING_MODELE") or "bge-m3", seuil)

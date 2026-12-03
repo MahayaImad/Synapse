@@ -51,6 +51,23 @@ VIDAL :
 uv run --project backend synapse-admin vidal fiches --vidal vidal_db/vidalmobile.db --dossier documents/html-vmp
 ```
 
+### Recherche par le sens (BGE-M3 local, via Ollama)
+
+Les questions du pharmacien (`POST /v1/question`) sont cherchées en plein texte **et** par le sens : un modèle
+d'embedding multilingue (BGE-M3, comprend aussi l'arabe) tourne sur le serveur via Ollama ; ni les fiches ni les
+questions ne quittent la machine. Calcul des vecteurs une fois par livraison (long : une à quelques heures sur
+processeur ; peut être interrompu et relancé, il reprend où il s'est arrêté) :
+
+```bash
+ollama pull bge-m3
+curl -s localhost:11434/api/embed -d '{"model":"bge-m3","input":["essai"]}' | head -c 80; echo
+nohup uv run --project backend synapse-admin vidal vecteurs --fiches ~/synapse-donnees/fiches.sqlite > ~/vecteurs.log 2>&1 &
+tail -f ~/vecteurs.log
+```
+
+Le seuil de similarité (`SYNAPSE_EMBEDDING_SEUIL`, défaut 0.5) se règle dans `api.env` après évaluation sur de
+vraies questions.
+
 ## 3. Clé d'accès (hors git)
 
 ```bash
@@ -187,6 +204,7 @@ connexion ». Certificat : `sudo certbot certificates` (date d'expiration).
 | `nginx` ne démarre pas : « Address already in use » | Caddy ou autre service sur 80/443 : `sudo ss -ltnp \| grep -E ':80 \|:443 '` |
 | 502 Bad Gateway | Nginx marche, l'API est arrêtée : `sudo systemctl start synapse-api` |
 | `/v1/produits/…/vidal` répond 503 | `SYNAPSE_FICHES` absent du service : recopier `synapse-api.service`, `daemon-reload`, redémarrer |
+| `/v1/question` répond `"mode": "mots-clés"` | Ollama arrêté, `bge-m3` absent, ou vecteurs pas encore calculés |
 | 429 Too Many Requests | limite de 10 requêtes/s atteinte (normal en rafale) |
 | L'app : « serveur injoignable » avec `http://…:8100` | l'app n'accepte le HTTP que vers 192.168.100.33 : utiliser `https://mahaya.ddns.me/synapse` |
 | L'app refuse l'adresse `https://mahaya.ddns.me/synapse` | APK antérieure au préfixe : installer la nouvelle APK |
@@ -206,4 +224,5 @@ Nouvelle livraison VIDAL (fiches HTML mises à jour) :
 ```bash
 uv run --project backend synapse-admin vidal fiches --vidal vidal_db/vidalmobile.db --dossier documents/html-vmp
 ln -sfn ~/Synapse/nomenclature/vidal/fiches-vidal-LIVRAISON.sqlite ~/synapse-donnees/fiches.sqlite
+uv run --project backend synapse-admin vidal vecteurs --fiches ~/synapse-donnees/fiches.sqlite
 ```

@@ -15,6 +15,10 @@ Environment=SYNAPSE_NOMENCLATURE=/home/imad/synapse-donnees/nomenclature.sqlite
 Environment=SYNAPSE_ANALYSE=/home/imad/synapse-donnees/analyse.sqlite
 # Fiches VIDAL par groupe DCI (synapse-admin vidal fiches)
 Environment=SYNAPSE_FICHES=/home/imad/synapse-donnees/fiches.sqlite
+# Recherche par le sens : BGE-M3 servi par Ollama sur cette machine (rien ne sort du serveur).
+# Ollama arrêté ou vecteurs absents : l'API continue en plein texte seul.
+Environment=SYNAPSE_EMBEDDING_URL=http://127.0.0.1:11434
+Environment=SYNAPSE_EMBEDDING_MODELE=bge-m3
 # Adresse d'écoute : 127.0.0.1 (derrière Nginx) par défaut ; 0.0.0.0 pour le réseau local (pilote, voir README).
 # Une ligne SYNAPSE_API_HOTE=… dans api.env remplace cette valeur.
 Environment=SYNAPSE_API_HOTE=127.0.0.1
