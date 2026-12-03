@@ -7,10 +7,11 @@ import '../../data/product.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../format.dart';
-import '../product/product_screen.dart';
 import '../search/search_screen.dart';
 import '../theme.dart';
+import 'fiche_analyse.dart';
 import 'interactions_tab.dart';
+import 'niveaux.dart';
 
 /// Onglet Analyse : ordonnance en cours (écrans 1 et 2), interactions, effets indésirables.
 class AnalysisScreen extends StatefulWidget {
@@ -85,7 +86,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
           ),
           Expanded(
             child: TabBarView(controller: _tabs, children: [
-              _OrdonnanceTab(o, onVoirInteractions: () => _tabs.animateTo(1)),
+              _OrdonnanceTab(o, filtre: _filtre, onVoirInteractions: () => _tabs.animateTo(1)),
               InteractionsTab(o,
                   filtre: _filtre,
                   onAjouter: () => Navigator.of(context)
@@ -162,9 +163,10 @@ class _Onglet extends StatelessWidget {
 }
 
 class _OrdonnanceTab extends StatelessWidget {
-  const _OrdonnanceTab(this.o, {required this.onVoirInteractions});
+  const _OrdonnanceTab(this.o, {required this.filtre, required this.onVoirInteractions});
 
   final Ordonnance o;
+  final ValueNotifier<Niveau?> filtre;
   final VoidCallback onVoirInteractions;
 
   void _ajouter(BuildContext context) =>
@@ -245,10 +247,10 @@ class _OrdonnanceTab extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.only(bottom: 10),
                 child: _CarteProduit(
                   p,
-                  note: resultat == null ? null : _note(l, resultat, p.id),
+                  note: resultat == null ? null : noteProduit(l, resultat, p.id),
                   onRetirer: () => _retirer(context, p),
                   onTap: () => Navigator.of(context)
-                      .push(MaterialPageRoute<void>(builder: (_) => ProductScreen(productId: p.id))),
+                      .push(MaterialPageRoute<void>(builder: (_) => FicheAnalyse(productId: p.id, filtre: filtre))),
                 ),
               ),
           ],
@@ -263,21 +265,6 @@ class _OrdonnanceTab extends StatelessWidget {
       ]),
     ]);
   }
-}
-
-/// Pourquoi les interactions d'un produit n'ont pas été vérifiées ; null s'il l'a été.
-String? _note(AppLocalizations l, ResultatAnalyse r, String id) {
-  if (r.inconnus.contains(id)) return l.inconnuServeur;
-  for (final n in r.nonVerifiables) {
-    if (n.id != id) continue;
-    return switch (n.couverture) {
-      Couverture.aucune => l.nonVerifAucune,
-      Couverture.partielle => l.nonVerifPartielle(n.manquants.join(', ')),
-      Couverture.liaisonAVerifier => l.nonVerifLiaison,
-      Couverture.autre => l.nonVerifAutre(n.couvertureTexte),
-    };
-  }
-  return null;
 }
 
 class _CarteProduit extends StatelessWidget {

@@ -527,5 +527,22 @@
     }
   },
   "analyseIndisponible": "L'analyse a changé : revenez à la synthèse.",
-  "verifieEnPartieCourt": "vérifié en partie"
+  "verifieEnPartieCourt": "vérifié en partie",
+  "ficheComplete": "Fiche complète",
+  "dansCetteOrdonnance": "Dans cette ordonnance",
+  "effetsBientot": "Bientôt disponible : effets indésirables issus de VIDAL.",
+  "pasDansOrdonnance": "Ce médicament n'est plus dans l'ordonnance.",
+  "aucuneAvecAutres": "Aucune interaction avec les autres médicaments de l'ordonnance.",
+  "aucuneAvecVerifies": "Aucune interaction trouvée avec les médicaments vérifiés.",
+  "niveauAvec": "{niveau} avec {autre}",
+  "@niveauAvec": {
+    "placeholders": {
+      "niveau": {
+        "type": "String"
+      },
+      "autre": {
+        "type": "String"
+      }
+    }
+  }
 }

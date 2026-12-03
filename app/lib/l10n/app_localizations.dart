@@ -1245,6 +1245,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'vérifié en partie'**
   String get verifieEnPartieCourt;
+
+  /// No description provided for @ficheComplete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche complète'**
+  String get ficheComplete;
+
+  /// No description provided for @dansCetteOrdonnance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans cette ordonnance'**
+  String get dansCetteOrdonnance;
+
+  /// No description provided for @effetsBientot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt disponible : effets indésirables issus de VIDAL.'**
+  String get effetsBientot;
+
+  /// No description provided for @pasDansOrdonnance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce médicament n\'est plus dans l\'ordonnance.'**
+  String get pasDansOrdonnance;
+
+  /// No description provided for @aucuneAvecAutres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune interaction avec les autres médicaments de l\'ordonnance.'**
+  String get aucuneAvecAutres;
+
+  /// No description provided for @aucuneAvecVerifies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune interaction trouvée avec les médicaments vérifiés.'**
+  String get aucuneAvecVerifies;
+
+  /// No description provided for @niveauAvec.
+  ///
+  /// In fr, this message translates to:
+  /// **'{niveau} avec {autre}'**
+  String niveauAvec(String niveau, String autre);
 }
 
 class _AppLocalizationsDelegate

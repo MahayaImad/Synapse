@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/analyse.dart';
 import '../../data/ordonnance.dart';
 import '../../l10n/app_localizations.dart';
-import '../product/product_screen.dart';
 import '../theme.dart';
+import 'fiche_analyse.dart';
 import 'interactions_tab.dart';
 import 'niveaux.dart';
 
@@ -54,7 +54,7 @@ class DetailInteractions extends StatelessWidget {
                               .titleSmall!
                               .copyWith(color: niveauTon(context, n).texte, fontWeight: FontWeight.w800)),
                     ),
-                    for (final a in groupe) ...[const SizedBox(height: 8), _CarteAlerte(a, o)],
+                    for (final a in groupe) ...[const SizedBox(height: 8), _CarteAlerte(a, o, filtre)],
                   ],
                 if (NoteNonVerifies.utile(r)) ...[
                   const SizedBox(height: 16),
@@ -99,10 +99,11 @@ class _Filtre extends StatelessWidget {
 }
 
 class _CarteAlerte extends StatefulWidget {
-  const _CarteAlerte(this.a, this.o);
+  const _CarteAlerte(this.a, this.o, this.filtre);
 
   final Alerte a;
   final Ordonnance o;
+  final ValueNotifier<Niveau?> filtre;
 
   @override
   State<_CarteAlerte> createState() => _CarteAlerteState();
@@ -112,7 +113,7 @@ class _CarteAlerteState extends State<_CarteAlerte> {
   bool _ouvert = false;
 
   void _fiche(String id) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProductScreen(productId: id)));
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FicheAnalyse(productId: id, filtre: widget.filtre)));
 
   @override
   Widget build(BuildContext context) {

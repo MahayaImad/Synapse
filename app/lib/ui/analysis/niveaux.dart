@@ -53,15 +53,31 @@ class PastilleNiveau extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ton = niveauTon(context, niveau);
+    // Hauteur donnée par le texte et le remplissage : sigle centré à toutes les tailles de police.
     return Container(
-      constraints: const BoxConstraints(minWidth: 34, minHeight: 26),
-      padding: const EdgeInsetsDirectional.symmetric(horizontal: 6, vertical: 3),
+      constraints: const BoxConstraints(minWidth: 34),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(color: ton.pastille, borderRadius: BorderRadius.circular(13)),
       child: Text(texte ?? niveauSigle(niveau),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.labelMedium!.copyWith(color: ton.surPastille, fontWeight: FontWeight.w800)),
     );
   }
+}
+
+/// Mention courte sous un produit dont les interactions n'ont pas été vérifiées ; null s'il l'a été.
+String? noteProduit(AppLocalizations l, ResultatAnalyse r, String id) {
+  if (r.inconnus.contains(id)) return l.inconnuServeur;
+  for (final n in r.nonVerifiables) {
+    if (n.id != id) continue;
+    return switch (n.couverture) {
+      Couverture.aucune => l.nonVerifAucune,
+      Couverture.partielle => l.nonVerifPartielle(n.manquants.join(', ')),
+      Couverture.liaisonAVerifier => l.nonVerifLiaison,
+      Couverture.autre => l.nonVerifAutre(n.couvertureTexte),
+    };
+  }
+  return null;
 }
 
 /// Pourquoi un produit n'a pas été vérifié (après « MARQUE : »).

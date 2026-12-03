@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:synapse/ui/analysis/analysis_screen.dart';
 import 'package:synapse/ui/analysis/detail_screen.dart';
+import 'package:synapse/ui/analysis/fiche_analyse.dart';
 import 'package:synapse/ui/search/search_screen.dart';
 
 import '../app_harness.dart';
@@ -229,7 +230,8 @@ void main() {
       await open(tester, [doliprane, amlor], () => rep([alerte(doliprane, amlor, 20)]));
       await tap(tester, find.text('Voir le détail de 1 alerte'));
       await tap(tester, find.byTooltip('Fiche de AMLOR'));
-      expect(find.text('AMLODIPINE BESILATE', skipOffstage: false), findsWidgets);
+      expect(find.byType(FicheAnalyse), findsOneWidget);
+      expect(find.textContaining('AMLODIPINE BESILATE', findRichText: true), findsOneWidget);
     });
   });
 

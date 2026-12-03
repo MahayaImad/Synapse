@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:synapse/data/product.dart';
 import 'package:synapse/ui/analysis/analysis_screen.dart';
-import 'package:synapse/ui/product/product_screen.dart';
+import 'package:synapse/ui/analysis/fiche_analyse.dart';
 
 import '../app_harness.dart';
 import 'screen.dart';
@@ -141,11 +141,11 @@ void main() {
     expect(find.text('Aucun médicament'), findsOneWidget);
   });
 
-  testWidgets('carte → fiche du produit', (tester) async {
+  testWidgets('carte → fiche depuis l\'analyse', (tester) async {
     await open(tester, ids: [doliprane, cetiripex]);
     await tester.tap(find.text('DOLIPRANE'));
     await tester.pumpAndSettle();
-    expect(find.byType(ProductScreen), findsOneWidget);
+    expect(find.byType(FicheAnalyse), findsOneWidget);
   });
 
   testWidgets('« Voir les interactions » ouvre l\'onglet Interactions', (tester) async {

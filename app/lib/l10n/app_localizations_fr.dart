@@ -745,4 +745,31 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get verifieEnPartieCourt => 'vérifié en partie';
+
+  @override
+  String get ficheComplete => 'Fiche complète';
+
+  @override
+  String get dansCetteOrdonnance => 'Dans cette ordonnance';
+
+  @override
+  String get effetsBientot =>
+      'Bientôt disponible : effets indésirables issus de VIDAL.';
+
+  @override
+  String get pasDansOrdonnance =>
+      'Ce médicament n\'est plus dans l\'ordonnance.';
+
+  @override
+  String get aucuneAvecAutres =>
+      'Aucune interaction avec les autres médicaments de l\'ordonnance.';
+
+  @override
+  String get aucuneAvecVerifies =>
+      'Aucune interaction trouvée avec les médicaments vérifiés.';
+
+  @override
+  String niveauAvec(String niveau, String autre) {
+    return '$niveau avec $autre';
+  }
 }
