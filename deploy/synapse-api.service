@@ -13,7 +13,7 @@ EnvironmentFile=/home/imad/.config/synapse/api.env
 # Liens vers les fichiers en vigueur : mis à jour après chaque publication, pris en compte sans redémarrer l'API
 Environment=SYNAPSE_NOMENCLATURE=/home/imad/synapse-donnees/nomenclature.sqlite
 Environment=SYNAPSE_ANALYSE=/home/imad/synapse-donnees/analyse.sqlite
-# Adresse d'écoute : 127.0.0.1 (derrière Caddy) par défaut ; 0.0.0.0 pour le réseau local (pilote, voir README).
+# Adresse d'écoute : 127.0.0.1 (derrière Nginx) par défaut ; 0.0.0.0 pour le réseau local (pilote, voir README).
 # Une ligne SYNAPSE_API_HOTE=… dans api.env remplace cette valeur.
 Environment=SYNAPSE_API_HOTE=127.0.0.1
 ExecStart=/home/imad/Synapse/backend/.venv/bin/uvicorn --factory synapse_api.app:depuis_environnement --host ${SYNAPSE_API_HOTE} --port 8100 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header

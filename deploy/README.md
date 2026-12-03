@@ -1,11 +1,12 @@
 # Déploiement de l'API Synapse sur le serveur (mahaya.ddns.me)
 
 ```
-Téléphone ──HTTPS──▶ Caddy (443, certificat Let's Encrypt) ──▶ API (127.0.0.1:8100) ──▶ nomenclature + analyse VIDAL
+Téléphone ──HTTPS──▶ Nginx (443, certificat Let's Encrypt) ──▶ API (127.0.0.1:8100) ──▶ nomenclature + analyse VIDAL
 ```
 
 - **systemd** garde l'API allumée : démarrage au boot, relance en cas d'erreur, journaux.
-- **Caddy** expose l'API en HTTPS (certificat automatique) ; l'API elle-même n'écoute que sur 127.0.0.1.
+- **Nginx** expose l'API en HTTPS (certificat Let's Encrypt renouvelé par certbot) ; l'API elle-même n'écoute que
+  sur 127.0.0.1. Seul `/v1/` est transmis ; 10 requêtes/s par adresse au plus ; aucun journal d'accès.
 - Le contenu VIDAL ne quitte pas le serveur ; l'API ne reçoit que des identifiants de produits, rien n'est enregistré.
 
 ## 1. Code et dépendances
@@ -52,53 +53,82 @@ après un `git pull` qui change le code : `sudo systemctl restart synapse-api`.
 
 ## 4 bis. Mode réseau local (pilote, sans Internet)
 
-Tant que le serveur n'est pas joignable depuis Internet (ports entrants bloqués par le fournisseur d'accès ou IP
-partagée), l'API est servie **sur le réseau local seulement** : téléphones et PC sur le même Wi-Fi que le serveur,
-adresse `http://192.168.100.33:8100`. Sans HTTPS : la clé circule en clair sur le Wi-Fi local, à n'utiliser que sur
-un réseau de confiance (pas de Wi-Fi public). Aucune redirection de port sur la box.
+Seulement si le serveur ne peut pas être joint depuis Internet. L'API est alors servie sur le Wi-Fi du serveur,
+`http://192.168.100.33:8100`, sans HTTPS (clé en clair sur le Wi-Fi : réseau de confiance uniquement) :
 
 ```bash
 echo "SYNAPSE_API_HOTE=0.0.0.0" >> ~/.config/synapse/api.env
-sudo ufw delete allow 8100/tcp 2>/dev/null; sudo ufw allow from 192.168.100.0/24 to any port 8100 proto tcp
-sudo systemctl restart synapse-api && sudo systemctl stop caddy && sudo systemctl disable caddy
-curl -s http://192.168.100.33:8100/v1/sante                          # depuis le serveur ou un PC du réseau
+sudo ufw allow from 192.168.100.0/24 to any port 8100 proto tcp
+sudo systemctl restart synapse-api && sudo systemctl stop nginx
 ```
 
-Supprimer aussi, dans la box, toute redirection des ports 8100, 80 et 443. Retour au mode Internet (Caddy) :
-retirer la ligne `SYNAPSE_API_HOTE` d'`api.env`, `sudo ufw delete allow from 192.168.100.0/24 to any port 8100 proto tcp`,
-`sudo systemctl restart synapse-api && sudo systemctl enable --now caddy`.
+**Jamais de redirection du port 8100 sur la box** : la clé circulerait en clair sur Internet.
 
-## 5. Caddy
+## 5. Nginx et certificat HTTPS
 
-Installation (dépôt officiel, voir https://caddyserver.com/docs/install) :
+### 5.1 Repasser l'API derrière le proxy (si le mode 4 bis était actif)
 
 ```bash
-sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https curl
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
-sudo chmod o+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
-sudo apt update && sudo apt install -y caddy
+sed -i '/^SYNAPSE_API_HOTE=/d' ~/.config/synapse/api.env
+sudo ufw delete allow from 192.168.100.0/24 to any port 8100 proto tcp 2>/dev/null
+sudo ufw delete allow 8100/tcp 2>/dev/null
+sudo systemctl restart synapse-api
+ss -ltn | grep 8100                                                  # doit montrer 127.0.0.1:8100, pas 0.0.0.0
 ```
 
-Configuration :
+### 5.2 Installation
 
 ```bash
-caddy validate --config deploy/Caddyfile --adapter caddyfile         # sans sudo ; doit finir par « Valid configuration »
-sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
-sudo systemctl reload caddy
+sudo systemctl disable --now caddy 2>/dev/null                       # libère les ports 80/443 si Caddy était installé
+sudo apt update && sudo apt install -y nginx certbot
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo mkdir -p /var/www/certbot
+```
+
+### 5.3 Premier certificat (HTTP seul, le temps que Let's Encrypt vérifie le domaine)
+
+Pré-requis : la box redirige **80 et 443** vers 192.168.100.33 et le pare-feu les ouvre (section 6).
+
+```bash
+sudo cp deploy/nginx/synapse-http.conf /etc/nginx/sites-available/synapse
+sudo ln -sfn /etc/nginx/sites-available/synapse /etc/nginx/sites-enabled/synapse
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot certonly --webroot -w /var/www/certbot -d mahaya.ddns.me \
+     --agree-tos --no-eff-email --register-unsafely-without-email
+```
+
+`--register-unsafely-without-email` : aucune adresse n'est confiée à Let's Encrypt (pas d'avis d'expiration ; le
+renouvellement est automatique). Pour recevoir ces avis, remplacer par `-m <adresse>`.
+
+### 5.4 Configuration HTTPS définitive
+
+```bash
+sudo cp deploy/nginx/synapse.conf /etc/nginx/sites-available/synapse
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+### 5.5 Renouvellement automatique
+
+certbot installe un minuteur (deux essais par jour). Recharger Nginx après chaque renouvellement :
+
+```bash
+echo -e '#!/bin/sh\nsystemctl reload nginx' | sudo tee /etc/letsencrypt/renewal-hooks/deploy/nginx-reload.sh
+sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/nginx-reload.sh
+sudo certbot renew --dry-run                                         # doit finir par « Congratulations »
+systemctl list-timers | grep certbot
 ```
 
 ## 6. Réseau
 
 1. **DDNS** : `mahaya.ddns.me` doit pointer vers l'IP publique actuelle de la box
    (`dig +short mahaya.ddns.me` doit donner la même IP que `curl -s ifconfig.me`).
-2. **Routeur** : rediriger les ports **80** et **443** (TCP) vers l'adresse locale du serveur.
-   Le port 80 sert uniquement à Caddy pour obtenir et renouveler le certificat.
+2. **Routeur** : rediriger les ports **80** et **443** (TCP) vers 192.168.100.33, et **supprimer la redirection
+   8100**. Le port 80 ne sert qu'au certificat (et redirige vers HTTPS).
 3. **Pare-feu** :
    ```bash
    sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw status
    ```
-4. Ne pas ouvrir 8100 (ni 8890, 3000, 11434) : seul Caddy est exposé.
+4. Ne pas ouvrir 8100 (ni 8890, 3000, 11434) : seul Nginx est exposé.
 
 ## 7. Vérification depuis l'extérieur (téléphone en 4G, hors Wi-Fi de la maison)
 
@@ -108,15 +138,20 @@ curl -s -o /dev/null -w "%{http_code}\n" https://mahaya.ddns.me/v1/version     #
 curl -s -H "X-Cle-API: …" https://mahaya.ddns.me/v1/version                    # versions
 ```
 
-Certificat : `journalctl -u caddy --no-pager | grep -i certificate`.
+Dans l'app : À propos → Serveur d'analyse → adresse `https://mahaya.ddns.me` (sans port), puis « Tester la
+connexion ». Certificat : `sudo certbot certificates` (date d'expiration).
 
 ## Si ça ne marche pas
 
 | Symptôme | Cause probable |
 | --- | --- |
 | `curl localhost:8100/v1/sante` échoue | `systemctl status synapse-api` : clé manquante, chemin des liens, `uv sync` non fait |
-| Caddy ne trouve pas de certificat | ports 80/443 non redirigés, DDNS pas à jour, ou fournisseur d'accès qui bloque le port 80 |
-| 502 Bad Gateway | Caddy marche, l'API est arrêtée : `sudo systemctl start synapse-api` |
+| certbot échoue (« Timeout during connect », « unauthorized ») | port 80 non redirigé ou bloqué par le fournisseur d'accès, DDNS pas à jour, pare-feu |
+| `nginx -t` : « cannot load certificate » | synapse.conf installé avant le certificat : revenir à 5.3 |
+| `nginx` ne démarre pas : « Address already in use » | Caddy ou autre service sur 80/443 : `sudo ss -ltnp \| grep -E ':80 \|:443 '` |
+| 502 Bad Gateway | Nginx marche, l'API est arrêtée : `sudo systemctl start synapse-api` |
+| 429 Too Many Requests | limite de 10 requêtes/s atteinte (normal en rafale) |
+| L'app : « serveur injoignable » avec `http://…:8100` | l'app n'accepte le HTTP que vers 192.168.100.33 : utiliser `https://mahaya.ddns.me` |
 | Fonctionne en Wi-Fi local mais pas en 4G | redirection du routeur ou IP publique partagée (CGNAT) : voir avec le fournisseur d'accès |
 
 ## Après chaque nouvelle publication
