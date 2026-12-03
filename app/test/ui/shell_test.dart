@@ -142,4 +142,29 @@ void main() {
     await open(tester);
     expect(tester.takeException(), isNull);
   });
+
+  for (final (name, scale, b) in [('light', 1.0, Brightness.light), ('dark', 1.0, Brightness.dark), ('font130', 1.3, Brightness.light)]) {
+    testWidgets('golden coque $name', (tester) async {
+      phone(tester, textScale: scale, brightness: b);
+      await open(tester);
+      await typeQuery(tester, 'cetirizine');
+      await golden(tester, find.byType(MaterialApp), 'shell_search_$name');
+    });
+  }
+
+  testWidgets('golden coque fiche (sombre)', (tester) async {
+    phone(tester, brightness: Brightness.dark);
+    await open(tester);
+    await typeQuery(tester, 'zytrex enfant');
+    await tester.tap(find.byType(ProductTile).first);
+    await tester.pumpAndSettle();
+    await golden(tester, find.byType(MaterialApp), 'shell_product_dark');
+  });
+
+  testWidgets('golden coque bientôt', (tester) async {
+    phone(tester);
+    await open(tester);
+    await tab(tester, 'Analyse');
+    await golden(tester, find.byType(MaterialApp), 'shell_soon_light');
+  });
 }

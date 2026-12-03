@@ -91,11 +91,11 @@ class _SearchScreenState extends State<SearchScreen> {
                     decoration: InputDecoration(
                       hintText: l.searchHint,
                       prefixIcon: const Icon(Icons.search),
-                      // Sur le bandeau, le champ blanc se détache seul : pas de contour au repos.
+                      // Contour et focus propres au bandeau (le primaire clair s'y confondrait).
                       enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(26), borderSide: BorderSide(color: theme.colorScheme.surfaceContainerLowest)),
+                          borderRadius: BorderRadius.circular(26), borderSide: BorderSide(color: chrome.headerFieldBorder)),
                       focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(26), borderSide: BorderSide(color: chrome.navIndicator, width: 2)),
+                          borderRadius: BorderRadius.circular(26), borderSide: BorderSide(color: chrome.headerFocus, width: 2)),
                       suffixIcon: _query.isEmpty
                           ? null
                           : IconButton(

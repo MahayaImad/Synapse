@@ -131,24 +131,45 @@ class AccentColors extends ThemeExtension<AccentColors> {
 /// Bandeau du haut et barre de navigation du bas.
 @immutable
 class ChromeColors extends ThemeExtension<ChromeColors> {
-  const ChromeColors({required this.header, required this.onHeader, required this.navIndicator, required this.onNavIndicator});
+  const ChromeColors({required this.header, required this.onHeader, required this.navIndicator, required this.onNavIndicator,
+      required this.headerFieldBorder, required this.headerFocus});
 
   static const light = ChromeColors(
-      header: SynapsePalette.acier, onHeader: Color(0xFFFFFFFF), navIndicator: SynapsePalette.bleuCiel, onNavIndicator: SynapsePalette.texte);
+      header: SynapsePalette.acier,
+      onHeader: Color(0xFFFFFFFF),
+      navIndicator: SynapsePalette.bleuCiel,
+      onNavIndicator: SynapsePalette.texte,
+      headerFieldBorder: Color(0xFFFFFFFF),
+      headerFocus: SynapsePalette.bleuCiel);
   static const dark = ChromeColors(
-      header: Color(0xFF1E3242), onHeader: Color(0xFFFFFFFF), navIndicator: Color(0xFF2C4A63), onNavIndicator: Color(0xFFE3EEF6));
+      header: Color(0xFF1E3242),
+      onHeader: Color(0xFFFFFFFF),
+      navIndicator: Color(0xFF2C4A63),
+      onNavIndicator: Color(0xFFE3EEF6),
+      headerFieldBorder: SynapsePalette.bleuMoyen,
+      headerFocus: SynapsePalette.bleuCiel);
 
   final Color header;
   final Color onHeader;
   final Color navIndicator;
   final Color onNavIndicator;
 
+  /// Contour au repos d'un champ posé sur le bandeau (≥ 3:1 avec le bandeau).
+  final Color headerFieldBorder;
+
+  /// Anneau de focus d'un champ posé sur le bandeau (≥ 3:1 avec le bandeau).
+  final Color headerFocus;
+
   @override
-  ChromeColors copyWith({Color? header, Color? onHeader, Color? navIndicator, Color? onNavIndicator}) => ChromeColors(
+  ChromeColors copyWith({Color? header, Color? onHeader, Color? navIndicator, Color? onNavIndicator, Color? headerFieldBorder,
+          Color? headerFocus}) =>
+      ChromeColors(
         header: header ?? this.header,
         onHeader: onHeader ?? this.onHeader,
         navIndicator: navIndicator ?? this.navIndicator,
         onNavIndicator: onNavIndicator ?? this.onNavIndicator,
+        headerFieldBorder: headerFieldBorder ?? this.headerFieldBorder,
+        headerFocus: headerFocus ?? this.headerFocus,
       );
 
   @override
@@ -159,6 +180,8 @@ class ChromeColors extends ThemeExtension<ChromeColors> {
           onHeader: Color.lerp(onHeader, other.onHeader, t)!,
           navIndicator: Color.lerp(navIndicator, other.navIndicator, t)!,
           onNavIndicator: Color.lerp(onNavIndicator, other.onNavIndicator, t)!,
+          headerFieldBorder: Color.lerp(headerFieldBorder, other.headerFieldBorder, t)!,
+          headerFocus: Color.lerp(headerFocus, other.headerFocus, t)!,
         );
 }
 

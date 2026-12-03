@@ -78,6 +78,8 @@ void main() {
         expect(contrast(s.primary, s.surface), greaterThanOrEqualTo(3.0), reason: 'liens et icônes');
         expect(contrast(f.border, f.fill), greaterThanOrEqualTo(3.0), reason: 'contour de champ / champ');
         expect(contrast(f.border, s.surface), greaterThanOrEqualTo(3.0), reason: 'contour de champ / fond');
+        expect(contrast(c.headerFieldBorder, c.header), greaterThanOrEqualTo(3.0), reason: 'champ sur le bandeau');
+        expect(contrast(c.headerFocus, c.header), greaterThanOrEqualTo(3.0), reason: 'focus sur le bandeau');
       });
 
       test('$nom : gravités lisibles, sigle blanc sur pastille', () {
