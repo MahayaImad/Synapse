@@ -1,12 +1,26 @@
 # Déploiement de l'API Synapse sur le serveur (mahaya.ddns.me)
 
 ```
-Téléphone ──HTTPS──▶ Nginx (443, certificat Let's Encrypt) ──▶ API (127.0.0.1:8100) ──▶ nomenclature + analyse VIDAL
+Téléphone ──HTTPS──▶ Nginx (443, mahaya.ddns.me/synapse/) ──▶ API (127.0.0.1:8100) ──▶ nomenclature + analyse VIDAL
 ```
 
 - **systemd** garde l'API allumée : démarrage au boot, relance en cas d'erreur, journaux.
 - **Nginx** expose l'API en HTTPS (certificat Let's Encrypt renouvelé par certbot) ; l'API elle-même n'écoute que
-  sur 127.0.0.1. Seul `/v1/` est transmis ; 10 requêtes/s par adresse au plus ; aucun journal d'accès.
+  sur 127.0.0.1. L'API est servie sous le préfixe `/synapse/` (le domaine accueille d'autres applications) :
+  `https://mahaya.ddns.me/synapse/v1/…` → API `/v1/…`. Seul `/synapse/v1/` est transmis ; 10 requêtes/s par
+  adresse au plus ; aucun journal d'accès pour Synapse.
+
+Fichiers Nginx (`deploy/nginx/`) :
+
+| Fichier | Installé dans | Rôle |
+| --- | --- | --- |
+| `mahaya-http.conf` | `sites-available/mahaya` (temporaire) | HTTP seul, le temps d'obtenir le premier certificat |
+| `mahaya.conf` | `sites-available/mahaya` | domaine `mahaya.ddns.me` : HTTPS, redirection HTTP, inclut une ligne par application |
+| `synapse.conf` | `snippets/synapse.conf` | `location /synapse/v1/` → API |
+| `synapse-limites.conf` | `conf.d/synapse-limites.conf` | limite de débit (contexte http) |
+
+Ajouter une autre application : créer `/etc/nginx/snippets/autre-appli.conf` avec ses `location /autre-appli/ { … }`,
+décommenter la ligne `include` correspondante dans `mahaya.conf`, puis `sudo nginx -t && sudo systemctl reload nginx`.
 - Le contenu VIDAL ne quitte pas le serveur ; l'API ne reçoit que des identifiants de produits, rien n'est enregistré.
 
 ## 1. Code et dépendances
@@ -90,8 +104,8 @@ sudo mkdir -p /var/www/certbot
 Pré-requis : la box redirige **80 et 443** vers 192.168.100.33 et le pare-feu les ouvre (section 6).
 
 ```bash
-sudo cp deploy/nginx/synapse-http.conf /etc/nginx/sites-available/synapse
-sudo ln -sfn /etc/nginx/sites-available/synapse /etc/nginx/sites-enabled/synapse
+sudo cp deploy/nginx/mahaya-http.conf /etc/nginx/sites-available/mahaya
+sudo ln -sfn /etc/nginx/sites-available/mahaya /etc/nginx/sites-enabled/mahaya
 sudo nginx -t && sudo systemctl reload nginx
 sudo certbot certonly --webroot -w /var/www/certbot -d mahaya.ddns.me \
      --agree-tos --no-eff-email --register-unsafely-without-email
@@ -102,8 +116,20 @@ renouvellement est automatique). Pour recevoir ces avis, remplacer par `-m <adre
 
 ### 5.4 Configuration HTTPS définitive
 
+Si l'ancienne configuration (API à la racine, fichier `sites-available/synapse`) est en place, la retirer d'abord,
+sinon `nginx -t` signale la zone « synapse » et le domaine en double :
+
 ```bash
-sudo cp deploy/nginx/synapse.conf /etc/nginx/sites-available/synapse
+sudo rm -f /etc/nginx/sites-enabled/synapse /etc/nginx/sites-available/synapse
+```
+
+Puis :
+
+```bash
+sudo cp deploy/nginx/synapse-limites.conf /etc/nginx/conf.d/
+sudo cp deploy/nginx/synapse.conf /etc/nginx/snippets/synapse.conf
+sudo cp deploy/nginx/mahaya.conf /etc/nginx/sites-available/mahaya
+sudo ln -sfn /etc/nginx/sites-available/mahaya /etc/nginx/sites-enabled/mahaya
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
@@ -133,12 +159,12 @@ systemctl list-timers | grep certbot
 ## 7. Vérification depuis l'extérieur (téléphone en 4G, hors Wi-Fi de la maison)
 
 ```bash
-curl -s https://mahaya.ddns.me/v1/sante                                       # {"statut":"ok"}
-curl -s -o /dev/null -w "%{http_code}\n" https://mahaya.ddns.me/v1/version     # 401 sans clé
-curl -s -H "X-Cle-API: …" https://mahaya.ddns.me/v1/version                    # versions
+curl -s https://mahaya.ddns.me/synapse/v1/sante                                       # {"statut":"ok"}
+curl -s -o /dev/null -w "%{http_code}\n" https://mahaya.ddns.me/synapse/v1/version     # 401 sans clé
+curl -s -o /dev/null -w "%{http_code}\n" https://mahaya.ddns.me/v1/sante               # 404 (plus à la racine)
 ```
 
-Dans l'app : À propos → Serveur d'analyse → adresse `https://mahaya.ddns.me` (sans port), puis « Tester la
+Dans l'app : À propos → Serveur d'analyse → adresse `https://mahaya.ddns.me/synapse` (sans port), puis « Tester la
 connexion ». Certificat : `sudo certbot certificates` (date d'expiration).
 
 ## Si ça ne marche pas
@@ -147,11 +173,13 @@ connexion ». Certificat : `sudo certbot certificates` (date d'expiration).
 | --- | --- |
 | `curl localhost:8100/v1/sante` échoue | `systemctl status synapse-api` : clé manquante, chemin des liens, `uv sync` non fait |
 | certbot échoue (« Timeout during connect », « unauthorized ») | port 80 non redirigé ou bloqué par le fournisseur d'accès, DDNS pas à jour, pare-feu |
-| `nginx -t` : « cannot load certificate » | synapse.conf installé avant le certificat : revenir à 5.3 |
+| `nginx -t` : « cannot load certificate » | mahaya.conf installé avant le certificat : revenir à 5.3 |
 | `nginx` ne démarre pas : « Address already in use » | Caddy ou autre service sur 80/443 : `sudo ss -ltnp \| grep -E ':80 \|:443 '` |
 | 502 Bad Gateway | Nginx marche, l'API est arrêtée : `sudo systemctl start synapse-api` |
 | 429 Too Many Requests | limite de 10 requêtes/s atteinte (normal en rafale) |
-| L'app : « serveur injoignable » avec `http://…:8100` | l'app n'accepte le HTTP que vers 192.168.100.33 : utiliser `https://mahaya.ddns.me` |
+| L'app : « serveur injoignable » avec `http://…:8100` | l'app n'accepte le HTTP que vers 192.168.100.33 : utiliser `https://mahaya.ddns.me/synapse` |
+| L'app refuse l'adresse `https://mahaya.ddns.me/synapse` | APK antérieure au préfixe : installer la nouvelle APK |
+| `nginx -t` : « zero size shared memory zone "synapse" » | `conf.d/synapse-limites.conf` absent (5.4) |
 | Fonctionne en Wi-Fi local mais pas en 4G | redirection du routeur ou IP publique partagée (CGNAT) : voir avec le fournisseur d'accès |
 
 ## Après chaque nouvelle publication

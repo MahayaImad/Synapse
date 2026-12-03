@@ -18,8 +18,17 @@ void main() {
       }
     });
 
+    test('chemin accepté : API servie sous un préfixe (plusieurs applications sur le même domaine)', () {
+      for (final ok in ['https://mahaya.ddns.me/synapse', 'https://mahaya.ddns.me/synapse/', 'https://h.dz/apps/synapse',
+        'http://192.168.100.33/synapse']) {
+        expect(ApiSettings.addressError(ok), isNull, reason: ok);
+      }
+      expect(ApiSettings.normalize('https://mahaya.ddns.me/synapse/'), 'https://mahaya.ddns.me/synapse');
+    });
+
     test('adresse invalide', () {
-      for (final ko in ['', '192.168.100.33:8100', 'ftp://192.168.1.1', 'https://', 'http://192.168.1.1/v1/analyse?x']) {
+      for (final ko in ['', '192.168.100.33:8100', 'ftp://192.168.1.1', 'https://', 'http://192.168.1.1/v1/analyse?x',
+        'https://mahaya.ddns.me/synapse#x', 'https://u:p@mahaya.ddns.me/synapse', 'https://mahaya.ddns.me/a b']) {
         expect(ApiSettings.addressError(ko), isNotNull, reason: ko);
       }
     });

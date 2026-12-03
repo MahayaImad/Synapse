@@ -255,11 +255,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverAddressHelp =>
-      'http://192.168.… sur le réseau local, sinon https://';
+      'https://domaine/chemin, ou http://192.168.… sur le réseau local';
 
   @override
   String get serverAddressInvalid =>
-      'Adresse invalide (ex. https://api.exemple.dz)';
+      'Adresse invalide (ex. https://mahaya.ddns.me/synapse)';
 
   @override
   String get serverAddressHttpPublic =>

@@ -55,7 +55,7 @@ void main() {
     expect(h.api.address, '');
     await tester.enterText(field('api-url'), 'serveur');
     await tap(tester, 'Enregistrer le serveur');
-    expect(find.text('Adresse invalide (ex. https://api.exemple.dz)'), findsOneWidget);
+    expect(find.text('Adresse invalide (ex. https://mahaya.ddns.me/synapse)'), findsOneWidget);
   });
 
   testWidgets('enregistrer : adresse et clé gardées, champ clé vidé', (tester) async {

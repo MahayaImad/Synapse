@@ -72,10 +72,16 @@ class ApiSettings extends ChangeNotifier {
     return a;
   }
 
+  /// Préfixe facultatif (API servie sous un chemin, ex. https://mahaya.ddns.me/synapse) : segments simples.
+  static final _prefixe = RegExp(r'^(/[A-Za-z0-9._~-]+)*/?$');
+
   /// https pour tout hôte ; http seulement vers une adresse IPv4 privée (serveur sur le réseau local).
+  /// Un préfixe de chemin est accepté ; jamais d'identifiants, de requête ni de fragment dans l'adresse.
   static AddressError? addressError(String address) {
-    final uri = Uri.tryParse(normalize(address));
-    if (uri == null || uri.host.isEmpty || (uri.path.isNotEmpty && uri.path != '/') || uri.hasQuery || uri.hasFragment) {
+    final a = normalize(address);
+    final uri = Uri.tryParse(a);
+    if (uri == null || uri.host.isEmpty || uri.userInfo.isNotEmpty || uri.hasQuery || uri.hasFragment ||
+        a.contains(' ') || !_prefixe.hasMatch(uri.path)) {
       return AddressError.invalid;
     }
     return switch (uri.scheme) {

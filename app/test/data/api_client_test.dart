@@ -41,6 +41,16 @@ void main() {
     expect(v.vidalLivraison, '261120101');
   });
 
+  test('adresse avec préfixe : /synapse/v1/…', () async {
+    await settings.setAddress('https://mahaya.ddns.me/synapse/');
+    final urls = <String>[];
+    await client((r) async {
+      urls.add(r.url.toString());
+      return r.url.path.endsWith('/sante') ? http.Response('{"statut":"ok"}', 200) : http.Response(jsonEncode(versionJson), 200);
+    }).testConnection();
+    expect(urls, ['https://mahaya.ddns.me/synapse/v1/sante', 'https://mahaya.ddns.me/synapse/v1/version']);
+  });
+
   test('tester la connexion : santé puis version', () async {
     final urls = <String>[];
     final v = await client((r) async {

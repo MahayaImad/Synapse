@@ -547,13 +547,13 @@ abstract class AppLocalizations {
   /// No description provided for @serverAddressHelp.
   ///
   /// In fr, this message translates to:
-  /// **'http://192.168.… sur le réseau local, sinon https://'**
+  /// **'https://domaine/chemin, ou http://192.168.… sur le réseau local'**
   String get serverAddressHelp;
 
   /// No description provided for @serverAddressInvalid.
   ///
   /// In fr, this message translates to:
-  /// **'Adresse invalide (ex. https://api.exemple.dz)'**
+  /// **'Adresse invalide (ex. https://mahaya.ddns.me/synapse)'**
   String get serverAddressInvalid;
 
   /// No description provided for @serverAddressHttpPublic.
