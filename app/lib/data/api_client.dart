@@ -1,0 +1,90 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import 'api_settings.dart';
+
+enum ApiFailure { notConfigured, unreachable, timeout, unauthorized, server, invalidResponse }
+
+/// Échec d'appel à l'API ; le message ne contient jamais la clé d'accès.
+class ApiException implements Exception {
+  const ApiException(this.failure, [this.detail = '']);
+
+  final ApiFailure failure;
+  final String detail;
+
+  @override
+  String toString() => 'ApiException(${failure.name}${detail.isEmpty ? '' : ': $detail'})';
+}
+
+/// Versions des données du serveur (GET /v1/version).
+class ServerVersion {
+  const ServerVersion({required this.nomenclature, required this.vidalDate, required this.vidalLivraison});
+
+  final String nomenclature;
+  final String vidalDate;
+  final String vidalLivraison;
+
+  static ServerVersion fromJson(Object? j) {
+    if (j case {'nomenclature': final String n, 'vidal': {'date': final String d, 'livraison': final String l}}) {
+      return ServerVersion(nomenclature: n, vidalDate: d, vidalLivraison: l);
+    }
+    throw const ApiException(ApiFailure.invalidResponse, 'version');
+  }
+}
+
+/// Client de l'API Synapse (serveur en Algérie). N'envoie que des identifiants de produits.
+class ApiClient {
+  ApiClient({required this.client, required this.settings, this.timeout = const Duration(seconds: 10)});
+
+  final http.Client client;
+  final ApiSettings settings;
+  final Duration timeout;
+
+  Future<void> health() async {
+    await _send('GET', '/v1/sante', withKey: false);
+  }
+
+  Future<ServerVersion> version() async => ServerVersion.fromJson(await _send('GET', '/v1/version'));
+
+  /// Santé (sans clé) puis version (avec clé) : distingue « serveur injoignable » de « clé refusée ».
+  Future<ServerVersion> testConnection() async {
+    await health();
+    return version();
+  }
+
+  Future<Object?> _send(String method, String path, {Object? body, bool withKey = true}) async {
+    final key = withKey ? await settings.key() : null;
+    if (settings.address.isEmpty || (withKey && (key == null || key.isEmpty))) {
+      throw const ApiException(ApiFailure.notConfigured);
+    }
+    final request = http.Request(method, Uri.parse('${settings.address}$path'));
+    request.headers['Accept'] = 'application/json';
+    if (key != null) request.headers['X-Cle-API'] = key;
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json; charset=utf-8';
+      request.body = jsonEncode(body);
+    }
+    final http.Response response;
+    try {
+      response = await http.Response.fromStream(await client.send(request).timeout(timeout)).timeout(timeout);
+    } on TimeoutException {
+      throw const ApiException(ApiFailure.timeout);
+    } on SocketException catch (e) {
+      throw ApiException(ApiFailure.unreachable, e.message);
+    } on http.ClientException catch (e) {
+      throw ApiException(ApiFailure.unreachable, e.message);
+    } on HandshakeException {
+      throw const ApiException(ApiFailure.unreachable, 'TLS');
+    }
+    if (response.statusCode == 401 || response.statusCode == 403) throw const ApiException(ApiFailure.unauthorized);
+    if (response.statusCode != 200) throw ApiException(ApiFailure.server, 'HTTP ${response.statusCode}');
+    try {
+      return jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      throw const ApiException(ApiFailure.invalidResponse, 'JSON');
+    }
+  }
+}

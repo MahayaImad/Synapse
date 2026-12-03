@@ -6,8 +6,9 @@ import '../../services.dart';
 import '../format.dart';
 import '../theme.dart';
 import '../widgets/info_row.dart';
+import 'server_card.dart';
 
-/// Version installée, mises à jour et adresse du manifeste.
+/// Version installée, mises à jour, adresse du manifeste et serveur d'analyse.
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
 
@@ -132,6 +133,7 @@ class _AboutScreenState extends State<AboutScreen> {
                   ]),
                 ),
               ),
+              const ServerCard(),
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 24, 0),
                 child: Text(l.disclaimer, style: theme.textTheme.bodyMedium!.copyWith(color: theme.colorScheme.onSurfaceVariant)),

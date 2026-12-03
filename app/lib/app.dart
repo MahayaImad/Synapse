@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'data/api_client.dart';
+import 'data/api_settings.dart';
 import 'data/settings.dart';
 import 'data/store.dart';
 import 'data/update_service.dart';
@@ -9,12 +11,14 @@ import 'services.dart';
 import 'ui/theme.dart';
 
 class SynapseApp extends StatelessWidget {
-  const SynapseApp({super.key, required this.store, required this.updates, required this.settings, required this.home,
-      this.messengerKey});
+  const SynapseApp({super.key, required this.store, required this.updates, required this.settings, required this.api,
+      required this.apiClient, required this.home, this.messengerKey});
 
   final NomenclatureStore store;
   final UpdateService updates;
   final Settings settings;
+  final ApiSettings api;
+  final ApiClient apiClient;
   final Widget home;
   final GlobalKey<ScaffoldMessengerState>? messengerKey;
 
@@ -24,6 +28,8 @@ class SynapseApp extends StatelessWidget {
       store: store,
       updates: updates,
       settings: settings,
+      api: api,
+      apiClient: apiClient,
       child: MaterialApp(
         onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
         debugShowCheckedModeBanner: false,

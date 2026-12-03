@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
+import 'data/api_client.dart';
+import 'data/api_settings.dart';
 import 'data/settings.dart';
 import 'data/store.dart';
 import 'data/update_service.dart';
@@ -29,6 +31,8 @@ Future<void> start() async {
     return;
   }
   final settings = await Settings.load();
+  final api = await ApiSettings.load(const KeystoreSecretStore());
+  final apiClient = ApiClient(client: http.Client(), settings: api);
   final updates = UpdateService(
     client: http.Client(),
     store: store,
@@ -36,7 +40,7 @@ Future<void> start() async {
     onUnmeteredNetwork: () async => (await Connectivity().checkConnectivity()).contains(ConnectivityResult.wifi),
   );
   final messenger = GlobalKey<ScaffoldMessengerState>();
-  runApp(SynapseApp(store: store, updates: updates, settings: settings, messengerKey: messenger, home: const AppShell()));
+  runApp(SynapseApp(store: store, updates: updates, settings: settings, api: api, apiClient: apiClient, messengerKey: messenger, home: const AppShell()));
   Future<void> tick() async {
     if (updates.due) notifyUpdate(messenger, await updates.check());
   }

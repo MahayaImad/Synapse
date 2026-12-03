@@ -246,4 +246,74 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get analysisSoon =>
       'L\'analyse des interactions d\'une ordonnance arrive dans une prochaine version.';
+
+  @override
+  String get serverTitle => 'Serveur d\'analyse';
+
+  @override
+  String get serverNotConfigured =>
+      'Non configuré : l\'analyse des interactions est indisponible.';
+
+  @override
+  String get serverKeySaved => 'Clé enregistrée sur ce téléphone';
+
+  @override
+  String get serverAddress => 'Adresse du serveur';
+
+  @override
+  String get serverAddressHelp =>
+      'http://192.168.… sur le réseau local, sinon https://';
+
+  @override
+  String get serverAddressInvalid =>
+      'Adresse invalide (ex. https://api.exemple.dz)';
+
+  @override
+  String get serverAddressHttpPublic =>
+      'http:// seulement sur le réseau local (192.168.…, 10.…) ; sinon https://';
+
+  @override
+  String get serverKey => 'Clé d\'accès';
+
+  @override
+  String get serverKeyHelp => 'Fournie par l\'administrateur du serveur';
+
+  @override
+  String get serverKeyReplace => 'Clé enregistrée : saisir pour la remplacer';
+
+  @override
+  String get serverSave => 'Enregistrer le serveur';
+
+  @override
+  String get serverSaved => 'Serveur enregistré';
+
+  @override
+  String get serverDeleteKey => 'Supprimer la clé';
+
+  @override
+  String get serverTest => 'Tester la connexion';
+
+  @override
+  String serverTestOk(String nomenclature, String vidal, String livraison) {
+    return 'Connexion réussie. Nomenclature du serveur : $nomenclature ; VIDAL $vidal (livraison $livraison).';
+  }
+
+  @override
+  String get apiNotConfigured => 'Renseignez l\'adresse et la clé du serveur.';
+
+  @override
+  String get apiUnreachable =>
+      'Serveur injoignable. Vérifiez le Wi-Fi et l\'adresse.';
+
+  @override
+  String get apiTimeout => 'Le serveur ne répond pas (délai dépassé).';
+
+  @override
+  String get apiUnauthorized => 'Clé d\'accès refusée par le serveur.';
+
+  @override
+  String get apiServer => 'Erreur du serveur. Réessayez plus tard.';
+
+  @override
+  String get apiInvalidResponse => 'Réponse inattendue du serveur.';
 }

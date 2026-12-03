@@ -531,6 +531,132 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L\'analyse des interactions d\'une ordonnance arrive dans une prochaine version.'**
   String get analysisSoon;
+
+  /// No description provided for @serverTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur d\'analyse'**
+  String get serverTitle;
+
+  /// No description provided for @serverNotConfigured.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non configuré : l\'analyse des interactions est indisponible.'**
+  String get serverNotConfigured;
+
+  /// No description provided for @serverKeySaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé enregistrée sur ce téléphone'**
+  String get serverKeySaved;
+
+  /// No description provided for @serverAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse du serveur'**
+  String get serverAddress;
+
+  /// No description provided for @serverAddressHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'http://192.168.… sur le réseau local, sinon https://'**
+  String get serverAddressHelp;
+
+  /// No description provided for @serverAddressInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse invalide (ex. https://api.exemple.dz)'**
+  String get serverAddressInvalid;
+
+  /// No description provided for @serverAddressHttpPublic.
+  ///
+  /// In fr, this message translates to:
+  /// **'http:// seulement sur le réseau local (192.168.…, 10.…) ; sinon https://'**
+  String get serverAddressHttpPublic;
+
+  /// No description provided for @serverKey.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé d\'accès'**
+  String get serverKey;
+
+  /// No description provided for @serverKeyHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournie par l\'administrateur du serveur'**
+  String get serverKeyHelp;
+
+  /// No description provided for @serverKeyReplace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé enregistrée : saisir pour la remplacer'**
+  String get serverKeyReplace;
+
+  /// No description provided for @serverSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le serveur'**
+  String get serverSave;
+
+  /// No description provided for @serverSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur enregistré'**
+  String get serverSaved;
+
+  /// No description provided for @serverDeleteKey.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la clé'**
+  String get serverDeleteKey;
+
+  /// No description provided for @serverTest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tester la connexion'**
+  String get serverTest;
+
+  /// No description provided for @serverTestOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion réussie. Nomenclature du serveur : {nomenclature} ; VIDAL {vidal} (livraison {livraison}).'**
+  String serverTestOk(String nomenclature, String vidal, String livraison);
+
+  /// No description provided for @apiNotConfigured.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renseignez l\'adresse et la clé du serveur.'**
+  String get apiNotConfigured;
+
+  /// No description provided for @apiUnreachable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur injoignable. Vérifiez le Wi-Fi et l\'adresse.'**
+  String get apiUnreachable;
+
+  /// No description provided for @apiTimeout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur ne répond pas (délai dépassé).'**
+  String get apiTimeout;
+
+  /// No description provided for @apiUnauthorized.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé d\'accès refusée par le serveur.'**
+  String get apiUnauthorized;
+
+  /// No description provided for @apiServer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur du serveur. Réessayez plus tard.'**
+  String get apiServer;
+
+  /// No description provided for @apiInvalidResponse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse inattendue du serveur.'**
+  String get apiInvalidResponse;
 }
 
 class _AppLocalizationsDelegate
