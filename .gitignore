@@ -131,6 +131,8 @@ backend/.venv/
 
 # Base VIDAL (licence de recherche) : jamais dans git
 vidal_db/
+documents/html-vmp/
+vmp_*.html
 *.db
 .pytest_cache/
 __pycache__/
