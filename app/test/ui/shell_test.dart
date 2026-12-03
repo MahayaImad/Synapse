@@ -56,7 +56,7 @@ void main() {
     expect(avant, greaterThan(0));
     await tab(tester, 'À propos');
     expect(find.byType(AboutScreen), findsOneWidget);
-    expect(bar(tester).selectedIndex, 3);
+    expect(bar(tester).selectedIndex, 4);
     await tab(tester, 'Recherche');
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'cetirizine');
     expect(find.byType(ProductTile).evaluate().length, avant);
@@ -123,15 +123,15 @@ void main() {
     await open(tester);
     // Destinations mesurées directement (les guides Flutter sur tout l'écran : screens_theme_test).
     final destinations = find.byType(NavigationDestination).evaluate();
-    expect(destinations, hasLength(4));
+    expect(destinations, hasLength(5));
     for (final e in destinations) {
       expect(e.size!.width >= 48 && e.size!.height >= 48, isTrue, reason: '${e.size}');
     }
     // Libellé lu par le lecteur d'écran pour chaque destination.
     final handle = tester.ensureSemantics();
-    for (final (i, label) in ['Accueil', 'Recherche', 'Analyse', 'À propos'].indexed) {
+    for (final (i, label) in ['Accueil', 'Recherche', 'Analyse', 'Axone', 'À propos'].indexed) {
       expect(tester.getSemantics(find.byType(NavigationDestination).at(i)),
-          containsSemantics(label: '$label\nOnglet ${i + 1} sur 4', isButton: true, hasTapAction: true), reason: label);
+          containsSemantics(label: '$label\nOnglet ${i + 1} sur 5', isButton: true, hasTapAction: true), reason: label);
     }
     handle.dispose();
   });

@@ -235,6 +235,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navAnalysis => 'Analyse';
 
   @override
+  String get navAxone => 'Axone';
+
+  @override
   String get navAbout => 'À propos';
 
   @override
@@ -826,94 +829,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Touchez un produit pour voir ses équivalents en vigueur.';
 
   @override
-  String get questionTitle => 'Question sur l\'ordonnance';
+  String get axoneOpenFiche => 'Voir dans la fiche';
 
   @override
-  String get questionAsk => 'Poser une question';
-
-  @override
-  String get questionAskSub =>
-      'Réponses tirées des fiches VIDAL de ces médicaments';
-
-  @override
-  String questionScope(String marques) {
-    return 'Recherche dans les fiches VIDAL de : $marques';
-  }
-
-  @override
-  String get questionLabel => 'Votre question';
-
-  @override
-  String get questionHint =>
-      'Ex. : peut-on le prendre pendant l\'allaitement ?';
-
-  @override
-  String get questionPrivacy =>
-      'N\'écrivez ni nom ni information sur le patient.';
-
-  @override
-  String get questionSearch => 'Chercher dans les fiches';
-
-  @override
-  String get questionSuggestions => 'Questions fréquentes';
-
-  @override
-  String get questionSuggestGrossesse => 'Grossesse et allaitement ?';
-
-  @override
-  String get questionSuggestEffets => 'Effets indésirables fréquents ?';
-
-  @override
-  String get questionSuggestRein => 'Insuffisance rénale ?';
-
-  @override
-  String get questionSuggestAlcool => 'Alcool et alimentation ?';
-
-  @override
-  String get questionSearching => 'Recherche dans les fiches VIDAL…';
-
-  @override
-  String get questionUncertainTitle => 'Incertain';
-
-  @override
-  String get questionUncertainText =>
-      'Je ne trouve pas cette information dans les fiches VIDAL des médicaments de l\'ordonnance. Reformulez la question ou consultez la fiche complète.';
-
-  @override
-  String questionResults(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n extraits VIDAL',
-      one: '1 extrait VIDAL',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get questionExact =>
-      'Texte VIDAL exact, à interpréter par le pharmacien.';
-
-  @override
-  String get questionKeywordsOnly =>
-      'Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.';
-
-  @override
-  String get questionChosenByAi =>
-      'Extraits choisis par l\'IA parmi les fiches : texte VIDAL exact, à interpréter par le pharmacien.';
-
-  @override
-  String get questionAnswerTitle => 'Réponse';
-
-  @override
-  String get questionAnswerBy =>
-      'Rédigée par l\'IA à partir des fiches VIDAL : touchez un numéro pour lire le passage cité et le vérifier.';
-
-  @override
-  String get questionOpenFiche => 'Voir dans la fiche';
-
-  @override
-  String questionSourceLink(int n, String marques, String rubrique) {
+  String axoneSourceLink(int n, String marques, String rubrique) {
     return 'Référence $n : $marques, $rubrique. Ouvrir la fiche VIDAL.';
   }
 
@@ -926,13 +845,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ficheVidalCited => 'Passage cité';
 
   @override
-  String questionNoFiche(String marques) {
+  String axoneNoFiche(String marques) {
     return 'Pas de fiche VIDAL pour : $marques';
-  }
-
-  @override
-  String questionUnknown(String marques) {
-    return 'Inconnu du serveur : $marques';
   }
 
   @override
@@ -941,5 +855,74 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get questionTooShort => 'Écrivez au moins 3 caractères.';
+  String get axoneTitle => 'Axone';
+
+  @override
+  String get axoneAsk => 'Demander à Axone';
+
+  @override
+  String get axoneAskSub =>
+      'L\'assistant qui répond à partir des fiches VIDAL de ces médicaments';
+
+  @override
+  String get axoneNew => 'Nouvelle conversation';
+
+  @override
+  String get axoneScopeNone =>
+      'Pas d\'ordonnance en cours : nommez le médicament dans votre question.';
+
+  @override
+  String axoneScopeOrdonnance(String marques) {
+    return 'Ordonnance en cours : $marques';
+  }
+
+  @override
+  String get axoneHello => 'Bonjour, je suis Axone';
+
+  @override
+  String get axoneIntro =>
+      'Je réponds à vos questions à partir des fiches VIDAL des médicaments de l\'ordonnance en cours ou de ceux que vous nommez. Chaque information renvoie au passage cité de la fiche.';
+
+  @override
+  String get axoneSuggestions => 'Pour commencer';
+
+  @override
+  String get axoneSuggestGrossesse => 'Grossesse et allaitement ?';
+
+  @override
+  String get axoneSuggestPosologie => 'Posologie chez l\'adulte ?';
+
+  @override
+  String get axoneSuggestEffets => 'Effets indésirables fréquents ?';
+
+  @override
+  String get axoneSuggestRein => 'Insuffisance rénale ?';
+
+  @override
+  String get axoneYou => 'Vous';
+
+  @override
+  String get axoneExtractsOnly =>
+      'Je n\'ai pas pu rédiger de réponse sûre. Voici les passages VIDAL les plus proches :';
+
+  @override
+  String get axoneNotFound =>
+      'Je ne trouve pas cette information dans les fiches VIDAL.';
+
+  @override
+  String get axoneCheck =>
+      'Touchez un numéro pour lire le passage cité dans la fiche VIDAL.';
+
+  @override
+  String get axoneThinking => 'Axone consulte les fiches VIDAL…';
+
+  @override
+  String get axoneHint => 'Votre question à Axone';
+
+  @override
+  String get axoneSend => 'Envoyer';
+
+  @override
+  String get axonePrivacy =>
+      'Sans nom ni donnée du patient · réponses tirées de VIDAL : la décision reste au pharmacien.';
 }

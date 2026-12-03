@@ -60,18 +60,8 @@ void main() {
         'avertissement': 'Outil d\'aide à la dispensation : la décision reste au pharmacien.',
       };
 
-  Map<String, Object?> reponseQuestion() {
-    final j = jsonDecode(File('test/fixtures/api_question.json').readAsStringSync()) as Map<String, Object?>;
-    final e = j['extraits'] as List;
-    (e[0] as Map)['produits'] = [{'id': amlor, 'marque': marque(amlor)}];
-    (e[1] as Map)['produits'] = [
-      {'id': doliprane, 'marque': marque(doliprane)},
-      {'id': biprofenid, 'marque': marque(biprofenid)},
-    ];
-    return j
-      ..['sans_fiche'] = [asthalin]
-      ..['inconnus'] = <String>[];
-  }
+  Map<String, Object?> reponseAxone() =>
+      jsonDecode(File('test/fixtures/api_axone.json').readAsStringSync()) as Map<String, Object?>;
 
   Future<void> tap(WidgetTester tester, Finder f) async {
     if (f.evaluate().isEmpty) {
@@ -93,7 +83,7 @@ void main() {
           apiHandler: (r) async => panne
               ? http.Response('', 503)
               : http.Response.bytes(
-                  utf8.encode(jsonEncode(r.url.path.endsWith('/v1/question') ? reponseQuestion() : reponse())), 200),
+                  utf8.encode(jsonEncode(r.url.path.endsWith('/v1/axone') ? reponseAxone() : reponse())), 200),
         )))!;
     phone(tester,
         brightness: v == Variante.sombre ? Brightness.dark : Brightness.light,
@@ -146,15 +136,12 @@ void main() {
       await demarrer(t, v, ShellTab.analysis, ordonnance, panne: true);
       await tap(t, find.textContaining('Interactions'));
     },
-    'question': (t, v) async {
-      await demarrer(t, v, ShellTab.analysis, ordonnance);
-      await tap(t, find.byTooltip('Poser une question'));
-      FocusManager.instance.primaryFocus?.unfocus();
-      await t.pumpAndSettle();
-    },
-    'question_reponse': (t, v) async {
-      await demarrer(t, v, ShellTab.analysis, ordonnance);
-      await tap(t, find.byTooltip('Poser une question'));
+    'axone': (t, v) => demarrer(t, v, ShellTab.axone, ordonnance),
+    'axone_reponse': (t, v) async {
+      await demarrer(t, v, ShellTab.axone, ordonnance);
+      // Liste de l'accueil d'Axone (pas le champ de saisie, lui aussi défilable)
+      await t.scrollUntilVisible(find.text('Insuffisance rénale ?'), 200,
+          scrollable: find.descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable)).first);
       await tap(t, find.text('Insuffisance rénale ?'));
     },
     'a_propos': (t, v) => demarrer(t, v, ShellTab.about, []),

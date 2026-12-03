@@ -508,6 +508,12 @@ abstract class AppLocalizations {
   /// **'Analyse'**
   String get navAnalysis;
 
+  /// No description provided for @navAxone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Axone'**
+  String get navAxone;
+
   /// No description provided for @navAbout.
   ///
   /// In fr, this message translates to:
@@ -1378,149 +1384,17 @@ abstract class AppLocalizations {
   /// **'Touchez un produit pour voir ses équivalents en vigueur.'**
   String get retraitsAide;
 
-  /// No description provided for @questionTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Question sur l\'ordonnance'**
-  String get questionTitle;
-
-  /// No description provided for @questionAsk.
-  ///
-  /// In fr, this message translates to:
-  /// **'Poser une question'**
-  String get questionAsk;
-
-  /// No description provided for @questionAskSub.
-  ///
-  /// In fr, this message translates to:
-  /// **'Réponses tirées des fiches VIDAL de ces médicaments'**
-  String get questionAskSub;
-
-  /// No description provided for @questionScope.
-  ///
-  /// In fr, this message translates to:
-  /// **'Recherche dans les fiches VIDAL de : {marques}'**
-  String questionScope(String marques);
-
-  /// No description provided for @questionLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre question'**
-  String get questionLabel;
-
-  /// No description provided for @questionHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ex. : peut-on le prendre pendant l\'allaitement ?'**
-  String get questionHint;
-
-  /// No description provided for @questionPrivacy.
-  ///
-  /// In fr, this message translates to:
-  /// **'N\'écrivez ni nom ni information sur le patient.'**
-  String get questionPrivacy;
-
-  /// No description provided for @questionSearch.
-  ///
-  /// In fr, this message translates to:
-  /// **'Chercher dans les fiches'**
-  String get questionSearch;
-
-  /// No description provided for @questionSuggestions.
-  ///
-  /// In fr, this message translates to:
-  /// **'Questions fréquentes'**
-  String get questionSuggestions;
-
-  /// No description provided for @questionSuggestGrossesse.
-  ///
-  /// In fr, this message translates to:
-  /// **'Grossesse et allaitement ?'**
-  String get questionSuggestGrossesse;
-
-  /// No description provided for @questionSuggestEffets.
-  ///
-  /// In fr, this message translates to:
-  /// **'Effets indésirables fréquents ?'**
-  String get questionSuggestEffets;
-
-  /// No description provided for @questionSuggestRein.
-  ///
-  /// In fr, this message translates to:
-  /// **'Insuffisance rénale ?'**
-  String get questionSuggestRein;
-
-  /// No description provided for @questionSuggestAlcool.
-  ///
-  /// In fr, this message translates to:
-  /// **'Alcool et alimentation ?'**
-  String get questionSuggestAlcool;
-
-  /// No description provided for @questionSearching.
-  ///
-  /// In fr, this message translates to:
-  /// **'Recherche dans les fiches VIDAL…'**
-  String get questionSearching;
-
-  /// No description provided for @questionUncertainTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Incertain'**
-  String get questionUncertainTitle;
-
-  /// No description provided for @questionUncertainText.
-  ///
-  /// In fr, this message translates to:
-  /// **'Je ne trouve pas cette information dans les fiches VIDAL des médicaments de l\'ordonnance. Reformulez la question ou consultez la fiche complète.'**
-  String get questionUncertainText;
-
-  /// No description provided for @questionResults.
-  ///
-  /// In fr, this message translates to:
-  /// **'{n, plural, =1{1 extrait VIDAL} other{{n} extraits VIDAL}}'**
-  String questionResults(int n);
-
-  /// No description provided for @questionExact.
-  ///
-  /// In fr, this message translates to:
-  /// **'Texte VIDAL exact, à interpréter par le pharmacien.'**
-  String get questionExact;
-
-  /// No description provided for @questionKeywordsOnly.
-  ///
-  /// In fr, this message translates to:
-  /// **'Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.'**
-  String get questionKeywordsOnly;
-
-  /// No description provided for @questionChosenByAi.
-  ///
-  /// In fr, this message translates to:
-  /// **'Extraits choisis par l\'IA parmi les fiches : texte VIDAL exact, à interpréter par le pharmacien.'**
-  String get questionChosenByAi;
-
-  /// No description provided for @questionAnswerTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Réponse'**
-  String get questionAnswerTitle;
-
-  /// No description provided for @questionAnswerBy.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rédigée par l\'IA à partir des fiches VIDAL : touchez un numéro pour lire le passage cité et le vérifier.'**
-  String get questionAnswerBy;
-
-  /// No description provided for @questionOpenFiche.
+  /// No description provided for @axoneOpenFiche.
   ///
   /// In fr, this message translates to:
   /// **'Voir dans la fiche'**
-  String get questionOpenFiche;
+  String get axoneOpenFiche;
 
   /// Libellé lu par le lecteur d'écran pour un renvoi [n] de la réponse.
   ///
   /// In fr, this message translates to:
   /// **'Référence {n} : {marques}, {rubrique}. Ouvrir la fiche VIDAL.'**
-  String questionSourceLink(int n, String marques, String rubrique);
+  String axoneSourceLink(int n, String marques, String rubrique);
 
   /// No description provided for @ficheVidalTitle.
   ///
@@ -1534,17 +1408,11 @@ abstract class AppLocalizations {
   /// **'Passage cité'**
   String get ficheVidalCited;
 
-  /// No description provided for @questionNoFiche.
+  /// No description provided for @axoneNoFiche.
   ///
   /// In fr, this message translates to:
   /// **'Pas de fiche VIDAL pour : {marques}'**
-  String questionNoFiche(String marques);
-
-  /// No description provided for @questionUnknown.
-  ///
-  /// In fr, this message translates to:
-  /// **'Inconnu du serveur : {marques}'**
-  String questionUnknown(String marques);
+  String axoneNoFiche(String marques);
 
   /// No description provided for @niveauRisque.
   ///
@@ -1552,11 +1420,131 @@ abstract class AppLocalizations {
   /// **'Niveau {niveau}'**
   String niveauRisque(String niveau);
 
-  /// No description provided for @questionTooShort.
+  /// No description provided for @axoneTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Écrivez au moins 3 caractères.'**
-  String get questionTooShort;
+  /// **'Axone'**
+  String get axoneTitle;
+
+  /// No description provided for @axoneAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander à Axone'**
+  String get axoneAsk;
+
+  /// No description provided for @axoneAskSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'assistant qui répond à partir des fiches VIDAL de ces médicaments'**
+  String get axoneAskSub;
+
+  /// No description provided for @axoneNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle conversation'**
+  String get axoneNew;
+
+  /// No description provided for @axoneScopeNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas d\'ordonnance en cours : nommez le médicament dans votre question.'**
+  String get axoneScopeNone;
+
+  /// No description provided for @axoneScopeOrdonnance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordonnance en cours : {marques}'**
+  String axoneScopeOrdonnance(String marques);
+
+  /// No description provided for @axoneHello.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, je suis Axone'**
+  String get axoneHello;
+
+  /// No description provided for @axoneIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je réponds à vos questions à partir des fiches VIDAL des médicaments de l\'ordonnance en cours ou de ceux que vous nommez. Chaque information renvoie au passage cité de la fiche.'**
+  String get axoneIntro;
+
+  /// No description provided for @axoneSuggestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour commencer'**
+  String get axoneSuggestions;
+
+  /// No description provided for @axoneSuggestGrossesse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grossesse et allaitement ?'**
+  String get axoneSuggestGrossesse;
+
+  /// No description provided for @axoneSuggestPosologie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Posologie chez l\'adulte ?'**
+  String get axoneSuggestPosologie;
+
+  /// No description provided for @axoneSuggestEffets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effets indésirables fréquents ?'**
+  String get axoneSuggestEffets;
+
+  /// No description provided for @axoneSuggestRein.
+  ///
+  /// In fr, this message translates to:
+  /// **'Insuffisance rénale ?'**
+  String get axoneSuggestRein;
+
+  /// No description provided for @axoneYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous'**
+  String get axoneYou;
+
+  /// No description provided for @axoneExtractsOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n\'ai pas pu rédiger de réponse sûre. Voici les passages VIDAL les plus proches :'**
+  String get axoneExtractsOnly;
+
+  /// No description provided for @axoneNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne trouve pas cette information dans les fiches VIDAL.'**
+  String get axoneNotFound;
+
+  /// No description provided for @axoneCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez un numéro pour lire le passage cité dans la fiche VIDAL.'**
+  String get axoneCheck;
+
+  /// No description provided for @axoneThinking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Axone consulte les fiches VIDAL…'**
+  String get axoneThinking;
+
+  /// No description provided for @axoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre question à Axone'**
+  String get axoneHint;
+
+  /// No description provided for @axoneSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get axoneSend;
+
+  /// No description provided for @axonePrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans nom ni donnée du patient · réponses tirées de VIDAL : la décision reste au pharmacien.'**
+  String get axonePrivacy;
 }
 
 class _AppLocalizationsDelegate

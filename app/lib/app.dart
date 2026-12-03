@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'data/api_client.dart';
 import 'data/api_settings.dart';
+import 'data/axone.dart';
 import 'data/ordonnance.dart';
 import 'data/settings.dart';
 import 'data/store.dart';
@@ -13,7 +14,7 @@ import 'ui/theme.dart';
 
 class SynapseApp extends StatelessWidget {
   const SynapseApp({super.key, required this.store, required this.updates, required this.settings, required this.api,
-      required this.apiClient, required this.ordonnance, required this.home, this.messengerKey});
+      required this.apiClient, required this.ordonnance, required this.axone, required this.home, this.messengerKey});
 
   final NomenclatureStore store;
   final UpdateService updates;
@@ -21,6 +22,7 @@ class SynapseApp extends StatelessWidget {
   final ApiSettings api;
   final ApiClient apiClient;
   final Ordonnance ordonnance;
+  final ConversationAxone axone;
   final Widget home;
   final GlobalKey<ScaffoldMessengerState>? messengerKey;
 
@@ -33,6 +35,7 @@ class SynapseApp extends StatelessWidget {
       api: api,
       apiClient: apiClient,
       ordonnance: ordonnance,
+      axone: axone,
       child: MaterialApp(
         onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
         debugShowCheckedModeBanner: false,

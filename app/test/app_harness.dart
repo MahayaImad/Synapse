@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:synapse/app.dart';
 import 'package:synapse/data/api_client.dart';
 import 'package:synapse/data/api_settings.dart';
+import 'package:synapse/data/axone.dart';
 import 'package:synapse/data/ordonnance.dart';
 import 'package:synapse/data/settings.dart';
 import 'package:synapse/data/store.dart';
@@ -17,7 +18,8 @@ import 'data/store_test.dart' show assetsFrom;
 /// Dépendances réelles sur le fichier de test, réseau simulé.
 class Harness {
   Harness._(this.dir, this.store, this.settings, this.updates, this.api, this.apiClient)
-      : ordonnance = Ordonnance(apiClient.analyser);
+      : ordonnance = Ordonnance(apiClient.analyser),
+        axone = ConversationAxone(apiClient.axone);
 
   final Directory dir;
   final NomenclatureStore store;
@@ -26,6 +28,7 @@ class Harness {
   final ApiSettings api;
   final ApiClient apiClient;
   final Ordonnance ordonnance;
+  final ConversationAxone axone;
 
   /// [apiHandler] simule le serveur d'analyse ; [apiAddress] et [apiKey] le préconfigurent.
   static Future<Harness> create({http.Client? client, String manifestUrl = '', MockClientHandler? apiHandler,
@@ -49,11 +52,12 @@ class Harness {
   }
 
   Widget app(Widget home, {GlobalKey<ScaffoldMessengerState>? messenger}) =>
-      SynapseApp(store: store, updates: updates, settings: settings, api: api, apiClient: apiClient, ordonnance: ordonnance, home: home,
+      SynapseApp(store: store, updates: updates, settings: settings, api: api, apiClient: apiClient, ordonnance: ordonnance, axone: axone, home: home,
           messengerKey: messenger);
 
   void dispose() {
     ordonnance.dispose();
+    axone.dispose();
     store.dispose();
     dir.deleteSync(recursive: true);
   }

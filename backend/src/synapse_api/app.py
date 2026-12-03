@@ -8,10 +8,19 @@ from __future__ import annotations
 import hmac
 import json
 import sqlite3
+from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
+from synapse_admin.axone import (
+    Axone,
+    Medicament,
+    ReponseAxone,
+    detecteur,
+    perimetre,
+    requete,
+)
 from synapse_admin.search import search
 from synapse_admin.vidal_analyse import analyser
 from synapse_admin.vidal_claude import SelecteurClaude
@@ -31,6 +40,23 @@ class DemandeAnalyse(BaseModel):
 class DemandeQuestion(BaseModel):
     produits: list[str] = Field(min_length=1, max_length=30, description="Identifiants des produits de l'ordonnance")
     question: str = Field(min_length=3, max_length=500, description="Question du pharmacien, sans donnée patient")
+
+
+class Tour(BaseModel):
+    role: Literal["pharmacien", "axone"]
+    texte: str = Field(min_length=1, max_length=4000)
+
+
+class DemandeAxone(BaseModel):
+    produits: list[str] = Field(default_factory=list, max_length=30, description="Ordonnance en cours (identifiants)")
+    messages: list[Tour] = Field(min_length=1, max_length=20, description="Conversation, sans donnée patient")
+
+    @model_validator(mode="after")
+    def _dernier_tour(self):
+        dernier = self.messages[-1]
+        if dernier.role != "pharmacien" or not 2 <= len(dernier.texte.strip()) <= 1000:
+            raise ValueError("le dernier message est une question du pharmacien (2 à 1 000 caractères)")
+        return self
 
 
 class ProduitRef(BaseModel):
@@ -76,13 +102,17 @@ def _lecture(path) -> sqlite3.Connection:
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 
 
-def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: SelecteurClaude | None = None) -> FastAPI:
+def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: SelecteurClaude | None = None,
+              axone: Axone | None = None) -> FastAPI:
     if encodeur is None and config.embedding_url:
         # Question : 3 s au plus pour le sens (Ollama occupé, par ex. pendant le calcul des vecteurs), puis mots-clés seuls
         encodeur = EncodeurOllama(config.embedding_url, config.embedding_modele, delai=3)
     if selecteur is None and config.llm == "claude":
         import anthropic  # clé lue dans ANTHROPIC_API_KEY ; 20 s au plus, puis passages de la recherche seule
-        selecteur = SelecteurClaude(anthropic.Anthropic(timeout=20.0, max_retries=1), config.llm_modele)
+        client_llm = anthropic.Anthropic(timeout=20.0, max_retries=1)
+        selecteur = SelecteurClaude(client_llm, config.llm_modele)
+        if axone is None:
+            axone = Axone(anthropic.Anthropic(timeout=30.0, max_retries=1), config.llm_modele)
     app = FastAPI(title="API Synapse", version="1", docs_url="/v1/docs", openapi_url="/v1/openapi.json")
 
     def cle(x_cle_api: str | None = Header(default=None)) -> None:
@@ -227,6 +257,57 @@ def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: Selec
                 "source": f"© VIDAL, livraison {meta.get('vidal_livraison')} ({meta.get('vidal_date')})",
                 "sans_fiche": [pid for pid in ids if pid in connus and any(g not in fiches_ for g in connus[pid][1])],
                 "inconnus": [pid for pid in ids if pid not in connus], "avertissement": AVERTISSEMENT}
+
+    @app.post("/v1/axone", dependencies=[Depends(cle)])
+    def axone_tour(demande: DemandeAxone) -> dict:
+        """Un tour de conversation avec Axone, limité aux fiches VIDAL des médicaments de l'ordonnance et de ceux
+        nommés dans la conversation. Chaque phrase de contenu cite ses extraits et est vérifiée contre eux.
+        Rien n'est conservé ni journalisé ; seuls les textes de la conversation et les passages partent chez Claude."""
+        if config.fiches is None:
+            raise HTTPException(status_code=503, detail="fiches VIDAL non installées sur le serveur")
+        messages = [m.model_dump() for m in demande.messages]
+        ids = list(dict.fromkeys(demande.produits))
+        c = _lecture(config.analyse)
+        try:
+            ordonnance = [Medicament(marque, tuple(int(g) for g in (gr or "").split()), "ordonnance")
+                          for _, marque, gr in sorted(c.execute(
+                              f"SELECT id, marque, groupes FROM produit WHERE id IN ({','.join('?' * len(ids))})", ids),
+                              key=lambda r: ids.index(r[0]))] if ids else []
+        finally:
+            c.close()
+        medicaments = perimetre(messages, ordonnance, detecteur(config.analyse))
+        tous = sorted({g for m in medicaments for g in m.groupes})
+        f = _lecture(config.fiches)
+        try:
+            meta = dict(f.execute("SELECT cle, valeur FROM meta"))
+            fiches_ = {g: (t, rv) for g, t, rv in f.execute(
+                f"SELECT groupe, titre, revise_le FROM fiche WHERE groupe IN ({','.join('?' * len(tous))})",
+                tous)} if tous else {}
+        finally:
+            f.close()
+        noms: dict[int, list[str]] = {}
+        for m in medicaments:
+            for g in m.groupes:
+                if g in fiches_ and m.nom not in noms.setdefault(g, []):
+                    noms[g].append(m.nom)
+        r = (rechercher_passages(config.fiches, list(fiches_), requete(messages), encodeur, limite=16,
+                                 seuil=config.embedding_seuil) if fiches_ else None)
+        passages = r.passages if r else []
+        if axone is not None:
+            rep = axone.repondre(messages, passages, noms, [m.nom for m in medicaments])
+        else:
+            rep = ReponseAxone(passages[:8], [], "recherche")
+        extraits = [{"groupe": p.groupe, "fiche": fiches_[p.groupe][0], "medicaments": noms[p.groupe],
+                     "rubrique": p.rubrique, "rubrique_titre": p.contexte.split(" > ")[0], "contexte": p.contexte,
+                     "texte": p.texte, "niveau": p.niveau, "citation": citation(p.groupe, fiches_[p.groupe][1])}
+                    for p in rep.passages]
+        reponse = [{"texte": p.texte, "sources": p.sources} for p in rep.reponse]
+        return {"reponse": reponse, "extraits": extraits, "selection": rep.selection,
+                "mode": r.mode if r else "mots-clés", "incertain": not reponse and not extraits,
+                "medicaments": [{"nom": m.nom, "origine": m.origine, "fiche": any(g in fiches_ for g in m.groupes)}
+                                for m in medicaments],
+                "source": f"© VIDAL, livraison {meta.get('vidal_livraison')} ({meta.get('vidal_date')})",
+                "avertissement": AVERTISSEMENT}
 
     @app.post("/v1/analyse", dependencies=[Depends(cle)], response_model=AnalyseOut)
     def analyse(demande: DemandeAnalyse) -> AnalyseOut:

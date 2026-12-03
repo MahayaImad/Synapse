@@ -1,5 +1,5 @@
 {
-  "@@locale": "fr",
+  "@locale": "fr",
   "appTitle": "Synapse",
   "searchHint": "Rechercher un médicament",
   "searchEmptyHelp": "Marque, DCI, code DCI ou laboratoire",
@@ -118,6 +118,7 @@
   "navHome": "Accueil",
   "navSearch": "Recherche",
   "navAnalysis": "Analyse",
+  "navAxone": "Axone",
   "navAbout": "À propos",
   "comingSoon": "Bientôt disponible",
   "serverTitle": "Serveur d'analyse",
@@ -584,45 +585,9 @@
     }
   },
   "retraitsAide": "Touchez un produit pour voir ses équivalents en vigueur.",
-  "questionTitle": "Question sur l'ordonnance",
-  "questionAsk": "Poser une question",
-  "questionAskSub": "Réponses tirées des fiches VIDAL de ces médicaments",
-  "questionScope": "Recherche dans les fiches VIDAL de : {marques}",
-  "@questionScope": {
-    "placeholders": {
-      "marques": {
-        "type": "String"
-      }
-    }
-  },
-  "questionLabel": "Votre question",
-  "questionHint": "Ex. : peut-on le prendre pendant l'allaitement ?",
-  "questionPrivacy": "N'écrivez ni nom ni information sur le patient.",
-  "questionSearch": "Chercher dans les fiches",
-  "questionSuggestions": "Questions fréquentes",
-  "questionSuggestGrossesse": "Grossesse et allaitement ?",
-  "questionSuggestEffets": "Effets indésirables fréquents ?",
-  "questionSuggestRein": "Insuffisance rénale ?",
-  "questionSuggestAlcool": "Alcool et alimentation ?",
-  "questionSearching": "Recherche dans les fiches VIDAL…",
-  "questionUncertainTitle": "Incertain",
-  "questionUncertainText": "Je ne trouve pas cette information dans les fiches VIDAL des médicaments de l'ordonnance. Reformulez la question ou consultez la fiche complète.",
-  "questionResults": "{n, plural, =1{1 extrait VIDAL} other{{n} extraits VIDAL}}",
-  "@questionResults": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "questionExact": "Texte VIDAL exact, à interpréter par le pharmacien.",
-  "questionKeywordsOnly": "Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.",
-  "questionChosenByAi": "Extraits choisis par l'IA parmi les fiches : texte VIDAL exact, à interpréter par le pharmacien.",
-  "questionAnswerTitle": "Réponse",
-  "questionAnswerBy": "Rédigée par l'IA à partir des fiches VIDAL : touchez un numéro pour lire le passage cité et le vérifier.",
-  "questionOpenFiche": "Voir dans la fiche",
-  "questionSourceLink": "Référence {n} : {marques}, {rubrique}. Ouvrir la fiche VIDAL.",
-  "@questionSourceLink": {
+  "axoneOpenFiche": "Voir dans la fiche",
+  "axoneSourceLink": "Référence {n} : {marques}, {rubrique}. Ouvrir la fiche VIDAL.",
+  "@axoneSourceLink": {
     "description": "Libellé lu par le lecteur d'écran pour un renvoi [n] de la réponse.",
     "placeholders": {
       "n": {
@@ -645,16 +610,8 @@
     }
   },
   "ficheVidalCited": "Passage cité",
-  "questionNoFiche": "Pas de fiche VIDAL pour : {marques}",
-  "@questionNoFiche": {
-    "placeholders": {
-      "marques": {
-        "type": "String"
-      }
-    }
-  },
-  "questionUnknown": "Inconnu du serveur : {marques}",
-  "@questionUnknown": {
+  "axoneNoFiche": "Pas de fiche VIDAL pour : {marques}",
+  "@axoneNoFiche": {
     "placeholders": {
       "marques": {
         "type": "String"
@@ -669,5 +626,32 @@
       }
     }
   },
-  "questionTooShort": "Écrivez au moins 3 caractères."
+  "axoneTitle": "Axone",
+  "axoneAsk": "Demander à Axone",
+  "axoneAskSub": "L'assistant qui répond à partir des fiches VIDAL de ces médicaments",
+  "axoneNew": "Nouvelle conversation",
+  "axoneScopeNone": "Pas d'ordonnance en cours : nommez le médicament dans votre question.",
+  "axoneScopeOrdonnance": "Ordonnance en cours : {marques}",
+  "@axoneScopeOrdonnance": {
+    "placeholders": {
+      "marques": {
+        "type": "String"
+      }
+    }
+  },
+  "axoneHello": "Bonjour, je suis Axone",
+  "axoneIntro": "Je réponds à vos questions à partir des fiches VIDAL des médicaments de l'ordonnance en cours ou de ceux que vous nommez. Chaque information renvoie au passage cité de la fiche.",
+  "axoneSuggestions": "Pour commencer",
+  "axoneSuggestGrossesse": "Grossesse et allaitement ?",
+  "axoneSuggestPosologie": "Posologie chez l'adulte ?",
+  "axoneSuggestEffets": "Effets indésirables fréquents ?",
+  "axoneSuggestRein": "Insuffisance rénale ?",
+  "axoneYou": "Vous",
+  "axoneExtractsOnly": "Je n'ai pas pu rédiger de réponse sûre. Voici les passages VIDAL les plus proches :",
+  "axoneNotFound": "Je ne trouve pas cette information dans les fiches VIDAL.",
+  "axoneCheck": "Touchez un numéro pour lire le passage cité dans la fiche VIDAL.",
+  "axoneThinking": "Axone consulte les fiches VIDAL…",
+  "axoneHint": "Votre question à Axone",
+  "axoneSend": "Envoyer",
+  "axonePrivacy": "Sans nom ni donnée du patient · réponses tirées de VIDAL : la décision reste au pharmacien."
 }

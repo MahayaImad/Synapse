@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import 'about/about_screen.dart';
 import 'analysis/analysis_screen.dart';
+import 'axone/axone_screen.dart';
 import 'home/home_screen.dart';
 import 'search/search_screen.dart';
 import 'shell_scope.dart';
 
 /// Onglets de la barre du bas, dans l'ordre affiché.
-enum ShellTab { home, search, analysis, about }
+enum ShellTab { home, search, analysis, axone, about }
 
-/// Coque de l'app : barre de navigation du bas (Accueil, Recherche, Analyse, À propos).
+/// Coque de l'app : barre de navigation du bas (Accueil, Recherche, Analyse, Axone, À propos).
 ///
 /// Chaque onglet a son propre [Navigator] : la fiche s'ouvre dans l'onglet et la barre reste visible ;
 /// changer d'onglet conserve l'état (saisie et résultats de la recherche). Un onglet n'est construit
@@ -61,6 +62,7 @@ class _AppShellState extends State<AppShell> {
         ShellTab.home => const HomeScreen(),
         ShellTab.search => const SearchScreen(),
         ShellTab.analysis => const AnalysisScreen(),
+        ShellTab.axone => const AxoneScreen(),
         ShellTab.about => const AboutScreen(),
       };
 
@@ -72,6 +74,7 @@ class _AppShellState extends State<AppShell> {
       showAnalysis: () => _show(ShellTab.analysis),
       showSearch: _showSearch,
       showAbout: () => _show(ShellTab.about),
+      showAxone: () => _show(ShellTab.axone),
       searchRequests: _searchRequests,
       child: Scaffold(
       body: IndexedStack(
@@ -92,7 +95,11 @@ class _AppShellState extends State<AppShell> {
               const SizedBox.shrink(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
+      // Cinq onglets : texte de la barre agrandi au plus ×1,1 pour que les libellés tiennent sur une ligne
+      // (le contenu des écrans suit, lui, la taille choisie par l'utilisateur).
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.1,
+        child: NavigationBar(
         selectedIndex: _tab.index,
         onDestinationSelected: _select,
         destinations: [
@@ -100,8 +107,11 @@ class _AppShellState extends State<AppShell> {
           NavigationDestination(icon: const Icon(Icons.search), label: l.navSearch),
           NavigationDestination(
               icon: const Icon(Icons.description_outlined), selectedIcon: const Icon(Icons.description), label: l.navAnalysis),
+          NavigationDestination(
+              icon: const Icon(Icons.forum_outlined), selectedIcon: const Icon(Icons.forum), label: l.navAxone),
           NavigationDestination(icon: const Icon(Icons.info_outline), selectedIcon: const Icon(Icons.info), label: l.navAbout),
         ],
+      ),
       ),
     ),
     );

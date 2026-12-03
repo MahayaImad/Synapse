@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'analyse.dart';
 import 'api_settings.dart';
 import 'fiche_vidal.dart';
-import 'question.dart';
+import 'axone.dart';
 
 enum ApiFailure { notConfigured, unreachable, timeout, unauthorized, server, invalidResponse }
 
@@ -67,17 +67,16 @@ class ApiClient {
     return ResultatAnalyse.fromJson(await _send('POST', '/v1/analyse', body: {'produits': produits}));
   }
 
-  /// Question du pharmacien sur les fiches VIDAL des produits (1 à 30, doublons retirés ; question de 3 à 500
-  /// caractères). Seuls les identifiants et la question partent ; la recherche par le sens peut prendre plus de temps.
-  Future<ReponseQuestion> question(List<String> ids, String question) async {
+  /// Un tour de conversation avec Axone : ordonnance en cours (0 à 30 identifiants) et conversation (20 tours au
+  /// plus, sans donnée patient). Rien d'autre ne part ; la rédaction par Claude peut prendre plusieurs secondes.
+  Future<ReponseAxone> axone(List<String> ids, List<Map<String, String>> messages) async {
     final produits = ids.toSet().toList();
-    final q = question.trim();
-    if (produits.isEmpty || produits.length > 30) {
-      throw ArgumentError.value(produits.length, 'ids', 'de 1 à 30 produits distincts');
+    if (produits.length > 30) throw ArgumentError.value(produits.length, 'ids', '30 produits au plus');
+    if (messages.isEmpty || messages.length > 20 || messages.last['role'] != 'pharmacien') {
+      throw ArgumentError.value(messages.length, 'messages', '1 à 20 tours, le dernier du pharmacien');
     }
-    if (q.length < 3 || q.length > 500) throw ArgumentError.value(q.length, 'question', 'de 3 à 500 caractères');
-    return ReponseQuestion.fromJson(await _send('POST', '/v1/question',
-        body: {'produits': produits, 'question': q}, timeout: timeout * 4)); // recherche + Claude (20 s au plus côté serveur)
+    return ReponseAxone.fromJson(await _send('POST', '/v1/axone',
+        body: {'produits': produits, 'messages': messages}, timeout: timeout * 5));
   }
 
   /// Fiche VIDAL complète d'un groupe DCI (référence d'une réponse). Rien d'autre que le numéro ne part.

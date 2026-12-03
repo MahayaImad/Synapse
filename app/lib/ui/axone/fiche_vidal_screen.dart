@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../data/api_client.dart';
 import '../../data/fiche_vidal.dart';
-import '../../data/question.dart' show NiveauRisque;
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../api_messages.dart';

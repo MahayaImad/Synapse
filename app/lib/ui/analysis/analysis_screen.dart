@@ -8,11 +8,11 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../format.dart';
 import '../search/search_screen.dart';
+import '../shell_scope.dart';
 import '../theme.dart';
 import 'fiche_analyse.dart';
 import 'interactions_tab.dart';
 import 'niveaux.dart';
-import 'question_screen.dart';
 
 /// Onglet Analyse : ordonnance en cours (écrans 1 et 2), interactions, effets indésirables.
 class AnalysisScreen extends StatefulWidget {
@@ -65,11 +65,6 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
         appBar: AppBar(
           title: Text(l.navAnalysis),
           actions: [
-            if (o.produits.isNotEmpty)
-              IconButton(
-                  tooltip: l.questionAsk,
-                  onPressed: () => ouvrirQuestion(context, o.produits),
-                  icon: const Icon(Icons.question_answer_outlined)),
             if (o.produits.isNotEmpty)
               IconButton(tooltip: l.clearOrdonnance, onPressed: () => _vider(o), icon: const Icon(Icons.delete_outline)),
           ],
@@ -260,7 +255,7 @@ class _OrdonnanceTab extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 4),
-            _TuileQuestion(onTap: () => ouvrirQuestion(context, produits)),
+            _TuileAxone(onTap: () => ShellScope.maybeOf(context)?.showAxone()),
           ],
         ),
       ),
@@ -355,12 +350,9 @@ class _CarteProduit extends StatelessWidget {
   }
 }
 
-void ouvrirQuestion(BuildContext context, List<Product> produits) => Navigator.of(context)
-    .push(MaterialPageRoute<void>(builder: (_) => QuestionScreen(produits: List.of(produits))));
-
-/// Entrée vers la question sur les fiches VIDAL, sous la liste des médicaments.
-class _TuileQuestion extends StatelessWidget {
-  const _TuileQuestion({required this.onTap});
+/// Entrée vers Axone (onglet dédié, ordonnance prise en compte), sous la liste des médicaments.
+class _TuileAxone extends StatelessWidget {
+  const _TuileAxone({required this.onTap});
 
   final VoidCallback onTap;
 
@@ -379,13 +371,13 @@ class _TuileQuestion extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
           child: Row(children: [
-            ExcludeSemantics(child: Icon(Icons.question_answer_outlined, color: s.onSecondaryContainer)),
+            ExcludeSemantics(child: Icon(Icons.forum_outlined, color: s.onSecondaryContainer)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(l.questionAsk,
+                Text(l.axoneAsk,
                     style: theme.textTheme.titleMedium!.copyWith(color: s.onSecondaryContainer, fontWeight: FontWeight.w800)),
-                Text(l.questionAskSub, style: theme.textTheme.bodyMedium!.copyWith(color: s.onSecondaryContainer)),
+                Text(l.axoneAskSub, style: theme.textTheme.bodyMedium!.copyWith(color: s.onSecondaryContainer)),
               ]),
             ),
             Icon(Icons.chevron_right, color: s.onSecondaryContainer),

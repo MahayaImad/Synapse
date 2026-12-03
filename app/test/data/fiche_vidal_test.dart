@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:synapse/data/api_client.dart';
 import 'package:synapse/data/fiche_vidal.dart';
-import 'package:synapse/data/question.dart' show NiveauRisque;
 
 /// Réponse au format réel de GET /v1/fiches/{groupe} (générée par l'API sur une fiche fictive).
 Map<String, Object?> ficheJson() =>

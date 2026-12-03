@@ -1,0 +1,70 @@
+{
+  "reponse": [
+    {
+      "texte": "Avec ZECLAR, la grossesse est déconseillée du mois 1 à 3, puis relève d'une précaution du mois 4 à 9.",
+      "sources": [
+        0,
+        1
+      ]
+    },
+    {
+      "texte": "L'allaitement est contre-indiqué avec ZECLAR.",
+      "sources": [
+        2
+      ]
+    }
+  ],
+  "extraits": [
+    {
+      "groupe": 6,
+      "fiche": "FICTIVOL cinq cents milligrammes cp",
+      "medicaments": [
+        "ZECLAR"
+      ],
+      "rubrique": "prla",
+      "rubrique_titre": "Grossesse et allaitement",
+      "contexte": "Grossesse et allaitement",
+      "texte": "Grossesse (mois 1 à 3) : Déconseillé",
+      "niveau": "III",
+      "citation": "© VIDAL — fiche VMP 6, révision du 04/05/2022"
+    },
+    {
+      "groupe": 6,
+      "fiche": "FICTIVOL cinq cents milligrammes cp",
+      "medicaments": [
+        "ZECLAR"
+      ],
+      "rubrique": "prla",
+      "rubrique_titre": "Grossesse et allaitement",
+      "contexte": "Grossesse et allaitement",
+      "texte": "Grossesse (mois 4 à 9) : Précaution",
+      "niveau": "II",
+      "citation": "© VIDAL — fiche VMP 6, révision du 04/05/2022"
+    },
+    {
+      "groupe": 6,
+      "fiche": "FICTIVOL cinq cents milligrammes cp",
+      "medicaments": [
+        "ZECLAR"
+      ],
+      "rubrique": "prla",
+      "rubrique_titre": "Grossesse et allaitement",
+      "contexte": "Grossesse et allaitement",
+      "texte": "Allaitement : Contre-indiqué",
+      "niveau": "X",
+      "citation": "© VIDAL — fiche VMP 6, révision du 04/05/2022"
+    }
+  ],
+  "selection": "claude",
+  "mode": "mots-clés",
+  "incertain": false,
+  "medicaments": [
+    {
+      "nom": "ZECLAR",
+      "origine": "conversation",
+      "fiche": true
+    }
+  ],
+  "source": "© VIDAL, livraison 999 (Novembre 2026)",
+  "avertissement": "Outil d'aide à la dispensation : la décision reste au pharmacien."
+}

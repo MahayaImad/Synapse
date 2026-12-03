@@ -1,5 +1,24 @@
 import 'api_client.dart';
-import 'question.dart' show NiveauRisque;
+
+/// Niveau de risque affiché par VIDAL ; valeur inconnue → « incertain », jamais ignorée.
+enum NiveauRisque {
+  x,
+  iii,
+  ii,
+  i,
+  incertain;
+
+  static NiveauRisque? depuis(String? texte) => switch (texte) {
+        null => null,
+        'X' => x,
+        'III' => iii,
+        'II' => ii,
+        'I' => i,
+        _ => incertain,
+      };
+
+  String get libelle => switch (this) { x => 'X', iii => 'III', ii => 'II', i => 'I', incertain => '?' };
+}
 
 /// Fiche VIDAL complète d'un groupe DCI (GET /v1/fiches/{groupe}) : texte exact par rubrique, toujours citée.
 /// Ouverte depuis une référence de réponse, sur le passage cité.

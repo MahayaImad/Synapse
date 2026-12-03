@@ -7,6 +7,7 @@ class ShellScope extends InheritedWidget {
     required this.showAnalysis,
     required this.showSearch,
     required this.showAbout,
+    required this.showAxone,
     required this.searchRequests,
     required super.child,
   });
@@ -19,6 +20,9 @@ class ShellScope extends InheritedWidget {
 
   /// Ouvre l'onglet À propos.
   final VoidCallback showAbout;
+
+  /// Ouvre l'onglet Axone (conversation en cours conservée).
+  final VoidCallback showAxone;
 
   /// Notifié à chaque [showSearch] : l'écran de recherche reprend le focus.
   final Listenable searchRequests;
