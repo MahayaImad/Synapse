@@ -224,22 +224,21 @@ class _Resultats extends StatelessWidget {
       if (r.incertain)
         _Message(icon: Icons.help_outline, titre: l.questionUncertainTitle, texte: l.questionUncertainText)
       else ...[
-        if (r.reponse.isNotEmpty) ...[
-          _ReponseRedigee(r),
-          const SizedBox(height: 18),
+        // Réponse rédigée : les extraits ne s'affichent pas, chaque renvoi ouvre la fiche au passage cité.
+        if (r.reponse.isNotEmpty)
+          _ReponseRedigee(r)
+        else ...[
+          Semantics(
+            header: true,
+            child: Text(l.questionResults(r.extraits.length),
+                style: theme.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w800)),
+          ),
+          const SizedBox(height: 2),
+          Text(r.parClaude ? l.questionChosenByAi : l.questionExact, style: discret),
+          const SizedBox(height: 10),
+          for (final e in r.extraits)
+            Padding(padding: const EdgeInsetsDirectional.only(bottom: 10), child: _CarteExtrait(e)),
         ],
-        Semantics(
-          header: true,
-          child: Text(r.reponse.isNotEmpty ? l.questionReferences : l.questionResults(r.extraits.length),
-              style: theme.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w800)),
-        ),
-        const SizedBox(height: 2),
-        Text(r.parClaude ? l.questionChosenByAi : l.questionExact, style: discret),
-        const SizedBox(height: 10),
-        for (final (i, e) in r.extraits.indexed)
-          Padding(
-              padding: const EdgeInsetsDirectional.only(bottom: 10),
-              child: _CarteExtrait(e, numero: r.reponse.isNotEmpty ? i + 1 : null)),
       ],
       const SizedBox(height: 6),
       if (!r.hybride) _Note(l.questionKeywordsOnly),
@@ -302,7 +301,6 @@ class _ReponseRedigee extends StatelessWidget {
                 ),
               ),
             Text(l.questionAnswerBy, style: discret),
-            Text(r.source, style: discret),
           ]),
         ),
       ),
@@ -365,12 +363,9 @@ class _Note extends StatelessWidget {
 }
 
 class _CarteExtrait extends StatelessWidget {
-  const _CarteExtrait(this.e, {this.numero});
+  const _CarteExtrait(this.e);
 
   final Extrait e;
-
-  /// Numéro de renvoi dans la réponse rédigée (absent sans réponse).
-  final int? numero;
 
   @override
   Widget build(BuildContext context) {
@@ -383,21 +378,6 @@ class _CarteExtrait extends StatelessWidget {
     final grand = MediaQuery.textScalerOf(context).scale(14) > 21;
     final titre = Text.rich(
       TextSpan(children: [
-        if (numero case final n?)
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: 6),
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 24),
-                padding: const EdgeInsetsDirectional.symmetric(horizontal: 5, vertical: 1),
-                decoration: BoxDecoration(color: s.primaryContainer, borderRadius: BorderRadius.circular(6)),
-                child: Text('$n',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelMedium!.copyWith(color: s.onPrimaryContainer, fontWeight: FontWeight.w800)),
-              ),
-            ),
-          ),
         TextSpan(text: e.produits.map((p) => p.marque).join(', '), style: const TextStyle(fontWeight: FontWeight.w800)),
         TextSpan(text: ' · ${e.rubriqueTitre}', style: TextStyle(color: s.primary, fontWeight: FontWeight.w700)),
       ]),

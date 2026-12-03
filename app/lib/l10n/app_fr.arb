@@ -619,8 +619,7 @@
   "questionKeywordsOnly": "Recherche par mots-clés seulement : la recherche par le sens est indisponible sur le serveur.",
   "questionChosenByAi": "Extraits choisis par l'IA parmi les fiches : texte VIDAL exact, à interpréter par le pharmacien.",
   "questionAnswerTitle": "Réponse",
-  "questionAnswerBy": "Rédigée par l'IA à partir des extraits VIDAL numérotés ci-dessous : vérifiez-les avant de délivrer.",
-  "questionReferences": "Références VIDAL",
+  "questionAnswerBy": "Rédigée par l'IA à partir des fiches VIDAL : touchez un numéro pour lire le passage cité et le vérifier.",
   "questionOpenFiche": "Voir dans la fiche",
   "questionSourceLink": "Référence {n} : {marques}, {rubrique}. Ouvrir la fiche VIDAL.",
   "@questionSourceLink": {

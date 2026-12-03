@@ -907,10 +907,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get questionAnswerBy =>
-      'Rédigée par l\'IA à partir des extraits VIDAL numérotés ci-dessous : vérifiez-les avant de délivrer.';
-
-  @override
-  String get questionReferences => 'Références VIDAL';
+      'Rédigée par l\'IA à partir des fiches VIDAL : touchez un numéro pour lire le passage cité et le vérifier.';
 
   @override
   String get questionOpenFiche => 'Voir dans la fiche';

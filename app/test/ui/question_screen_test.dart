@@ -115,7 +115,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Réponse'), findsOneWidget);
     expect(find.textContaining('l\'association est déconseillée', findRichText: true), findsOneWidget);
-    expect(find.text('Références VIDAL'), findsOneWidget);
+    expect(find.text('Références VIDAL'), findsNothing);                     // extraits non affichés : renvois seuls
+    expect(find.text('Risques et mécanismes : Risque fictif de somnolence.'), findsNothing);
+    expect(find.text('© VIDAL, livraison 999 (Novembre 2026)'), findsOneWidget);     // citation de la source
     expect(find.textContaining('Rédigée par l\'IA'), findsOneWidget);
     // Renvoi lu par le lecteur d'écran comme un lien vers la fiche
     Finder renvoi(String debut) => find.byWidgetPredicate(

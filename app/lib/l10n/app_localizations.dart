@@ -1507,14 +1507,8 @@ abstract class AppLocalizations {
   /// No description provided for @questionAnswerBy.
   ///
   /// In fr, this message translates to:
-  /// **'Rédigée par l\'IA à partir des extraits VIDAL numérotés ci-dessous : vérifiez-les avant de délivrer.'**
+  /// **'Rédigée par l\'IA à partir des fiches VIDAL : touchez un numéro pour lire le passage cité et le vérifier.'**
   String get questionAnswerBy;
-
-  /// No description provided for @questionReferences.
-  ///
-  /// In fr, this message translates to:
-  /// **'Références VIDAL'**
-  String get questionReferences;
 
   /// No description provided for @questionOpenFiche.
   ///
