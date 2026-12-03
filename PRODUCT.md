@@ -44,7 +44,14 @@ Les données viennent de la nomenclature officielle du ministère, importée cha
 
 Nom : Synapse (startup Synapse). Outil d'aide à la dispensation : la décision reste au pharmacien.
 
-Direction visuelle fixée par l'utilisateur : Material 3, thème inspiré de l'app El Hana de la CNAS (captures de référence : `.impeccable/references/elhana/`) — bleu azur pour les actions et icônes, fond gris clair, cartes blanches qui regroupent les informations, champs remplis bleu pâle arrondis avec icône, icône devant chaque information, titre centré, typographie arrondie, mode sombre gris ardoise. Inspiration seulement : ni logo, ni nom, ni identité CNAS (Synapse n'est pas une app officielle). L'orange d'El Hana n'est pas repris : il est réservé au statut « non renouvelé ».
+Palette décidée par l'utilisateur le 2026-12-03, pour toute l'app (recherche, fiche, analyse) : bleu acier foncé
+`#355872` (bandeau, boutons principaux en texte blanc, onglet actif, liens), bleu moyen `#7AAACE` (contours de
+champs), bleu ciel `#9CD5FF` (boutons « + », pastilles), blanc cassé `#F7F8F0` (fond, cartes blanches dessus) ;
+police Nunito (celle d'El Hana). Couleurs de statut et de gravité hors palette, toujours avec leur libellé ou sigle :
+contre-indication (CI) rouge, déconseillée (AD) orangé foncé, précaution d'emploi (PE) ambre, à prendre en compte
+(APC) gris neutre. Maquettes de l'analyse : https://claude.ai/artifact/S8yofEhUqvKagnpU2qpViY.
+
+Direction précédente (structure conservée, couleurs remplacées par la palette ci-dessus) : Material 3, thème inspiré de l'app El Hana de la CNAS (captures de référence : `.impeccable/references/elhana/`) — bleu azur pour les actions et icônes, fond gris clair, cartes blanches qui regroupent les informations, champs remplis bleu pâle arrondis avec icône, icône devant chaque information, titre centré, typographie arrondie, mode sombre gris ardoise. Inspiration seulement : ni logo, ni nom, ni identité CNAS (Synapse n'est pas une app officielle). L'orange d'El Hana n'est pas repris : il est réservé au statut « non renouvelé ».
 
 ## Evidence on Hand
 
