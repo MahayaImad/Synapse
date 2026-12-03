@@ -4,16 +4,34 @@
   "searchHint": "Rechercher un médicament",
   "searchEmptyHelp": "Marque, DCI, code DCI ou laboratoire",
   "noResults": "Aucun produit pour « {query} »",
-  "@noResults": {"placeholders": {"query": {"type": "String"}}},
+  "@noResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "noResultsHelp": "Vérifiez l'orthographe ou cherchez par la DCI.",
   "nomenclatureVersion": "Nomenclature {version}",
-  "@nomenclatureVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@nomenclatureVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "preparing": "Préparation de la nomenclature…",
   "statusActive": "En vigueur",
   "statusRetire": "Retiré",
   "statusNonRenouvele": "Non renouvelé",
   "retiredOn": "Retiré le {date}",
-  "@retiredOn": {"placeholders": {"date": {"type": "String"}}},
+  "@retiredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "retiredUndated": "Retiré de la nomenclature",
   "notRenewed": "Décision d'enregistrement non renouvelée",
   "listeI": "Liste I",
@@ -44,10 +62,22 @@
   "availPharmacy": "Officine",
   "availBoth": "Hôpital et officine",
   "sourceFooter": "Source : nomenclature nationale des produits pharmaceutiques, version {version}.",
-  "@sourceFooter": {"placeholders": {"version": {"type": "String"}}},
+  "@sourceFooter": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "productGoneTitle": "Produit introuvable",
   "productGone": "Ce produit ne figure plus dans la nomenclature {version}.",
-  "@productGone": {"placeholders": {"version": {"type": "String"}}},
+  "@productGone": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "about": "À propos et mises à jour",
   "aboutVersion": "Version installée",
   "aboutReference": "Arrêtée au",
@@ -57,9 +87,21 @@
   "neverChecked": "Pas encore vérifiée",
   "checkNow": "Vérifier maintenant",
   "updateDone": "Nomenclature mise à jour : {version}",
-  "@updateDone": {"placeholders": {"version": {"type": "String"}}},
+  "@updateDone": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "updateFailed": "Échec de la mise à jour : {error}. La nomenclature installée reste utilisée.",
-  "@updateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@updateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "updateDisabled": "Mises à jour désactivées : aucune adresse de manifeste.",
   "waitingForWifi": "En attente d'une connexion Wi-Fi.",
   "upToDate": "La nomenclature est à jour.",
@@ -79,7 +121,6 @@
   "navAbout": "À propos",
   "comingSoon": "Bientôt disponible",
   "homeSoon": "L'accueil arrivera avec l'analyse d'ordonnance.",
-  "analysisSoon": "L'analyse des interactions d'une ordonnance arrive dans une prochaine version.",
   "serverTitle": "Serveur d'analyse",
   "serverNotConfigured": "Non configuré : l'analyse des interactions est indisponible.",
   "serverKeySaved": "Clé enregistrée sur ce téléphone",
@@ -95,11 +136,97 @@
   "serverDeleteKey": "Supprimer la clé",
   "serverTest": "Tester la connexion",
   "serverTestOk": "Connexion réussie. Nomenclature du serveur : {nomenclature} ; VIDAL {vidal} (livraison {livraison}).",
-  "@serverTestOk": {"placeholders": {"nomenclature": {"type": "String"}, "vidal": {"type": "String"}, "livraison": {"type": "String"}}},
+  "@serverTestOk": {
+    "placeholders": {
+      "nomenclature": {
+        "type": "String"
+      },
+      "vidal": {
+        "type": "String"
+      },
+      "livraison": {
+        "type": "String"
+      }
+    }
+  },
   "apiNotConfigured": "Renseignez l'adresse et la clé du serveur.",
   "apiUnreachable": "Serveur injoignable. Vérifiez le Wi-Fi et l'adresse.",
   "apiTimeout": "Le serveur ne répond pas (délai dépassé).",
   "apiUnauthorized": "Clé d'accès refusée par le serveur.",
   "apiServer": "Erreur du serveur. Réessayez plus tard.",
-  "apiInvalidResponse": "Réponse inattendue du serveur."
+  "apiInvalidResponse": "Réponse inattendue du serveur.",
+  "tabOrdonnance": "Ordonnance",
+  "tabInteractions": "Interactions",
+  "tabEffets": "Effets indésirables",
+  "medicamentsCount": "{n, plural, =1{1 médicament} other{{n} médicaments}}",
+  "@medicamentsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "alertesCount": "{n, plural, =0{aucune alerte} =1{1 alerte} other{{n} alertes}}",
+  "@alertesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ordonnanceEmpty": "Aucun médicament",
+  "ordonnanceEmptyText": "Ajoutez au moins deux médicaments de l'ordonnance pour vérifier leurs interactions.",
+  "addMedicine": "Ajouter un médicament",
+  "addMedicineHint": "Marque, DCI ou labo",
+  "photoSoon": "Photo d'ordonnance (bientôt)",
+  "photoSoonNote": "Bientôt : photographiez l'ordonnance, les médicaments sont reconnus pour vous, à vérifier avant l'analyse.",
+  "ordonnanceList": "Médicaments de l'ordonnance",
+  "swipeToRemove": "Glisser pour retirer",
+  "addSecond": "Ajoutez un deuxième médicament pour vérifier les interactions.",
+  "seeInteractions": "Voir les interactions",
+  "removeFromAnalysis": "Retirer de l'analyse",
+  "removeShort": "Retirer",
+  "removedFromAnalysis": "{marque} retiré de l'analyse",
+  "@removedFromAnalysis": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Annuler",
+  "clearOrdonnance": "Vider l'ordonnance",
+  "clearOrdonnanceTitle": "Vider l'ordonnance ?",
+  "clearOrdonnanceBody": "{n, plural, =1{Le médicament sera retiré.} other{Les {n} médicaments seront retirés.}}",
+  "@clearOrdonnanceBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "keep": "Garder",
+  "clear": "Vider",
+  "nonVerifAucune": "Interactions non vérifiables · absent de VIDAL",
+  "nonVerifPartielle": "Vérifié en partie · absent de VIDAL : {manquants}",
+  "@nonVerifPartielle": {
+    "placeholders": {
+      "manquants": {
+        "type": "String"
+      }
+    }
+  },
+  "nonVerifLiaison": "Interactions non vérifiées · correspondance à vérifier",
+  "nonVerifAutre": "Interactions non vérifiables · {raison}",
+  "@nonVerifAutre": {
+    "placeholders": {
+      "raison": {
+        "type": "String"
+      }
+    }
+  },
+  "inconnuServeur": "Non vérifié · inconnu du serveur",
+  "analysisRunning": "Analyse en cours…",
+  "interactionsDetailSoon": "Le détail des interactions arrive dans une prochaine version.",
+  "effetsSoon": "Les effets indésirables des médicaments seront affichés dans une prochaine version."
 }

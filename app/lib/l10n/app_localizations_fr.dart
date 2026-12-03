@@ -244,10 +244,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeSoon => 'L\'accueil arrivera avec l\'analyse d\'ordonnance.';
 
   @override
-  String get analysisSoon =>
-      'L\'analyse des interactions d\'une ordonnance arrive dans une prochaine version.';
-
-  @override
   String get serverTitle => 'Serveur d\'analyse';
 
   @override
@@ -316,4 +312,137 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get apiInvalidResponse => 'Réponse inattendue du serveur.';
+
+  @override
+  String get tabOrdonnance => 'Ordonnance';
+
+  @override
+  String get tabInteractions => 'Interactions';
+
+  @override
+  String get tabEffets => 'Effets indésirables';
+
+  @override
+  String medicamentsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n médicaments',
+      one: '1 médicament',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alertesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n alertes',
+      one: '1 alerte',
+      zero: 'aucune alerte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ordonnanceEmpty => 'Aucun médicament';
+
+  @override
+  String get ordonnanceEmptyText =>
+      'Ajoutez au moins deux médicaments de l\'ordonnance pour vérifier leurs interactions.';
+
+  @override
+  String get addMedicine => 'Ajouter un médicament';
+
+  @override
+  String get addMedicineHint => 'Marque, DCI ou labo';
+
+  @override
+  String get photoSoon => 'Photo d\'ordonnance (bientôt)';
+
+  @override
+  String get photoSoonNote =>
+      'Bientôt : photographiez l\'ordonnance, les médicaments sont reconnus pour vous, à vérifier avant l\'analyse.';
+
+  @override
+  String get ordonnanceList => 'Médicaments de l\'ordonnance';
+
+  @override
+  String get swipeToRemove => 'Glisser pour retirer';
+
+  @override
+  String get addSecond =>
+      'Ajoutez un deuxième médicament pour vérifier les interactions.';
+
+  @override
+  String get seeInteractions => 'Voir les interactions';
+
+  @override
+  String get removeFromAnalysis => 'Retirer de l\'analyse';
+
+  @override
+  String get removeShort => 'Retirer';
+
+  @override
+  String removedFromAnalysis(String marque) {
+    return '$marque retiré de l\'analyse';
+  }
+
+  @override
+  String get undo => 'Annuler';
+
+  @override
+  String get clearOrdonnance => 'Vider l\'ordonnance';
+
+  @override
+  String get clearOrdonnanceTitle => 'Vider l\'ordonnance ?';
+
+  @override
+  String clearOrdonnanceBody(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Les $n médicaments seront retirés.',
+      one: 'Le médicament sera retiré.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keep => 'Garder';
+
+  @override
+  String get clear => 'Vider';
+
+  @override
+  String get nonVerifAucune => 'Interactions non vérifiables · absent de VIDAL';
+
+  @override
+  String nonVerifPartielle(String manquants) {
+    return 'Vérifié en partie · absent de VIDAL : $manquants';
+  }
+
+  @override
+  String get nonVerifLiaison =>
+      'Interactions non vérifiées · correspondance à vérifier';
+
+  @override
+  String nonVerifAutre(String raison) {
+    return 'Interactions non vérifiables · $raison';
+  }
+
+  @override
+  String get inconnuServeur => 'Non vérifié · inconnu du serveur';
+
+  @override
+  String get analysisRunning => 'Analyse en cours…';
+
+  @override
+  String get interactionsDetailSoon =>
+      'Le détail des interactions arrive dans une prochaine version.';
+
+  @override
+  String get effetsSoon =>
+      'Les effets indésirables des médicaments seront affichés dans une prochaine version.';
 }

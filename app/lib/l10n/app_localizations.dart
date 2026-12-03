@@ -526,12 +526,6 @@ abstract class AppLocalizations {
   /// **'L\'accueil arrivera avec l\'analyse d\'ordonnance.'**
   String get homeSoon;
 
-  /// No description provided for @analysisSoon.
-  ///
-  /// In fr, this message translates to:
-  /// **'L\'analyse des interactions d\'une ordonnance arrive dans une prochaine version.'**
-  String get analysisSoon;
-
   /// No description provided for @serverTitle.
   ///
   /// In fr, this message translates to:
@@ -657,6 +651,198 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réponse inattendue du serveur.'**
   String get apiInvalidResponse;
+
+  /// No description provided for @tabOrdonnance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordonnance'**
+  String get tabOrdonnance;
+
+  /// No description provided for @tabInteractions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interactions'**
+  String get tabInteractions;
+
+  /// No description provided for @tabEffets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effets indésirables'**
+  String get tabEffets;
+
+  /// No description provided for @medicamentsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 médicament} other{{n} médicaments}}'**
+  String medicamentsCount(int n);
+
+  /// No description provided for @alertesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =0{aucune alerte} =1{1 alerte} other{{n} alertes}}'**
+  String alertesCount(int n);
+
+  /// No description provided for @ordonnanceEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun médicament'**
+  String get ordonnanceEmpty;
+
+  /// No description provided for @ordonnanceEmptyText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez au moins deux médicaments de l\'ordonnance pour vérifier leurs interactions.'**
+  String get ordonnanceEmptyText;
+
+  /// No description provided for @addMedicine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un médicament'**
+  String get addMedicine;
+
+  /// No description provided for @addMedicineHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marque, DCI ou labo'**
+  String get addMedicineHint;
+
+  /// No description provided for @photoSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo d\'ordonnance (bientôt)'**
+  String get photoSoon;
+
+  /// No description provided for @photoSoonNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt : photographiez l\'ordonnance, les médicaments sont reconnus pour vous, à vérifier avant l\'analyse.'**
+  String get photoSoonNote;
+
+  /// No description provided for @ordonnanceList.
+  ///
+  /// In fr, this message translates to:
+  /// **'Médicaments de l\'ordonnance'**
+  String get ordonnanceList;
+
+  /// No description provided for @swipeToRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glisser pour retirer'**
+  String get swipeToRemove;
+
+  /// No description provided for @addSecond.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez un deuxième médicament pour vérifier les interactions.'**
+  String get addSecond;
+
+  /// No description provided for @seeInteractions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les interactions'**
+  String get seeInteractions;
+
+  /// No description provided for @removeFromAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de l\'analyse'**
+  String get removeFromAnalysis;
+
+  /// No description provided for @removeShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get removeShort;
+
+  /// No description provided for @removedFromAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'{marque} retiré de l\'analyse'**
+  String removedFromAnalysis(String marque);
+
+  /// No description provided for @undo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get undo;
+
+  /// No description provided for @clearOrdonnance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider l\'ordonnance'**
+  String get clearOrdonnance;
+
+  /// No description provided for @clearOrdonnanceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider l\'ordonnance ?'**
+  String get clearOrdonnanceTitle;
+
+  /// No description provided for @clearOrdonnanceBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{Le médicament sera retiré.} other{Les {n} médicaments seront retirés.}}'**
+  String clearOrdonnanceBody(int n);
+
+  /// No description provided for @keep.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder'**
+  String get keep;
+
+  /// No description provided for @clear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider'**
+  String get clear;
+
+  /// No description provided for @nonVerifAucune.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interactions non vérifiables · absent de VIDAL'**
+  String get nonVerifAucune;
+
+  /// No description provided for @nonVerifPartielle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifié en partie · absent de VIDAL : {manquants}'**
+  String nonVerifPartielle(String manquants);
+
+  /// No description provided for @nonVerifLiaison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interactions non vérifiées · correspondance à vérifier'**
+  String get nonVerifLiaison;
+
+  /// No description provided for @nonVerifAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interactions non vérifiables · {raison}'**
+  String nonVerifAutre(String raison);
+
+  /// No description provided for @inconnuServeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non vérifié · inconnu du serveur'**
+  String get inconnuServeur;
+
+  /// No description provided for @analysisRunning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyse en cours…'**
+  String get analysisRunning;
+
+  /// No description provided for @interactionsDetailSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le détail des interactions arrive dans une prochaine version.'**
+  String get interactionsDetailSoon;
+
+  /// No description provided for @effetsSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les effets indésirables des médicaments seront affichés dans une prochaine version.'**
+  String get effetsSoon;
 }
 
 class _AppLocalizationsDelegate

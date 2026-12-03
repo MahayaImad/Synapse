@@ -97,13 +97,13 @@ void main() {
     expect(find.byType(SearchScreen), findsOneWidget);
   });
 
-  testWidgets('Accueil et Analyse : écrans « bientôt »', (tester) async {
+  testWidgets('Accueil « bientôt » ; Analyse : ordonnance vide', (tester) async {
     phone(tester);
     await open(tester);
     await tab(tester, 'Accueil');
     expect(find.text('Bientôt disponible'), findsOneWidget);
     await tab(tester, 'Analyse');
-    expect(find.text('Bientôt disponible'), findsOneWidget);
+    expect(find.text('Aucun médicament'), findsOneWidget);
   });
 
   testWidgets('À propos n\'est construit qu\'à la première visite', (tester) async {
@@ -165,7 +165,7 @@ void main() {
   testWidgets('golden coque bientôt', (tester) async {
     phone(tester);
     await open(tester);
-    await tab(tester, 'Analyse');
+    await tab(tester, 'Accueil');
     await golden(tester, find.byType(MaterialApp), 'shell_soon_light');
   });
 

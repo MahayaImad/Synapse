@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import 'about/about_screen.dart';
+import 'analysis/analysis_screen.dart';
 import 'search/search_screen.dart';
 
 /// Onglets de la barre du bas, dans l'ordre affiché.
@@ -39,7 +40,7 @@ class _AppShellState extends State<AppShell> {
   Widget _root(ShellTab t, AppLocalizations l) => switch (t) {
         ShellTab.home => ComingSoonScreen(title: l.navHome, message: l.homeSoon, icon: Icons.home_outlined),
         ShellTab.search => const SearchScreen(),
-        ShellTab.analysis => ComingSoonScreen(title: l.navAnalysis, message: l.analysisSoon, icon: Icons.description_outlined),
+        ShellTab.analysis => const AnalysisScreen(),
         ShellTab.about => const AboutScreen(),
       };
 
