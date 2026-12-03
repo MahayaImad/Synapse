@@ -11,4 +11,6 @@ Slogan : **Connecting Life & Data**
 | `icone-play-store.svg`, `icone-play-store-512.png` | Icône carrée pour Google Play (512 × 512, Google arrondit les angles) |
 
 Couleurs : bleu marine `#0B3D6B`, turquoise `#1590A8`, menthe `#43D6A4`. Police du texte : Inter (vectorisée dans les SVG).
-Les icônes Android (`app/android/app/src/main/res/mipmap-*/ic_launcher.png`) sont rendues depuis `icone-app.svg`.
+Android : icône adaptative (`mipmap-anydpi-v26/ic_launcher.xml`) = fond dégradé `drawable/ic_launcher_background.xml`
++ premier plan `mipmap-*/ic_launcher_foreground.png` rendu depuis `icone-android-avant-plan.svg` (zone sûre 66/108) ;
+le lanceur la découpe à sa forme (cercle, carré arrondi…) en plein cadre. Les `ic_launcher.png` (anciens Android) viennent de `icone-app.svg`.
