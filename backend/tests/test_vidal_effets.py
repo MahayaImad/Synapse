@@ -194,3 +194,10 @@ def test_fixture_app_effets_identique_a_l_api(client):
     if os.environ.get("SYNAPSE_MAJ_FIXTURES"):
         FIXTURE_APP.write_text(texte, encoding="utf-8")
     assert FIXTURE_APP.read_text(encoding="utf-8") == texte
+
+
+def test_fichier_des_appareils_valides():
+    from synapse_admin.vidal_effets import appareils_valides
+    noms = appareils_valides()
+    assert noms[400] == "Système cardiovasculaire" and noms[404] == "Système digestif" and noms[2327]
+    assert len(noms) == 27 and all(n.strip() == n and n for n in noms.values())

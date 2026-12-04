@@ -1,4 +1,35 @@
 # Noms des appareils des effets indésirables VIDAL (sideeffect.apparatusId → nom affiché).
 # La base VIDAL ne contient que les numéros : chaque nom est validé par le pharmacien avant publication
 # (proposition : scripts/vidal_sonde_appareils_noms.py). Numéro absent ici → « Appareil VIDAL n° … ».
-appareils: {}
+#
+# Sonde 3 sur la livraison VIDAL de novembre 2026 : nom du système de fs_sideeffects_system qui recueille la
+# majorité des effets de même nom (votes entre parenthèses). Graphie des systèmes VIDAL, en minuscules.
+# Validé par : MAHAYA Imad (pharmacien), à confirmer avant « vidal publier ».
+appareils:
+  378: Infectiologie d'origine bactérienne   # 8/9
+  379: Infectiologie d'origine fongique      # 13/13
+  380: Infectiologie d'origine virale        # 15/15
+  381: Parasitologie                         # 4/4
+  382: Divers                                # 54/55
+  383: Immuno-allergologie                   # 24/25
+  384: Toxicologie                           # 7/7
+  385: Nutrition                             # 46/49
+  386: Néonatologie                          # 3/3
+  387: Cancérologie                          # 24/25
+  388: Système musculo-squelettique          # 75/76
+  389: Système respiratoire                  # 72/72
+  391: Anomalie des examens de laboratoire   # 109/110
+  392: Système nerveux                       # 140/141
+  393: ORL                                   # 99/100
+  394: Ophtalmologie                         # 148/149
+  395: Psychiatrie                           # 50/51
+  397: Urologie                              # 98/98
+  398: Gynécologie                           # 35/35
+  400: Système cardiovasculaire              # 148/150
+  401: Hématologie                           # 48/53
+  402: Dermatologie                          # 159/161
+  403: Endocrinologie                        # 25/25
+  404: Système digestif                      # 126/127
+  405: Hépatologie                           # 38/38
+  406: Instrumentation                       # 27/33
+  2327: Infectiologie non précisée           # 13/13
