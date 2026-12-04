@@ -24,6 +24,7 @@ from synapse_admin.axone import (
 from synapse_admin.search import search
 from synapse_admin.vidal_analyse import analyser
 from synapse_admin.vidal_claude import SelecteurClaude
+from synapse_admin.vidal_effets import effets as effets_vidal
 from synapse_admin.vidal_fiches import lignes_grossesse
 from synapse_admin.vidal_recherche import Encodeur, EncodeurOllama
 from synapse_admin.vidal_recherche import rechercher as rechercher_passages
@@ -35,6 +36,10 @@ AVERTISSEMENT = "Outil d'aide à la dispensation : la décision reste au pharmac
 
 class DemandeAnalyse(BaseModel):
     produits: list[str] = Field(min_length=2, max_length=30, description="Identifiants de produits de la nomenclature")
+
+
+class DemandeEffets(BaseModel):
+    produits: list[str] = Field(min_length=1, max_length=30, description="Identifiants des produits de l'ordonnance")
 
 
 class DemandeQuestion(BaseModel):
@@ -308,6 +313,16 @@ def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: Selec
                                 for m in medicaments],
                 "source": f"© VIDAL, livraison {meta.get('vidal_livraison')} ({meta.get('vidal_date')})",
                 "avertissement": AVERTISSEMENT}
+
+    @app.post("/v1/effets", dependencies=[Depends(cle)])
+    def effets(demande: DemandeEffets) -> dict:
+        """Effets indésirables VIDAL des produits, par appareil, avec la fréquence citée pour chaque produit."""
+        try:
+            e = effets_vidal(config.analyse, demande.produits)
+        except LookupError as x:
+            raise HTTPException(status_code=503, detail=str(x)) from x
+        return {"produits": e.produits, "appareils": e.appareils, "frequences": e.frequences,
+                "inconnus": e.inconnus, "source": e.source, "avertissement": AVERTISSEMENT}
 
     @app.post("/v1/analyse", dependencies=[Depends(cle)], response_model=AnalyseOut)
     def analyse(demande: DemandeAnalyse) -> AnalyseOut:

@@ -384,9 +384,13 @@ CREATE INDEX interaction_ab ON interaction (classe_a, classe_b);
 """
 
 
-def publier(vidal: Path, nomenclature: Path, liaison: Path, decisions: Path | None, sortie: Path) -> dict[str, int]:
-    """Construit le fichier SQLite dérivé d'analyse et la liste des produits à vérifier ; renvoie un résumé."""
+def publier(vidal: Path, nomenclature: Path, liaison: Path, decisions: Path | None, sortie: Path,
+            appareils: dict[int, str] | None = None) -> dict[str, int]:
+    """Construit le fichier SQLite dérivé d'analyse (interactions et effets indésirables) et la liste des produits à
+    vérifier ; renvoie un résumé. `appareils` : noms validés des appareils (défaut : `vidal_appareils.yaml`)."""
     from datetime import datetime, timezone
+
+    from .vidal_effets import appareils_valides, ecrire_effets
     index = IndexGroupes.load(vidal)
     dci_mols = _molecules_dci(liaison)
     decs = _decisions(decisions)
@@ -429,6 +433,8 @@ def publier(vidal: Path, nomenclature: Path, liaison: Path, decisions: Path | No
         if lp.statut == "a_verifier":
             a_verifier.append((cle, pid, marque, dci, dosage, forme, lp.voie or "?", lp.methode,
                                " ; ".join(f"{g} {index.groupes[g].nom}" for g in lp.groupes[:6])))
+    resume["effets"] = ecrire_effets(o, vidal, {g for lp in cache.values() for g in lp.groupes},
+                                     appareils_valides() if appareils is None else appareils)
     o.executemany("INSERT INTO classe VALUES (?,?)", index.classes.items())
     o.executemany("INSERT INTO interaction VALUES (?,?,?,?,?)",
                   [(i.classe_a, i.classe_b, i.gravite, i.risque, i.conduite) for i in index.interactions])

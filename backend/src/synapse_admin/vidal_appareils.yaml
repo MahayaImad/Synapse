@@ -1,0 +1,4 @@
+# Noms des appareils des effets indésirables VIDAL (sideeffect.apparatusId → nom affiché).
+# La base VIDAL ne contient que les numéros : chaque nom est validé par le pharmacien avant publication
+# (proposition : scripts/vidal_sonde_appareils_noms.py). Numéro absent ici → « Appareil VIDAL n° … ».
+appareils: {}

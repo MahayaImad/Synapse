@@ -228,6 +228,7 @@ def vidal_publier(ctx: typer.Context,
     typer.echo(f"{r['produits']} produits — sûrs : {r['sur']}   validés : {r['valide']}   proposés : {r['propose']}   "
                f"à vérifier : {r['a_verifier']}")
     typer.echo(f"  couverture VIDAL : complète {r['complet']}   partielle {r['partiel']}   aucune {r['aucun']}")
+    typer.echo(f"  effets indésirables : {r['effets']} liens groupe-effet")
     typer.echo(f"Fichier d'analyse : {sortie}")
     typer.echo(f"Produits à vérifier : {sortie.parent / 'produits-a-verifier.tsv'}")
 
