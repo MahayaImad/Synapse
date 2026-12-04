@@ -649,7 +649,7 @@
   "axoneYou": "Vous",
   "axoneExtractsOnly": "Je n'ai pas pu rédiger de réponse vérifiée à partir des fiches. Ces rubriques VIDAL traitent du sujet :",
   "axoneNotFound": "Je ne trouve pas cette information dans les fiches VIDAL.",
-  "axoneCheck": "Touchez une référence pour lire le passage dans la fiche VIDAL.",
+  "axoneCheck": "Touchez un numéro pour lire le passage dans la fiche VIDAL.",
   "axoneThinking": "Axone consulte les fiches VIDAL…",
   "axoneHint": "Votre question à Axone",
   "axoneSend": "Envoyer",

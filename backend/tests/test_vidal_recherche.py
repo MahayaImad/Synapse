@@ -199,3 +199,18 @@ def test_mots_cles_prefixe_et_classement(fiches):
     textes = [p.texte for p in rechercher(fiches, [6], "somnol créat", None).passages]
     assert set(textes) == {"Risques et mécanismes : Risque fictif de somnolence.",
                            "Insuffisance rénale sévère : clairance de la créatinine < 30 ml/min"}
+
+
+@pytest.mark.parametrize("question", ["comment prendre les deux médicaments ?", "combien de fois par jour ?",
+                                      "quelle dose ?", "كيف آخذ الدواء"])
+def test_question_de_prise_trouve_la_posologie(fiches, question):
+    # « comment prendre » ne contient aucun mot de la fiche : le thème de la question ajoute « posologie »
+    r = rechercher(fiches, [6, 11], question, None)
+    assert r.passages and r.passages[0].contexte.startswith(("Posologie", "Modalités d'administration"))
+    assert {p.groupe for p in r.passages if p.contexte.startswith("Posologie")} == {6, 11}
+
+
+def test_theme_grossesse_et_mots_generiques_ignores(fiches):
+    r = rechercher(fiches, [6], "est-ce que je peux le donner à une femme enceinte ?", None)
+    assert r.passages and "rossesse" in r.passages[0].contexte + r.passages[0].texte
+    assert rechercher(fiches, [6], "les deux médicaments", None).passages == []

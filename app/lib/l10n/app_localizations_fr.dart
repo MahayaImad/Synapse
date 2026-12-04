@@ -911,7 +911,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get axoneCheck =>
-      'Touchez une référence pour lire le passage dans la fiche VIDAL.';
+      'Touchez un numéro pour lire le passage dans la fiche VIDAL.';
 
   @override
   String get axoneThinking => 'Axone consulte les fiches VIDAL…';

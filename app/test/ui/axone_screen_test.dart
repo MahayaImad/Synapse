@@ -76,7 +76,7 @@ void main() {
     });
     expect(find.text('ZECLAR : grossesse et allaitement ?'), findsOneWidget);
     expect(find.textContaining('la grossesse est déconseillée du mois 1 à 3', findRichText: true), findsOneWidget);
-    expect(renvoi('Référence 3 : ZECLAR, Grossesse et allaitement'), findsWidgets); // renvoi dans le texte et référence
+    expect(renvoi('Référence 3 : ZECLAR, Grossesse et allaitement'), findsOneWidget);
     expect(find.text('© VIDAL, livraison 999 (Novembre 2026)'), findsOneWidget);
     expect(find.text('Grossesse (mois 1 à 3) : Déconseillé'), findsNothing);       // extraits non affichés
 
@@ -92,18 +92,13 @@ void main() {
     expect(find.text('Passage cité'), findsOneWidget);
   });
 
-  testWidgets('références cliquables sous la réponse, sans le texte des passages', (tester) async {
+  testWidgets('réponse rédigée : références masquées, le numéro ouvre la fiche', (tester) async {
     await open(tester, serveur: () => ok(axone()), ordonnance: [doliprane]);
     await envoyer(tester, 'ZECLAR : grossesse et allaitement ?');
-    expect(find.text('Références'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^Référence 1 : ZECLAR')), findsWidgets);
+    expect(find.text('Références'), findsNothing);
+    expect(find.byKey(const Key('reference-0')), findsNothing);
     expect(find.text('Grossesse (mois 1 à 3) : Déconseillé'), findsNothing);
-    expect(find.textContaining('retirée'), findsNothing);
-    await tester.ensureVisible(find.byKey(const Key('reference-2')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('reference-2')));
-    await tester.pumpAndSettle();
-    expect(find.text('Passage cité'), findsOneWidget);
+    expect(find.text('Touchez un numéro pour lire le passage dans la fiche VIDAL.'), findsOneWidget);
   });
 
   testWidgets('phrase retirée par la vérification : signalée', (tester) async {

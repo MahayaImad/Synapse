@@ -1519,7 +1519,7 @@ abstract class AppLocalizations {
   /// No description provided for @axoneCheck.
   ///
   /// In fr, this message translates to:
-  /// **'Touchez une référence pour lire le passage dans la fiche VIDAL.'**
+  /// **'Touchez un numéro pour lire le passage dans la fiche VIDAL.'**
   String get axoneCheck;
 
   /// No description provided for @axoneThinking.

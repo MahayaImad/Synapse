@@ -119,7 +119,29 @@ class Resultat:
     passages: list[Trouve]
 
 
-_VIDES = {"a", "au", "aux", "avec", "ce", "ces", "cet", "cette", "ca", "dans", "de", "des", "du", "elle", "en", "est", "et", "il", "ils", "je", "la", "le", "les", "leur", "lui", "ma", "mais", "me", "mon", "ne", "ni", "nous", "on", "ou", "par", "pas", "peut", "peuvent", "pour", "qu", "que", "quel", "quelle", "quels", "qui", "sa", "se", "ses", "si", "son", "sur", "ta", "te", "ton", "tu", "un", "une", "vos", "votre", "vous", "y", "faut", "fait", "faire", "donner", "prendre", "est-ce", "quoi", "comment", "combien", "quand", "avoir", "etre", "sont"}
+_VIDES = {"a", "au", "aux", "avec", "ce", "ces", "cet", "cette", "ca", "dans", "de", "des", "du", "elle", "en", "est", "et", "il", "ils", "je", "la", "le", "les", "leur", "lui", "ma", "mais", "me", "mon", "ne", "ni", "nous", "on", "ou", "par", "pas", "peut", "peuvent", "pour", "qu", "que", "quel", "quelle", "quels", "qui", "sa", "se", "ses", "si", "son", "sur", "ta", "te", "ton", "tu", "un", "une", "vos", "votre", "vous", "y", "faut", "fait", "faire", "donner", "prendre", "est-ce", "quoi", "comment", "combien", "quand", "avoir", "etre", "sont", "deux", "trois", "medicament", "medicaments",
+          "produit", "produits", "traitement", "patient", "patiente", "malade", "ordonnance"}
+
+# Thème de la question → mots des titres VIDAL qui le traitent (règle fixe, aucun modèle). « Comment prendre ? » ne
+# contient aucun mot des fiches : sans ce lien, la recherche ne trouverait pas la posologie. Texte sans accents.
+THEMES: list[tuple[re.Pattern, tuple[str, ...]]] = [(re.compile(m), termes) for m, termes in [
+    ((r"\bprendre\b|\bprise|\bdose|dosage|posolog|combien|par jour|\bfois\b|\bmatin|\bsoir|\brepas|a jeun|"
+      r"administr|\bduree\b|اخذ|ياخذ|تناول|جرعه|جرعة"), ("posologie", "administration")),
+    (r"enceinte|grossesse|\bprenatal|حامل|الحمل", ("grossesse",)),
+    (r"allait|\bsein\b|رضاعه|الرضاعة|ترضع", ("allaitement",)),
+    (r"\brein|renal|creatinin|dialys|كلى|كلي", ("renale", "creatinine")),
+    (r"\bfoie\b|hepat|cirrho|كبد", ("hepatique",)),
+    (r"enfant|pediatr|nourrisson|bebe|طفل|اطفال|رضيع", ("enfant",)),
+    (r"effets? secondaire|indesirable|\btolera|جانبي", ("indesirables",)),
+    (r"interaction|associer|ensemble|en meme temps|melanger|تداخل", ("interactions", "association")),
+    (r"contre[- ]?indi|\binterdit|ممنوع", ("contre", "indication")),
+    (r"conserv|frigo|refriger|temperature", ("conservation",)),
+]]
+
+
+def _themes(question: str) -> list[str]:
+    q = _sans_accents(question)
+    return [t for motif, termes in THEMES if motif.search(q) for t in termes]
 
 
 def _sans_accents(s: str) -> str:
@@ -132,7 +154,8 @@ def requete_fts(question: str) -> str | None:
 
 
 def _termes(question: str) -> list[str]:
-    return list(dict.fromkeys(m for m in re.findall(r"\w+", _sans_accents(question)) if len(m) >= 3 and m not in _VIDES))
+    mots = [m for m in re.findall(r"\w+", _sans_accents(question)) if len(m) >= 3 and m not in _VIDES]
+    return list(dict.fromkeys([*mots, *_themes(question)]))
 
 
 def _bm25(lignes: dict[int, tuple], question: str, profondeur: int, k1: float = 1.2, b: float = 0.75) -> list[int]:

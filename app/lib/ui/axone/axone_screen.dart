@@ -263,7 +263,8 @@ class _BulleAxone extends StatelessWidget {
     final discret = theme.textTheme.bodySmall!.copyWith(color: s.onSurfaceVariant);
     final sansFiche = [for (final m in r.medicaments) if (!m.aUneFiche) m.nom];
     final redigee = r.reponse.isNotEmpty;
-    final references = redigee ? [...r.extraits.indexed] : _rubriques;
+    // Réponse rédigée : les renvois numérotés suffisent (toucher un numéro ouvre la fiche) ; sinon, les rubriques.
+    final references = redigee ? const <(int, ExtraitVidal)>[] : _rubriques;
     return _CadreAxone(
       // Réponse et références en français : de gauche à droite, même dans l'interface arabe.
       child: Directionality(
@@ -303,14 +304,17 @@ class _BulleAxone extends StatelessWidget {
             const SizedBox(height: 4),
             Text(l.axoneNoFiche(sansFiche.join(', ')), style: discret),
           ],
+          if (redigee && r.reponse.any((p) => p.sources.isNotEmpty)) ...[
+            const SizedBox(height: 8),
+            Text(l.axoneCheck, style: discret),
+          ],
           if (references.isNotEmpty) ...[
             const SizedBox(height: 10),
             Divider(height: 1, color: s.outlineVariant),
             const SizedBox(height: 8),
             Semantics(header: true, child: Text(l.axoneReferences, style: theme.textTheme.titleSmall)),
             const SizedBox(height: 2),
-            for (final (i, e) in references) _Reference(i, e, numero: redigee),
-            Text(l.axoneCheck, style: discret),
+            for (final (i, e) in references) _Reference(i, e),
           ],
           const SizedBox(height: 2),
           Text(r.source, style: discret),
@@ -472,13 +476,10 @@ class _Renvoi extends StatelessWidget {
 
 /// Référence : fiche et rubrique VIDAL du passage, ouvre la fiche au passage cité (le texte n'est pas recopié).
 class _Reference extends StatelessWidget {
-  const _Reference(this.i, this.e, {required this.numero});
+  const _Reference(this.i, this.e);
 
   final int i;
   final ExtraitVidal e;
-
-  /// Numéro du renvoi affiché (réponse rédigée) ; sinon une puce.
-  final bool numero;
 
   @override
   Widget build(BuildContext context) {
@@ -505,10 +506,7 @@ class _Reference extends StatelessWidget {
                 alignment: Alignment.center,
                 padding: const EdgeInsetsDirectional.symmetric(horizontal: 5),
                 decoration: BoxDecoration(color: s.primaryContainer, borderRadius: BorderRadius.circular(8)),
-                child: numero
-                    ? Text('${i + 1}',
-                        style: theme.textTheme.labelMedium!.copyWith(color: s.onPrimaryContainer, fontWeight: FontWeight.w800))
-                    : Icon(Icons.description_outlined, size: 16, color: s.onPrimaryContainer),
+                child: Icon(Icons.description_outlined, size: 16, color: s.onPrimaryContainer),
               ),
               const SizedBox(width: 10),
               Expanded(
