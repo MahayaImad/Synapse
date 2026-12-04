@@ -75,7 +75,10 @@ VIDAL) ; chaque phrase renvoie à ses extraits numérotés, qui ouvrent la fiche
 vérifie chaque phrase contre les seuls passages qu'elle cite : tout nombre (dose, durée, seuil), tout terme de
 gravité ou de conduite (contre-indiqué, déconseillé, précaution, surveiller…), toute négation d'une gravité et tout
 nom en capitales doivent y figurer, et les formules rassurantes (« sans risque », « compatible »…) sont refusées.
-Une seule phrase hors règle et la réponse entière est retirée : restent les extraits. **Seuls la question et ces
+Dans Axone, une phrase hors règle est renvoyée une fois à Claude avec le motif du refus pour être réécrite ; si
+elle reste hors règle, elle seule est retirée et l'app le signale. Sans réponse vérifiée, l'app affiche les
+références des rubriques VIDAL (jamais le texte des passages). Le journal (`journalctl -u synapse-api`) ne garde que
+le motif des refus et des pannes (« terme absent des passages », « Claude indisponible »…), jamais la question. **Seuls la question et ces
 passages partent chez Anthropic** (aucun identifiant, aucune ordonnance). Panne, délai (20 s) ou réponse invalide :
 l'API renvoie les passages de la recherche, sans Claude. La clé reste sur le serveur (jamais dans l'app, git ou un
 chat). Les requêtes activent le repli automatique côté serveur d'Anthropic (`fallbacks`) si le modèle est surchargé.

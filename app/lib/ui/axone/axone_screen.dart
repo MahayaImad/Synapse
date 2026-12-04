@@ -249,6 +249,12 @@ class _BulleAxone extends StatelessWidget {
 
   final ReponseAxone r;
 
+  /// Sans réponse rédigée : une référence par rubrique de fiche (le premier passage trouvé), jamais le texte.
+  List<(int, ExtraitVidal)> get _rubriques {
+    final vues = <(int, String)>{};
+    return [for (final (i, e) in r.extraits.indexed) if (vues.add((e.groupe, e.rubrique))) (i, e)];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -256,39 +262,54 @@ class _BulleAxone extends StatelessWidget {
     final s = theme.colorScheme;
     final discret = theme.textTheme.bodySmall!.copyWith(color: s.onSurfaceVariant);
     final sansFiche = [for (final m in r.medicaments) if (!m.aUneFiche) m.nom];
+    final redigee = r.reponse.isNotEmpty;
+    final references = redigee ? [...r.extraits.indexed] : _rubriques;
     return _CadreAxone(
-      // Réponse et extraits en français : de gauche à droite, même dans l'interface arabe.
+      // Réponse et références en français : de gauche à droite, même dans l'interface arabe.
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (r.reponse.isNotEmpty)
-            for (final p in r.reponse)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(bottom: 6),
-                child: Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: p.texte),
-                    for (final i in p.sources) ...[
-                      const TextSpan(text: ' '),
-                      WidgetSpan(alignment: PlaceholderAlignment.middle, child: _Renvoi(i, r.extraits[i])),
-                    ],
-                  ]),
-                  style: theme.textTheme.bodyLarge!.copyWith(height: 1.45),
-                ),
-              )
+          if (redigee)
+            // Réponse d'un seul tenant, chaque phrase suivie de ses renvois numérotés
+            Text.rich(
+              TextSpan(children: [
+                for (final (k, p) in r.reponse.indexed) ...[
+                  if (k > 0) const TextSpan(text: ' '),
+                  TextSpan(text: p.texte),
+                  for (final i in p.sources) ...[
+                    const TextSpan(text: ' '),
+                    WidgetSpan(alignment: PlaceholderAlignment.middle, child: _Renvoi(i, r.extraits[i])),
+                  ],
+                ],
+              ]),
+              style: theme.textTheme.bodyLarge!.copyWith(height: 1.5),
+            )
           else if (r.extraits.isNotEmpty) ...[
             Text(l.axoneExtractsOnly, style: theme.textTheme.bodyLarge),
-            const SizedBox(height: 10),
-            for (final e in r.extraits)
-              Padding(padding: const EdgeInsetsDirectional.only(bottom: 8), child: _CarteExtrait(e)),
+            if (!r.parClaude) ...[const SizedBox(height: 4), Text(l.axoneSansRedaction, style: discret)],
           ] else
             Text(l.axoneNotFound, style: theme.textTheme.bodyLarge),
+          if (r.retirees > 0) ...[
+            const SizedBox(height: 8),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 1, end: 6),
+                child: Icon(Icons.info_outline, size: 16, color: s.onSurfaceVariant),
+              ),
+              Expanded(child: Text(l.axoneRetirees(r.retirees), style: discret)),
+            ]),
+          ],
           if (sansFiche.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(l.axoneNoFiche(sansFiche.join(', ')), style: discret),
           ],
-          if (r.reponse.any((p) => p.sources.isNotEmpty)) ...[
-            const SizedBox(height: 6),
+          if (references.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Divider(height: 1, color: s.outlineVariant),
+            const SizedBox(height: 8),
+            Semantics(header: true, child: Text(l.axoneReferences, style: theme.textTheme.titleSmall)),
+            const SizedBox(height: 2),
+            for (final (i, e) in references) _Reference(i, e, numero: redigee),
             Text(l.axoneCheck, style: discret),
           ],
           const SizedBox(height: 2),
@@ -449,11 +470,15 @@ class _Renvoi extends StatelessWidget {
   }
 }
 
-/// Extrait VIDAL exact (quand Axone n'a pas pu rédiger) : ouvre la fiche au passage.
-class _CarteExtrait extends StatelessWidget {
-  const _CarteExtrait(this.e);
+/// Référence : fiche et rubrique VIDAL du passage, ouvre la fiche au passage cité (le texte n'est pas recopié).
+class _Reference extends StatelessWidget {
+  const _Reference(this.i, this.e, {required this.numero});
 
+  final int i;
   final ExtraitVidal e;
+
+  /// Numéro du renvoi affiché (réponse rédigée) ; sinon une puce.
+  final bool numero;
 
   @override
   Widget build(BuildContext context) {
@@ -462,38 +487,44 @@ class _CarteExtrait extends StatelessWidget {
     final s = theme.colorScheme;
     final niveau = e.niveau;
     final sousTitres = e.contexte.split(' > ').skip(1).join(' › ');
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
+    return Semantics(
+      link: true,
+      label: l.axoneSourceLink(i + 1, e.medicaments.join(', '), [e.rubriqueTitre, if (sousTitres.isNotEmpty) sousTitres].join(', ')),
+      excludeSemantics: true,
       child: InkWell(
+        key: Key('reference-$i'),
         onTap: () => _ouvrir(context, e),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              Text.rich(
-                TextSpan(children: [
-                  TextSpan(text: e.medicaments.join(', '), style: const TextStyle(fontWeight: FontWeight.w800)),
-                  TextSpan(text: ' · ${e.rubriqueTitre}', style: TextStyle(color: s.primary, fontWeight: FontWeight.w700)),
-                ]),
-                style: theme.textTheme.titleSmall,
+        borderRadius: BorderRadius.circular(8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(vertical: 6),
+            child: Row(children: [
+              Container(
+                constraints: const BoxConstraints(minWidth: 26, minHeight: 24),
+                alignment: Alignment.center,
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 5),
+                decoration: BoxDecoration(color: s.primaryContainer, borderRadius: BorderRadius.circular(8)),
+                child: numero
+                    ? Text('${i + 1}',
+                        style: theme.textTheme.labelMedium!.copyWith(color: s.onPrimaryContainer, fontWeight: FontWeight.w800))
+                    : Icon(Icons.description_outlined, size: 16, color: s.onPrimaryContainer),
               ),
-              if (niveau != null) PastilleNiveau(niveau),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text.rich(TextSpan(children: [
+                    TextSpan(text: e.medicaments.join(', '), style: const TextStyle(fontWeight: FontWeight.w800)),
+                    TextSpan(text: ' · ${e.rubriqueTitre}', style: TextStyle(color: s.primary, fontWeight: FontWeight.w700)),
+                  ]), style: theme.textTheme.bodyMedium),
+                  if (sousTitres.isNotEmpty)
+                    Text(sousTitres, style: theme.textTheme.bodySmall!.copyWith(color: s.onSurfaceVariant)),
+                ]),
+              ),
+              if (niveau != null) ...[const SizedBox(width: 6), PastilleNiveau(niveau)],
+              Icon(Icons.chevron_right, size: 20, color: s.primary),
             ]),
-            if (sousTitres.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(sousTitres, style: theme.textTheme.bodySmall!.copyWith(color: s.onSurfaceVariant)),
-            ],
-            const SizedBox(height: 6),
-            Text(e.texte, style: theme.textTheme.bodyLarge),
-            const SizedBox(height: 6),
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Expanded(child: Text(e.citation, style: theme.textTheme.labelSmall!.copyWith(color: s.onSurfaceVariant))),
-              const SizedBox(width: 8),
-              Text(l.axoneOpenFiche, style: theme.textTheme.labelLarge!.copyWith(color: s.primary, fontWeight: FontWeight.w700)),
-              Icon(Icons.chevron_right, size: 18, color: s.primary),
-            ]),
-          ]),
+          ),
         ),
       ),
     );

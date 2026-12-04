@@ -4,11 +4,14 @@ Chaque tour : médicaments reconnus dans la conversation (règles déterministes
 hybride dans leurs fiches, puis Claude rédige la réponse à partir des seuls passages trouvés. Chaque phrase de
 contenu cite ses passages et est vérifiée contre eux (`phrase_refusee`) ; les phrases sans source ne servent qu'à
 converser (salut, demande de précision, « je ne trouve pas ») et ne peuvent contenir ni nombre, ni gravité, ni nom
-hors périmètre. Une phrase hors règle retire toute la réponse. Rien n'est conservé.
+hors périmètre. Une phrase hors règle est renvoyée une fois à Claude avec le motif du refus pour être réécrite ;
+si elle reste hors règle, elle seule est retirée (la réponse le signale). Rien n'est conservé ; seuls les motifs de
+refus et les pannes sont journalisés, jamais le texte de la conversation.
 """
 from __future__ import annotations
 
 import json
+import logging
 import re
 import sqlite3
 import unicodedata
@@ -19,6 +22,8 @@ import anthropic
 
 from .vidal_claude import MAX_PHRASE, SCHEMA, Phrase, phrase_refusee
 from .vidal_recherche import Trouve
+
+journal = logging.getLogger("synapse.axone")
 
 MODELE_DEFAUT = "claude-opus-5-5"
 MAX_TOURS_ENVOYES = 10
@@ -147,6 +152,14 @@ class ReponseAxone:
     passages: list[Trouve]
     reponse: list[Phrase]
     selection: str           # claude | recherche
+    retirees: int = 0        # phrases hors règle retirées après la tentative de réécriture
+
+
+CORRECTION = """La vérification automatique a refusé ces phrases de ta réponse :
+{refus}
+Réécris toute ta réponse (même format). Chaque phrase de contenu reprend seulement ce que disent les passages \
+qu'elle cite : leurs termes de niveau et de conduite tels quels, leurs nombres tels quels, sans négation ni nom \
+qu'ils ne contiennent pas. Si un passage ne permet pas de dire quelque chose, ne le dis pas."""
 
 
 _CONNUS_LIBRES = {"AXONE", "VIDAL", "SYNAPSE"}
@@ -166,9 +179,55 @@ def _ligne(i: int, p: Trouve, marques: dict[int, list[str]]) -> str:
     return f"[{i}] {noms} · {p.contexte}{niveau} : {p.texte}"
 
 
+def _motif(raison: str) -> str:
+    """Catégorie du refus, sans le terme en cause (journal)."""
+    return raison.split(" :")[0]
+
+
 class Axone:
     def __init__(self, client, modele: str = MODELE_DEFAUT):
         self.client, self.modele = client, modele
+
+    def _appel(self, messages: list[dict]) -> list[tuple[str, list[int]]] | None:
+        try:
+            r = self.client.beta.messages.create(
+                model=self.modele,
+                max_tokens=8000,
+                system=SYSTEME,
+                messages=messages,
+                output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+                betas=["server-side-fallback-2026-07-01"],
+                fallbacks="default",
+            )
+        except anthropic.APIError as e:
+            journal.warning("axone : Claude indisponible (%s)", type(e).__name__)
+            return None
+        if r.stop_reason != "end_turn":
+            journal.warning("axone : réponse de Claude interrompue (%s)", r.stop_reason)
+            return None
+        try:
+            d = json.loads(next(b.text for b in r.content if b.type == "text"))
+            brut = [(p["texte"], p["sources"]) for p in d["reponse"]]
+            if not (isinstance(d["incertain"], bool) and all(
+                    isinstance(t, str) and isinstance(s, list) and all(type(i) is int for i in s) for t, s in brut)):
+                raise TypeError
+        except (StopIteration, ValueError, KeyError, TypeError):
+            journal.warning("axone : réponse de Claude illisible")
+            return None
+        return [(t.strip(), list(dict.fromkeys(s))) for t, s in brut[:MAX_PHRASES] if t.strip()]
+
+    @staticmethod
+    def _controler(brut, passages, marques, noms):
+        """Phrases acceptées (sources : indices dans `passages`) et phrases refusées avec leur motif."""
+        gardees, refus = [], []
+        for texte, sources in brut:
+            if any(not 0 <= i < len(passages) for i in sources):
+                refus.append((texte, "renvoi à un passage inexistant"))
+                continue
+            raison = (phrase_refusee(texte, [passages[i] for i in sources], marques) if sources
+                      else phrase_libre_refusee(texte, noms))
+            (refus.append((texte, raison)) if raison else gardees.append((texte, sources)))
+        return gardees, refus
 
     def repondre(self, messages: list[dict], passages: list[Trouve], marques: dict[int, list[str]],
                  medicaments: list[str]) -> ReponseAxone:
@@ -181,44 +240,35 @@ class Axone:
                  + "\n\nPassages VIDAL de ce tour :\n"
                  + ("\n".join(_ligne(i, p, marques) for i, p in enumerate(passages)) or "aucun passage trouvé")
                  + "\n\nMessage du pharmacien :\n" + messages[-1]["texte"])
-        try:
-            r = self.client.beta.messages.create(
-                model=self.modele,
-                max_tokens=8000,
-                system=SYSTEME,
-                messages=[*historique, {"role": "user", "content": cadre}],
-                output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
-                betas=["server-side-fallback-2026-07-01"],
-                fallbacks="default",
-            )
-        except anthropic.APIError:
+        envoi = [*historique, {"role": "user", "content": cadre}]
+        brut = self._appel(envoi)
+        if brut is None:
             return repli
-        if r.stop_reason != "end_turn":
-            return repli
-        try:
-            d = json.loads(next(b.text for b in r.content if b.type == "text"))
-            brut = [(p["texte"], p["sources"]) for p in d["reponse"]]
-            if not (isinstance(d["incertain"], bool) and all(
-                    isinstance(t, str) and isinstance(s, list) and all(type(i) is int for i in s) for t, s in brut)):
-                return repli
-        except (StopIteration, ValueError, KeyError, TypeError):
-            return repli
+        noms = medicaments + [n for ns in marques.values() for n in ns]
+        gardees, refus = self._controler(brut, passages, marques, noms)
+        if refus:
+            journal.info("axone : %d phrase(s) refusée(s), réécriture demandée (%s)", len(refus),
+                         ", ".join(sorted({_motif(r) for _, r in refus})))
+            precedente = json.dumps({"reponse": [{"texte": t, "sources": s} for t, s in brut], "incertain": False},
+                                    ensure_ascii=False)
+            correction = CORRECTION.format(refus="\n".join(f"- « {t} » : {r}" for t, r in refus))
+            second = self._appel([*envoi, {"role": "assistant", "content": precedente},
+                                  {"role": "user", "content": correction}])
+            if second is not None:
+                gardees, refus = self._controler(second, passages, marques, noms)
+                if refus:
+                    journal.info("axone : %d phrase(s) retirée(s) après réécriture (%s)", len(refus),
+                                 ", ".join(sorted({_motif(r) for _, r in refus})))
+        # Passages cités par les phrases gardées, dans l'ordre de première citation, renumérotés
         ordre: dict[int, int] = {}
-        phrases: list[tuple[str, list[int]]] = []
-        for texte, sources in brut[:MAX_PHRASES]:
-            valides = [i for i in dict.fromkeys(sources) if 0 <= i < len(passages)]
-            if sources and not valides:
-                return repli                         # renvoie à des passages inexistants : réponse inexploitable
-            for i in valides:
+        for _, sources in gardees:
+            for i in sources:
                 if i not in ordre and len(ordre) < MAX_EXTRAITS:
                     ordre[i] = len(ordre)
-            phrases.append((texte.strip(), [ordre[i] for i in valides if i in ordre]))
-        cites = [passages[i] for i in ordre]
-        reponse = [Phrase(t, s) for t, s in phrases if t]
-        noms = medicaments + [n for ns in marques.values() for n in ns]
-        for p in reponse:
-            refus = (phrase_refusee(p.texte, [cites[i] for i in p.sources], marques) if p.sources
-                     else phrase_libre_refusee(p.texte, noms))
-            if refus:
-                return ReponseAxone(cites or passages, [], "claude")   # réponse retirée : restent les extraits
-        return ReponseAxone(cites, reponse, "claude")
+        reponse = [Phrase(t, [ordre[i] for i in s if i in ordre]) for t, s in gardees]
+        if refus and not ordre:
+            reponse = []                    # contenu entièrement retiré : une phrase de liaison seule ne répond pas
+        if not reponse:
+            cites = list(dict.fromkeys(i for _, s in brut for i in s if 0 <= i < len(passages)))
+            return ReponseAxone([passages[i] for i in cites] or passages, [], "claude", len(refus))
+        return ReponseAxone([passages[i] for i in ordre], reponse, "claude", len(refus))

@@ -46,13 +46,16 @@ class MedicamentAxone {
 
 class ReponseAxone {
   const ReponseAxone({required this.reponse, required this.extraits, required this.medicaments, required this.parClaude,
-      required this.incertain, required this.source, required this.avertissement});
+      required this.incertain, required this.source, required this.avertissement, this.retirees = 0});
 
   final List<PhraseAxone> reponse;
   final List<ExtraitVidal> extraits;
   final List<MedicamentAxone> medicaments;
   final bool parClaude;
   final bool incertain;
+
+  /// Phrases retirées par la vérification du serveur (non vérifiables contre les passages cités).
+  final int retirees;
   final String source;
   final String avertissement;
 
@@ -82,6 +85,8 @@ class ReponseAxone {
       final liste = [for (final e in extraits) _extrait(e)];
       final phrases = [for (final p in reponse) _phrase(p, liste.length)];
       if (incertain != (phrases.isEmpty && liste.isEmpty)) throw _invalide;
+      final retirees = j['retirees'] ?? 0; // absent d'un serveur plus ancien
+      if (retirees is! int || retirees < 0) throw _invalide;
       return ReponseAxone(
         reponse: List.unmodifiable(phrases),
         extraits: List.unmodifiable(liste),
@@ -97,6 +102,7 @@ class ReponseAxone {
         incertain: incertain,
         source: source,
         avertissement: avertissement,
+        retirees: retirees,
       );
     }
     throw _invalide;

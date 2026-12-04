@@ -647,9 +647,9 @@
   "axoneSuggestEffets": "Effets indésirables fréquents ?",
   "axoneSuggestRein": "Insuffisance rénale ?",
   "axoneYou": "Vous",
-  "axoneExtractsOnly": "Je n'ai pas pu rédiger de réponse sûre. Voici les passages VIDAL les plus proches :",
+  "axoneExtractsOnly": "Je n'ai pas pu rédiger de réponse vérifiée à partir des fiches. Ces rubriques VIDAL traitent du sujet :",
   "axoneNotFound": "Je ne trouve pas cette information dans les fiches VIDAL.",
-  "axoneCheck": "Touchez un numéro pour lire le passage cité dans la fiche VIDAL.",
+  "axoneCheck": "Touchez une référence pour lire le passage dans la fiche VIDAL.",
   "axoneThinking": "Axone consulte les fiches VIDAL…",
   "axoneHint": "Votre question à Axone",
   "axoneSend": "Envoyer",
@@ -738,5 +738,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "axoneReferences": "Références",
+  "axoneRetirees": "{count, plural, =1{1 phrase non vérifiable contre les fiches a été retirée.} other{{count} phrases non vérifiables contre les fiches ont été retirées.}}",
+  "@axoneRetirees": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "axoneSansRedaction": "Rédaction indisponible sur le serveur : références seules."
 }

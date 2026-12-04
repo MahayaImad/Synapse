@@ -1507,7 +1507,7 @@ abstract class AppLocalizations {
   /// No description provided for @axoneExtractsOnly.
   ///
   /// In fr, this message translates to:
-  /// **'Je n\'ai pas pu rédiger de réponse sûre. Voici les passages VIDAL les plus proches :'**
+  /// **'Je n\'ai pas pu rédiger de réponse vérifiée à partir des fiches. Ces rubriques VIDAL traitent du sujet :'**
   String get axoneExtractsOnly;
 
   /// No description provided for @axoneNotFound.
@@ -1519,7 +1519,7 @@ abstract class AppLocalizations {
   /// No description provided for @axoneCheck.
   ///
   /// In fr, this message translates to:
-  /// **'Touchez un numéro pour lire le passage cité dans la fiche VIDAL.'**
+  /// **'Touchez une référence pour lire le passage dans la fiche VIDAL.'**
   String get axoneCheck;
 
   /// No description provided for @axoneThinking.
@@ -1683,6 +1683,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{marque} : {frequence}'**
   String effetsCitation(String marque, String frequence);
+
+  /// No description provided for @axoneReferences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Références'**
+  String get axoneReferences;
+
+  /// No description provided for @axoneRetirees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 phrase non vérifiable contre les fiches a été retirée.} other{{count} phrases non vérifiables contre les fiches ont été retirées.}}'**
+  String axoneRetirees(int count);
+
+  /// No description provided for @axoneSansRedaction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rédaction indisponible sur le serveur : références seules.'**
+  String get axoneSansRedaction;
 }
 
 class _AppLocalizationsDelegate

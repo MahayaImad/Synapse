@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import logging
 import sqlite3
 from typing import Literal
 
@@ -118,6 +119,13 @@ def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: Selec
         selecteur = SelecteurClaude(client_llm, config.llm_modele)
         if axone is None:
             axone = Axone(anthropic.Anthropic(timeout=30.0, max_retries=1), config.llm_modele)
+    # Journal des motifs de refus et des pannes de Claude (jamais le texte des questions) : sortie standard → journald
+    j = logging.getLogger("synapse")
+    if not j.handlers:
+        h = logging.StreamHandler()
+        h.setFormatter(logging.Formatter("%(levelname)s %(name)s : %(message)s"))
+        j.addHandler(h)
+        j.setLevel(logging.INFO)
     app = FastAPI(title="API Synapse", version="1", docs_url="/v1/docs", openapi_url="/v1/openapi.json")
 
     def cle(x_cle_api: str | None = Header(default=None)) -> None:
@@ -307,7 +315,7 @@ def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: Selec
                      "texte": p.texte, "niveau": p.niveau, "citation": citation(p.groupe, fiches_[p.groupe][1])}
                     for p in rep.passages]
         reponse = [{"texte": p.texte, "sources": p.sources} for p in rep.reponse]
-        return {"reponse": reponse, "extraits": extraits, "selection": rep.selection,
+        return {"reponse": reponse, "extraits": extraits, "selection": rep.selection, "retirees": rep.retirees,
                 "mode": r.mode if r else "mots-clés", "incertain": not reponse and not extraits,
                 "medicaments": [{"nom": m.nom, "origine": m.origine, "fiche": any(g in fiches_ for g in m.groupes)}
                                 for m in medicaments],

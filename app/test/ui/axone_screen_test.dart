@@ -76,7 +76,7 @@ void main() {
     });
     expect(find.text('ZECLAR : grossesse et allaitement ?'), findsOneWidget);
     expect(find.textContaining('la grossesse est déconseillée du mois 1 à 3', findRichText: true), findsOneWidget);
-    expect(renvoi('Référence 3 : ZECLAR, Grossesse et allaitement'), findsOneWidget);
+    expect(renvoi('Référence 3 : ZECLAR, Grossesse et allaitement'), findsWidgets); // renvoi dans le texte et référence
     expect(find.text('© VIDAL, livraison 999 (Novembre 2026)'), findsOneWidget);
     expect(find.text('Grossesse (mois 1 à 3) : Déconseillé'), findsNothing);       // extraits non affichés
 
@@ -84,17 +84,45 @@ void main() {
     expect((recus.last['messages'] as List).map((m) => (m as Map)['role']), ['pharmacien', 'axone', 'pharmacien']);
     await golden(tester, find.byType(MaterialApp), 'axone_conversation_light');
 
+    await tester.ensureVisible(renvoi('Référence 3 :').last);
+    await tester.pumpAndSettle();
     await tester.tap(renvoi('Référence 3 :').last);
     await tester.pumpAndSettle();
     expect(find.byType(FicheVidalScreen), findsOneWidget);
     expect(find.text('Passage cité'), findsOneWidget);
   });
 
-  testWidgets('sans réponse rédigée : passages VIDAL proposés, cliquables', (tester) async {
-    await open(tester, serveur: () => ok(axone()..['reponse'] = <Object?>[]));
+  testWidgets('références cliquables sous la réponse, sans le texte des passages', (tester) async {
+    await open(tester, serveur: () => ok(axone()), ordonnance: [doliprane]);
+    await envoyer(tester, 'ZECLAR : grossesse et allaitement ?');
+    expect(find.text('Références'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Référence 1 : ZECLAR')), findsWidgets);
+    expect(find.text('Grossesse (mois 1 à 3) : Déconseillé'), findsNothing);
+    expect(find.textContaining('retirée'), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('reference-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('reference-2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Passage cité'), findsOneWidget);
+  });
+
+  testWidgets('phrase retirée par la vérification : signalée', (tester) async {
+    await open(tester, serveur: () => ok(axone()..['retirees'] = 1));
     await envoyer(tester, 'ZECLAR et grossesse ?');
-    expect(find.textContaining('Je n\'ai pas pu rédiger de réponse sûre'), findsOneWidget);
-    await tester.tap(find.text('Grossesse (mois 1 à 3) : Déconseillé'));
+    expect(find.textContaining('1 phrase non vérifiable contre les fiches a été retirée'), findsOneWidget);
+  });
+
+  testWidgets('sans réponse rédigée : références des rubriques, jamais le texte des passages', (tester) async {
+    await open(tester, serveur: () => ok(axone()
+      ..['reponse'] = <Object?>[]
+      ..['selection'] = 'recherche'));
+    await envoyer(tester, 'ZECLAR et grossesse ?');
+    expect(find.textContaining('Je n\'ai pas pu rédiger de réponse vérifiée'), findsOneWidget);
+    expect(find.textContaining('Rédaction indisponible sur le serveur'), findsOneWidget);
+    expect(find.text('Grossesse (mois 1 à 3) : Déconseillé'), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('reference-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('reference-0')));
     await tester.pumpAndSettle();
     expect(find.text('Passage cité'), findsOneWidget);
   });

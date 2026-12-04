@@ -27,6 +27,9 @@ void main() {
     expect(r.medicaments.single.nom, 'ZECLAR');
     expect(r.medicaments.single.deLOrdonnance, isFalse);
     expect(r.resume, startsWith('Avec ZECLAR, la grossesse'));
+    expect(r.retirees, 0);
+    expect(ReponseAxone.fromJson(axoneJson()..['retirees'] = 2).retirees, 2);
+    expect(() => ReponseAxone.fromJson(axoneJson()..['retirees'] = 'deux'), throwsA(isA<ApiException>()));
   });
 
   test('lecture stricte : renvoi inexistant, citation absente, incertain incohérent', () {

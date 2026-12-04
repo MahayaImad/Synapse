@@ -903,7 +903,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get axoneExtractsOnly =>
-      'Je n\'ai pas pu rédiger de réponse sûre. Voici les passages VIDAL les plus proches :';
+      'Je n\'ai pas pu rédiger de réponse vérifiée à partir des fiches. Ces rubriques VIDAL traitent du sujet :';
 
   @override
   String get axoneNotFound =>
@@ -911,7 +911,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get axoneCheck =>
-      'Touchez un numéro pour lire le passage cité dans la fiche VIDAL.';
+      'Touchez une référence pour lire le passage dans la fiche VIDAL.';
 
   @override
   String get axoneThinking => 'Axone consulte les fiches VIDAL…';
@@ -1031,4 +1031,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String effetsCitation(String marque, String frequence) {
     return '$marque : $frequence';
   }
+
+  @override
+  String get axoneReferences => 'Références';
+
+  @override
+  String axoneRetirees(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count phrases non vérifiables contre les fiches ont été retirées.',
+      one: '1 phrase non vérifiable contre les fiches a été retirée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get axoneSansRedaction =>
+      'Rédaction indisponible sur le serveur : références seules.';
 }

@@ -113,7 +113,56 @@ def test_axone_ordonnance_sans_medicament_nomme(bases):
 def test_axone_phrase_hors_regle_retire_la_reponse(bases):
     llm = FauxClient({"reponse": [{"texte": "ZECLAR est sans risque.", "sources": []}], "incertain": False})
     d = _client(bases, llm).post("/v1/axone", headers=CLE, json={"messages": tour("ZECLAR et créatinine ?")}).json()
-    assert d["reponse"] == [] and d["extraits"]                                  # restent les extraits
+    assert d["reponse"] == [] and d["extraits"] and d["retirees"] == 1            # restent les références
+
+
+class FauxSuite(FauxClient):
+    """Faux Claude qui donne une réponse différente à chaque appel."""
+
+    def __init__(self, *reponses):
+        super().__init__()
+        self._suite = list(reponses)
+
+    def _create(self, **kw):
+        self._reponse = self._suite.pop(0)
+        return super()._create(**kw)
+
+
+OK = {"texte": "Avec ZECLAR, la clairance de la créatinine < 30 ml/min relève des précautions.", "sources": [0]}
+HORS_REGLE = {"texte": "ZECLAR est sans risque chez le sujet âgé.", "sources": [0]}
+
+
+def test_axone_phrase_refusee_reecrite_par_claude(bases, caplog):
+    llm = FauxSuite({"reponse": [HORS_REGLE], "incertain": False}, {"reponse": [OK], "incertain": False})
+    caplog.set_level("INFO", logger="synapse.axone")
+    d = _client(bases, llm).post("/v1/axone", headers=CLE, json={"messages": tour("ZECLAR et créatinine ?")}).json()
+    assert [p["texte"] for p in d["reponse"]] == [OK["texte"]] and d["retirees"] == 0
+    correction = llm.appels[1]["messages"]
+    assert [m["role"] for m in correction[-3:]] == ["user", "assistant", "user"]
+    assert "sans risque" in correction[-1]["content"] and "terme absent des passages" in correction[-1]["content"]
+    # journal : motif seulement, jamais la question ni la phrase
+    assert "terme absent des passages" in caplog.text and "créatinine" not in caplog.text and "ZECLAR" not in caplog.text
+
+
+def test_axone_phrase_toujours_hors_regle_seule_retiree(bases):
+    llm = FauxSuite({"reponse": [OK, HORS_REGLE], "incertain": False},
+                    {"reponse": [OK, HORS_REGLE], "incertain": False})
+    d = _client(bases, llm).post("/v1/axone", headers=CLE, json={"messages": tour("ZECLAR et créatinine ?")}).json()
+    assert [p["texte"] for p in d["reponse"]] == [OK["texte"]] and d["retirees"] == 1
+    assert len(d["extraits"]) == 1 and d["reponse"][0]["sources"] == [0]
+
+
+def test_axone_reecriture_en_panne_garde_les_phrases_valides(bases):
+    llm = FauxSuite({"reponse": [OK, HORS_REGLE], "incertain": False}, "pas du JSON")
+    d = _client(bases, llm).post("/v1/axone", headers=CLE, json={"messages": tour("ZECLAR et créatinine ?")}).json()
+    assert [p["texte"] for p in d["reponse"]] == [OK["texte"]] and d["retirees"] == 1
+
+
+def test_axone_seule_une_phrase_de_liaison_reste(bases):
+    liaison = {"texte": "Voici ce que disent les fiches VIDAL.", "sources": []}
+    llm = FauxClient({"reponse": [liaison, HORS_REGLE], "incertain": False})
+    d = _client(bases, llm).post("/v1/axone", headers=CLE, json={"messages": tour("ZECLAR et créatinine ?")}).json()
+    assert d["reponse"] == [] and d["extraits"] and d["retirees"] == 1
 
 
 def test_axone_sans_claude_ou_en_panne_extraits(bases):
