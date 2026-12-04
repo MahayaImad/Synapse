@@ -114,4 +114,19 @@ void main() {
       expect('$e', isNot(contains('cle-test')));
     }
   });
+
+  test('effets : identifiants seulement vers /v1/effets, réponse lue ; 1 à 30 produits', () async {
+    late http.Request seen;
+    final c = client((r) async {
+      seen = r;
+      return http.Response.bytes(utf8.encode(jsonEncode(jsonDecode(File('test/fixtures/api_effets.json').readAsStringSync())['reponse'])), 200);
+    });
+    final r = await c.effets(['p2', 'p3', 'p2']);
+    expect(seen.method, 'POST');
+    expect(seen.url.path, '/v1/effets');
+    expect(jsonDecode(seen.body), {'produits': ['p2', 'p3']});
+    expect(r.produits, isNotEmpty);
+    expect(() => c.effets([]), throwsArgumentError);
+    expect(() => c.effets([for (var i = 0; i < 31; i++) 'p$i']), throwsArgumentError);
+  });
 }

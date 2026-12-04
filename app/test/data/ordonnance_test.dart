@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:synapse/data/analyse.dart';
 import 'package:synapse/data/api_client.dart';
+import 'package:synapse/data/effets.dart';
 import 'package:synapse/data/ordonnance.dart';
 import 'package:synapse/data/product.dart';
 
@@ -42,12 +43,28 @@ class FauxServeur {
   }
 }
 
+ResultatEffets effets(String source) => ResultatEffets(
+    produits: const [], appareils: const [], frequences: const [], inconnus: const [], source: source, avertissement: '');
+
+/// Serveur d'effets simulé : chaque appel attend qu'on le termine.
+class FauxEffets {
+  final appels = <(List<String>, Completer<ResultatEffets>)>[];
+
+  Future<ResultatEffets> call(List<String> ids) {
+    final c = Completer<ResultatEffets>();
+    appels.add((ids, c));
+    return c.future;
+  }
+}
+
 void main() {
   late FauxServeur serveur;
+  late FauxEffets serveurEffets;
   late Ordonnance o;
   setUp(() {
     serveur = FauxServeur();
-    o = Ordonnance(serveur.call);
+    serveurEffets = FauxEffets();
+    o = Ordonnance(serveur.call, effets: serveurEffets.call);
   });
   tearDown(() => o.dispose());
 
@@ -183,6 +200,60 @@ void main() {
       o2.dispose();
       serveur.appels.last.$2.complete(resultat('x'));
       await pumpEventQueue();
+    });
+  });
+
+  group('effets indésirables', () {
+    test('chargés seulement à la demande (onglet ouvert), dès 1 produit', () async {
+      o.ajouter(produit('a'));
+      expect(serveurEffets.appels, isEmpty);
+      expect(o.effets, isA<EffetsAttente>());
+      o.suivreEffets();
+      expect(o.effets, isA<EffetsEnCours>());
+      expect(serveurEffets.appels.single.$1, ['a']);
+      o.suivreEffets(); // déjà en cours : pas de nouvel appel
+      expect(serveurEffets.appels, hasLength(1));
+      serveurEffets.appels.single.$2.complete(effets('e1'));
+      await pumpEventQueue();
+      expect((o.effets as EffetsTermines).resultat.source, 'e1');
+      o.suivreEffets(); // déjà à jour
+      expect(serveurEffets.appels, hasLength(1));
+    });
+
+    test('une fois suivis, relancés à chaque changement ; réponse périmée ignorée', () async {
+      o.ajouter(produit('a'));
+      o.suivreEffets();
+      o.ajouter(produit('b'));
+      expect(serveurEffets.appels.last.$1, ['a', 'b']);
+      serveurEffets.appels.last.$2.complete(effets('ab'));
+      await pumpEventQueue();
+      serveurEffets.appels.first.$2.complete(effets('a'));
+      await pumpEventQueue();
+      expect((o.effets as EffetsTermines).resultat.source, 'ab');
+      o.vider();
+      expect(o.effets, isA<EffetsAttente>());
+      expect(serveurEffets.appels, hasLength(2));
+    });
+
+    test('échec typé puis « Réessayer »', () async {
+      o.ajouter(produit('a'));
+      o.suivreEffets();
+      serveurEffets.appels.single.$2.completeError(const ApiException(ApiFailure.server, 'HTTP 503'));
+      await pumpEventQueue();
+      expect((o.effets as EffetsEchec).echec, ApiFailure.server);
+      o.rechargerEffets();
+      expect(o.effets, isA<EffetsEnCours>());
+      serveurEffets.appels.last.$2.completeError(StateError('bug'));
+      await pumpEventQueue();
+      expect((o.effets as EffetsEchec).echec, ApiFailure.invalidResponse);
+    });
+
+    test('sans fonction d\'effets : jamais chargés', () {
+      final o2 = Ordonnance(serveur.call);
+      o2.ajouter(produit('a'));
+      o2.suivreEffets();
+      expect(o2.effets, isA<EffetsAttente>());
+      o2.dispose();
     });
   });
 }

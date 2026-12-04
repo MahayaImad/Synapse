@@ -1,0 +1,209 @@
+{
+  "demande": {
+    "produits": [
+      "p2",
+      "p3",
+      "p4",
+      "p6",
+      "zzz"
+    ]
+  },
+  "reponse": {
+    "produits": [
+      {
+        "id": "p2",
+        "marque": "COUMADINE",
+        "liaison_a_verifier": false,
+        "sans_donnees": false
+      },
+      {
+        "id": "p3",
+        "marque": "ZECLAR",
+        "liaison_a_verifier": false,
+        "sans_donnees": false
+      },
+      {
+        "id": "p4",
+        "marque": "KARDEGIC",
+        "liaison_a_verifier": false,
+        "sans_donnees": false
+      },
+      {
+        "id": "p6",
+        "marque": "DIPROSONE",
+        "liaison_a_verifier": false,
+        "sans_donnees": true
+      }
+    ],
+    "appareils": [
+      {
+        "id": 999,
+        "nom": "Appareil VIDAL n° 999",
+        "effets": [
+          {
+            "id": 6,
+            "nom": "Effet d'un appareil sans nom",
+            "produits": [
+              {
+                "id": "p3",
+                "frequence": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 402,
+        "nom": "Dermatologie",
+        "effets": [
+          {
+            "id": 4,
+            "nom": "Éruption cutanée",
+            "produits": [
+              {
+                "id": "p3",
+                "frequence": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": null,
+        "nom": "Non classé",
+        "effets": [
+          {
+            "id": 5,
+            "nom": "Effet sans appareil",
+            "produits": [
+              {
+                "id": "p4",
+                "frequence": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 400,
+        "nom": "Système cardiovasculaire",
+        "effets": [
+          {
+            "id": 1,
+            "nom": "Hémorragie",
+            "produits": [
+              {
+                "id": "p2",
+                "frequence": 2
+              },
+              {
+                "id": "p4",
+                "frequence": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 404,
+        "nom": "Système digestif",
+        "effets": [
+          {
+            "id": 3,
+            "nom": "Diarrhée",
+            "produits": [
+              {
+                "id": "p3",
+                "frequence": 2
+              },
+              {
+                "id": "p4",
+                "frequence": null
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "nom": "Nausée",
+            "produits": [
+              {
+                "id": "p2",
+                "frequence": null
+              },
+              {
+                "id": "p3",
+                "frequence": 7
+              },
+              {
+                "id": "p4",
+                "frequence": 4
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frequences": [
+      {
+        "id": 7,
+        "nom": "Très fréquent",
+        "rang": 1
+      },
+      {
+        "id": 2,
+        "nom": "Fréquent",
+        "rang": 2
+      },
+      {
+        "id": 3,
+        "nom": "Peu fréquent",
+        "rang": 3
+      },
+      {
+        "id": 4,
+        "nom": "Rare",
+        "rang": 4
+      },
+      {
+        "id": 5,
+        "nom": "Très rare",
+        "rang": 5
+      },
+      {
+        "id": 10,
+        "nom": "Fréquence indéterminée",
+        "rang": 6
+      },
+      {
+        "id": 1,
+        "nom": "Exceptionnel",
+        "rang": 7
+      },
+      {
+        "id": 8,
+        "nom": "Cas isolés",
+        "rang": 8
+      },
+      {
+        "id": 9,
+        "nom": "Imputabilité incertaine",
+        "rang": 9
+      },
+      {
+        "id": 6,
+        "nom": "Occasionnel",
+        "rang": 10
+      },
+      {
+        "id": 11,
+        "nom": "Fréquence inconnue",
+        "rang": 11
+      }
+    ],
+    "inconnus": [
+      "zzz"
+    ],
+    "source": "© VIDAL, livraison 999 (Novembre 2026)",
+    "avertissement": "Outil d'aide à la dispensation : la décision reste au pharmacien."
+  }
+}

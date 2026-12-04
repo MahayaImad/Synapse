@@ -1261,7 +1261,7 @@ abstract class AppLocalizations {
   /// No description provided for @effetsBientot.
   ///
   /// In fr, this message translates to:
-  /// **'Bientôt disponible : effets indésirables issus de VIDAL.'**
+  /// **'Effets indésirables VIDAL par appareil : onglet « Effets indésirables » de l\'analyse, en choisissant ce médicament.'**
   String get effetsBientot;
 
   /// No description provided for @pasDansOrdonnance.
@@ -1545,6 +1545,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Sans nom ni donnée du patient · réponses tirées de VIDAL : la décision reste au pharmacien.'**
   String get axonePrivacy;
+
+  /// No description provided for @effetsVideTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore d\'effets indésirables à afficher'**
+  String get effetsVideTitre;
+
+  /// No description provided for @effetsVideTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez un médicament à l\'ordonnance pour voir ses effets indésirables, rangés par appareil.'**
+  String get effetsVideTexte;
+
+  /// No description provided for @effetsChargement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche des effets indésirables…'**
+  String get effetsChargement;
+
+  /// No description provided for @effetsPortee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Médicaments'**
+  String get effetsPortee;
+
+  /// No description provided for @effetsTouteOrdonnance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute l\'ordonnance'**
+  String get effetsTouteOrdonnance;
+
+  /// No description provided for @effetsFiltreFrequence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtrer par fréquence'**
+  String get effetsFiltreFrequence;
+
+  /// No description provided for @effetsNonPrecisee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non précisée'**
+  String get effetsNonPrecisee;
+
+  /// No description provided for @effetsParAppareil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par appareil'**
+  String get effetsParAppareil;
+
+  /// No description provided for @effetsTri.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trier les appareils'**
+  String get effetsTri;
+
+  /// No description provided for @effetsTriNombre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre'**
+  String get effetsTriNombre;
+
+  /// No description provided for @effetsTriNom.
+  ///
+  /// In fr, this message translates to:
+  /// **'A–Z'**
+  String get effetsTriNom;
+
+  /// No description provided for @effetsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 effet} other{{count} effets}}'**
+  String effetsCount(int count);
+
+  /// No description provided for @effetsTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun effet} =1{1 effet indésirable} other{{count} effets indésirables}}'**
+  String effetsTotal(int count);
+
+  /// No description provided for @effetsCommuns.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effets communs à plusieurs médicaments'**
+  String get effetsCommuns;
+
+  /// No description provided for @effetsCommunsTous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher les {count}'**
+  String effetsCommunsTous(int count);
+
+  /// No description provided for @effetsAucunFiltre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun effet indésirable à cette fréquence.'**
+  String get effetsAucunFiltre;
+
+  /// No description provided for @effetsEffacerFiltre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer le filtre'**
+  String get effetsEffacerFiltre;
+
+  /// No description provided for @effetsSansDonnees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{marque} : effets indésirables absents de VIDAL — consulter la notice.'**
+  String effetsSansDonnees(String marque);
+
+  /// No description provided for @effetsLiaison.
+  ///
+  /// In fr, this message translates to:
+  /// **'{marque} : correspondance VIDAL à vérifier.'**
+  String effetsLiaison(String marque);
+
+  /// No description provided for @effetsInconnus.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 médicament inconnu du serveur : ses effets ne sont pas affichés.} other{{count} médicaments inconnus du serveur : leurs effets ne sont pas affichés.}}'**
+  String effetsInconnus(int count);
+
+  /// No description provided for @effetsSourceRcp.
+  ///
+  /// In fr, this message translates to:
+  /// **'fréquences issues des RCP'**
+  String get effetsSourceRcp;
+
+  /// No description provided for @effetsAppareilTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'{appareil} · {count}'**
+  String effetsAppareilTitre(String appareil, int count);
+
+  /// No description provided for @effetsCitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'{marque} : {frequence}'**
+  String effetsCitation(String marque, String frequence);
 }
 
 class _AppLocalizationsDelegate

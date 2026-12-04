@@ -530,7 +530,7 @@
   "verifieEnPartieCourt": "vérifié en partie",
   "ficheComplete": "Fiche complète",
   "dansCetteOrdonnance": "Dans cette ordonnance",
-  "effetsBientot": "Bientôt disponible : effets indésirables issus de VIDAL.",
+  "effetsBientot": "Effets indésirables VIDAL par appareil : onglet « Effets indésirables » de l'analyse, en choisissant ce médicament.",
   "pasDansOrdonnance": "Ce médicament n'est plus dans l'ordonnance.",
   "aucuneAvecAutres": "Aucune interaction avec les autres médicaments de l'ordonnance.",
   "aucuneAvecVerifies": "Aucune interaction trouvée avec les médicaments vérifiés.",
@@ -653,5 +653,90 @@
   "axoneThinking": "Axone consulte les fiches VIDAL…",
   "axoneHint": "Votre question à Axone",
   "axoneSend": "Envoyer",
-  "axonePrivacy": "Sans nom ni donnée du patient · réponses tirées de VIDAL : la décision reste au pharmacien."
+  "axonePrivacy": "Sans nom ni donnée du patient · réponses tirées de VIDAL : la décision reste au pharmacien.",
+  "effetsVideTitre": "Pas encore d'effets indésirables à afficher",
+  "effetsVideTexte": "Ajoutez un médicament à l'ordonnance pour voir ses effets indésirables, rangés par appareil.",
+  "effetsChargement": "Recherche des effets indésirables…",
+  "effetsPortee": "Médicaments",
+  "effetsTouteOrdonnance": "Toute l'ordonnance",
+  "effetsFiltreFrequence": "Filtrer par fréquence",
+  "effetsNonPrecisee": "Non précisée",
+  "effetsParAppareil": "Par appareil",
+  "effetsTri": "Trier les appareils",
+  "effetsTriNombre": "Nombre",
+  "effetsTriNom": "A–Z",
+  "effetsCount": "{count, plural, =1{1 effet} other{{count} effets}}",
+  "@effetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "effetsTotal": "{count, plural, =0{Aucun effet} =1{1 effet indésirable} other{{count} effets indésirables}}",
+  "@effetsTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "effetsCommuns": "Effets communs à plusieurs médicaments",
+  "effetsCommunsTous": "Afficher les {count}",
+  "@effetsCommunsTous": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "effetsAucunFiltre": "Aucun effet indésirable à cette fréquence.",
+  "effetsEffacerFiltre": "Effacer le filtre",
+  "effetsSansDonnees": "{marque} : effets indésirables absents de VIDAL — consulter la notice.",
+  "@effetsSansDonnees": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "effetsLiaison": "{marque} : correspondance VIDAL à vérifier.",
+  "@effetsLiaison": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      }
+    }
+  },
+  "effetsInconnus": "{count, plural, =1{1 médicament inconnu du serveur : ses effets ne sont pas affichés.} other{{count} médicaments inconnus du serveur : leurs effets ne sont pas affichés.}}",
+  "@effetsInconnus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "effetsSourceRcp": "fréquences issues des RCP",
+  "effetsAppareilTitre": "{appareil} · {count}",
+  "@effetsAppareilTitre": {
+    "placeholders": {
+      "appareil": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "effetsCitation": "{marque} : {frequence}",
+  "@effetsCitation": {
+    "placeholders": {
+      "marque": {
+        "type": "String"
+      },
+      "frequence": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1,5 +1,8 @@
 """Effets indésirables par appareil (mini-base FACTICE au schéma VIDAL, aucune donnée VIDAL)."""
+import json
+import os
 import sqlite3
+from pathlib import Path
 
 import pytest
 import yaml
@@ -175,3 +178,19 @@ def test_api_effets_publication_ancienne(client, base):
     c.close()
     r = client.post("/v1/effets", json={"produits": ["p2"]}, headers={"X-Cle-API": "k"})
     assert r.status_code == 503 and "publier" in r.json()["detail"]
+
+
+# --- Contrat app ↔ API ----------------------------------------------------------------------------------------------
+
+FIXTURE_APP = Path(__file__).resolve().parents[2] / "app/test/fixtures/api_effets.json"
+DEMANDE_APP = {"produits": ["p2", "p3", "p4", "p6", "zzz"]}
+
+
+def test_fixture_app_effets_identique_a_l_api(client):
+    """Réponse réelle de /v1/effets (mini-base factice). Régénérer : SYNAPSE_MAJ_FIXTURES=1 uv run pytest ce fichier."""
+    r = client.post("/v1/effets", json=DEMANDE_APP, headers={"X-Cle-API": "k"})
+    assert r.status_code == 200
+    texte = json.dumps({"demande": DEMANDE_APP, "reponse": r.json()}, ensure_ascii=False, indent=2) + "\n"
+    if os.environ.get("SYNAPSE_MAJ_FIXTURES"):
+        FIXTURE_APP.write_text(texte, encoding="utf-8")
+    assert FIXTURE_APP.read_text(encoding="utf-8") == texte

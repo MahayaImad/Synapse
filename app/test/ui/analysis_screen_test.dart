@@ -170,13 +170,6 @@ void main() {
     expect(find.text('Réessayer'), findsNothing);
   });
 
-  testWidgets('onglet Effets indésirables : bientôt', (tester) async {
-    await open(tester, ids: [doliprane, cetiripex]);
-    await tester.tap(find.text('Effets indésirables'));
-    await tester.pumpAndSettle();
-    expect(find.text('Bientôt disponible'), findsOneWidget);
-  });
-
   testWidgets('ajout de produit à l\'ordonnance mis à jour à l\'écran', (tester) async {
     await open(tester, ids: [doliprane]);
     h.ordonnance.ajouter(p(cetiripex));

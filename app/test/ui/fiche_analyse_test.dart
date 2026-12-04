@@ -129,10 +129,10 @@ void main() {
     expect(find.text('Réessayer'), findsOneWidget);
   });
 
-  testWidgets('effets indésirables : bientôt', (tester) async {
+  testWidgets('effets indésirables : renvoi vers l\'onglet de l\'analyse', (tester) async {
     await open(tester, [doliprane, amlor], amlor, () => rep([]));
     expect(find.text('Effets indésirables', skipOffstage: false), findsWidgets);
-    expect(find.textContaining('Bientôt disponible', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('onglet « Effets indésirables »', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('lien produit du détail → fiche E', (tester) async {

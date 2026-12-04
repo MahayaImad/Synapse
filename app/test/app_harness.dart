@@ -18,7 +18,7 @@ import 'data/store_test.dart' show assetsFrom;
 /// Dépendances réelles sur le fichier de test, réseau simulé.
 class Harness {
   Harness._(this.dir, this.store, this.settings, this.updates, this.api, this.apiClient)
-      : ordonnance = Ordonnance(apiClient.analyser),
+      : ordonnance = Ordonnance(apiClient.analyser, effets: apiClient.effets),
         axone = ConversationAxone(apiClient.axone);
 
   final Directory dir;

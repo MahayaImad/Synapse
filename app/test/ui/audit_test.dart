@@ -60,6 +60,15 @@ void main() {
         'avertissement': 'Outil d\'aide à la dispensation : la décision reste au pharmacien.',
       };
 
+  /// Réponse réelle de /v1/effets (mini-base factice), identifiants remplacés par ceux de l'ordonnance d'audit.
+  Map<String, Object?> reponseEffets() {
+    var texte = jsonEncode((jsonDecode(File('test/fixtures/api_effets.json').readAsStringSync()) as Map)['reponse']);
+    for (final (a, b) in [('p2', doliprane), ('p3', amlor), ('p4', amoxil), ('p6', asthalin)]) {
+      texte = texte.replaceAll('"$a"', '"$b"');
+    }
+    return jsonDecode(texte) as Map<String, Object?>;
+  }
+
   Map<String, Object?> reponseAxone() =>
       jsonDecode(File('test/fixtures/api_axone.json').readAsStringSync()) as Map<String, Object?>;
 
@@ -83,7 +92,12 @@ void main() {
           apiHandler: (r) async => panne
               ? http.Response('', 503)
               : http.Response.bytes(
-                  utf8.encode(jsonEncode(r.url.path.endsWith('/v1/axone') ? reponseAxone() : reponse())), 200),
+                  utf8.encode(jsonEncode(r.url.path.endsWith('/v1/axone')
+                      ? reponseAxone()
+                      : r.url.path.endsWith('/v1/effets')
+                          ? reponseEffets()
+                          : reponse())),
+                  200),
         )))!;
     phone(tester,
         brightness: v == Variante.sombre ? Brightness.dark : Brightness.light,
@@ -131,6 +145,23 @@ void main() {
     'fiche_analyse': (t, v) async {
       await demarrer(t, v, ShellTab.analysis, ordonnance);
       await tap(t, find.text('AMLOR'));
+    },
+    'effets_vide': (t, v) async {
+      await demarrer(t, v, ShellTab.analysis, []);
+      await tap(t, find.text('Effets indésirables'));
+    },
+    'effets': (t, v) async {
+      await demarrer(t, v, ShellTab.analysis, ordonnance);
+      await tap(t, find.text('Effets indésirables'));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await t.pumpAndSettle();
+    },
+    'effets_appareil': (t, v) async {
+      await demarrer(t, v, ShellTab.analysis, ordonnance);
+      await tap(t, find.text('Effets indésirables'));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await t.pumpAndSettle();
+      await tap(t, find.bySemanticsLabel(RegExp('^Système digestif, ')));
     },
     'echec': (t, v) async {
       await demarrer(t, v, ShellTab.analysis, ordonnance, panne: true);

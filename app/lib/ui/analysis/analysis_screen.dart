@@ -10,6 +10,7 @@ import '../format.dart';
 import '../search/search_screen.dart';
 import '../shell_scope.dart';
 import '../theme.dart';
+import 'effets_tab.dart';
 import 'fiche_analyse.dart';
 import 'interactions_tab.dart';
 import 'niveaux.dart';
@@ -92,7 +93,9 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
                   filtre: _filtre,
                   onAjouter: () => Navigator.of(context)
                       .push(MaterialPageRoute<void>(builder: (_) => const SearchScreen(addMode: true)))),
-              _Bientot(icon: Icons.healing_outlined, message: l.effetsSoon),
+              EffetsTab(o,
+                  onAjouter: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => const SearchScreen(addMode: true)))),
             ]),
           ),
         ]),
@@ -469,39 +472,6 @@ class _BoutonPhoto extends StatelessWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l.comingSoon))),
       icon: const Icon(Icons.photo_camera_outlined),
-    );
-  }
-}
-
-class _Bientot extends StatelessWidget {
-  const _Bientot({required this.icon, required this.message});
-
-  final IconData icon;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.all(32),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ExcludeSemantics(
-            child: CircleAvatar(
-              radius: 40,
-              backgroundColor: theme.colorScheme.secondaryContainer,
-              child: Icon(icon, size: 36, color: theme.colorScheme.onSecondaryContainer),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(l.comingSoon, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text(message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge!.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        ]),
-      ),
     );
   }
 }

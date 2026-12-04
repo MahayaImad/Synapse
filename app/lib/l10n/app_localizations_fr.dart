@@ -754,7 +754,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get effetsBientot =>
-      'Bientôt disponible : effets indésirables issus de VIDAL.';
+      'Effets indésirables VIDAL par appareil : onglet « Effets indésirables » de l\'analyse, en choisissant ce médicament.';
 
   @override
   String get pasDansOrdonnance =>
@@ -925,4 +925,110 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get axonePrivacy =>
       'Sans nom ni donnée du patient · réponses tirées de VIDAL : la décision reste au pharmacien.';
+
+  @override
+  String get effetsVideTitre => 'Pas encore d\'effets indésirables à afficher';
+
+  @override
+  String get effetsVideTexte =>
+      'Ajoutez un médicament à l\'ordonnance pour voir ses effets indésirables, rangés par appareil.';
+
+  @override
+  String get effetsChargement => 'Recherche des effets indésirables…';
+
+  @override
+  String get effetsPortee => 'Médicaments';
+
+  @override
+  String get effetsTouteOrdonnance => 'Toute l\'ordonnance';
+
+  @override
+  String get effetsFiltreFrequence => 'Filtrer par fréquence';
+
+  @override
+  String get effetsNonPrecisee => 'Non précisée';
+
+  @override
+  String get effetsParAppareil => 'Par appareil';
+
+  @override
+  String get effetsTri => 'Trier les appareils';
+
+  @override
+  String get effetsTriNombre => 'Nombre';
+
+  @override
+  String get effetsTriNom => 'A–Z';
+
+  @override
+  String effetsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count effets',
+      one: '1 effet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String effetsTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count effets indésirables',
+      one: '1 effet indésirable',
+      zero: 'Aucun effet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get effetsCommuns => 'Effets communs à plusieurs médicaments';
+
+  @override
+  String effetsCommunsTous(int count) {
+    return 'Afficher les $count';
+  }
+
+  @override
+  String get effetsAucunFiltre => 'Aucun effet indésirable à cette fréquence.';
+
+  @override
+  String get effetsEffacerFiltre => 'Effacer le filtre';
+
+  @override
+  String effetsSansDonnees(String marque) {
+    return '$marque : effets indésirables absents de VIDAL — consulter la notice.';
+  }
+
+  @override
+  String effetsLiaison(String marque) {
+    return '$marque : correspondance VIDAL à vérifier.';
+  }
+
+  @override
+  String effetsInconnus(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count médicaments inconnus du serveur : leurs effets ne sont pas affichés.',
+      one: '1 médicament inconnu du serveur : ses effets ne sont pas affichés.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get effetsSourceRcp => 'fréquences issues des RCP';
+
+  @override
+  String effetsAppareilTitre(String appareil, int count) {
+    return '$appareil · $count';
+  }
+
+  @override
+  String effetsCitation(String marque, String frequence) {
+    return '$marque : $frequence';
+  }
 }

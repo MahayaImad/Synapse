@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'analyse.dart';
 import 'api_client.dart';
+import 'effets.dart';
 import 'product.dart';
 
 enum AjoutResultat { ajoute, dejaPresent, complete }
@@ -32,6 +33,32 @@ class AnalyseEchec extends EtatAnalyse {
   final ApiFailure echec;
 }
 
+/// État des effets indésirables de l'ordonnance en cours, chargés seulement quand l'onglet est ouvert.
+sealed class EtatEffets {
+  const EtatEffets();
+}
+
+/// Ordonnance vide, ou onglet jamais ouvert.
+class EffetsAttente extends EtatEffets {
+  const EffetsAttente();
+}
+
+class EffetsEnCours extends EtatEffets {
+  const EffetsEnCours();
+}
+
+class EffetsTermines extends EtatEffets {
+  const EffetsTermines(this.resultat);
+
+  final ResultatEffets resultat;
+}
+
+class EffetsEchec extends EtatEffets {
+  const EffetsEchec(this.echec);
+
+  final ApiFailure echec;
+}
+
 /// Produit retiré, gardé pour « Annuler ».
 class Retrait {
   const Retrait._(this.produit, this.position);
@@ -43,11 +70,12 @@ class Retrait {
 /// Ordonnance en cours, en mémoire seulement : jamais écrite sur le téléphone (aucune donnée patient).
 /// Seuls les identifiants des produits partent vers le serveur ; l'analyse est relancée à chaque changement.
 class Ordonnance extends ChangeNotifier {
-  Ordonnance(this._analyser);
+  Ordonnance(this._analyser, {Future<ResultatEffets> Function(List<String> ids)? effets}) : _chargerEffets = effets;
 
   static const maximum = 30;
 
   final Future<ResultatAnalyse> Function(List<String> ids) _analyser;
+  final Future<ResultatEffets> Function(List<String> ids)? _chargerEffets;
   final _produits = <Product>[];
   EtatAnalyse _analyse = const AnalyseInactive();
 
@@ -56,6 +84,12 @@ class Ordonnance extends ChangeNotifier {
   bool _ferme = false;
 
   final _prisEnCompte = <String>{};
+
+  EtatEffets _effets = const EffetsAttente();
+  int _demandeEffets = 0;
+
+  /// Vrai dès que l'onglet des effets a été ouvert : ils sont alors relancés à chaque changement.
+  bool _effetsSuivis = false;
 
   List<Product> get produits => List.unmodifiable(_produits);
 
@@ -70,6 +104,21 @@ class Ordonnance extends ChangeNotifier {
   }
 
   EtatAnalyse get analyse => _analyse;
+
+  EtatEffets get effets => _effets;
+
+  /// Onglet des effets ouvert : charge les effets s'ils ne sont ni à jour ni en cours, puis les tient à jour.
+  void suivreEffets() {
+    if (_chargerEffets == null) return;
+    _effetsSuivis = true;
+    if (_effets is EffetsAttente && _produits.isNotEmpty) rechargerEffets();
+  }
+
+  /// Relance le chargement des effets (bouton « Réessayer »).
+  void rechargerEffets() {
+    _lancerEffets();
+    notifyListeners();
+  }
 
   bool contient(String id) => _produits.any((p) => p.id == id);
 
@@ -110,6 +159,7 @@ class Ordonnance extends ChangeNotifier {
 
   void _changement() {
     _lancer();
+    _lancerEffets();
     notifyListeners();
   }
 
@@ -121,6 +171,31 @@ class Ordonnance extends ChangeNotifier {
     }
     _analyse = const AnalyseEnCours();
     _attendre(n, [for (final p in _produits) p.id]);
+  }
+
+  void _lancerEffets() {
+    final n = ++_demandeEffets;
+    final charger = _chargerEffets;
+    if (charger == null || !_effetsSuivis || _produits.isEmpty) {
+      _effets = const EffetsAttente();
+      return;
+    }
+    _effets = const EffetsEnCours();
+    _attendreEffets(n, charger, [for (final p in _produits) p.id]);
+  }
+
+  Future<void> _attendreEffets(int n, Future<ResultatEffets> Function(List<String>) charger, List<String> ids) async {
+    EtatEffets etat;
+    try {
+      etat = EffetsTermines(await charger(ids));
+    } on ApiException catch (e) {
+      etat = EffetsEchec(e.failure);
+    } catch (_) {
+      etat = const EffetsEchec(ApiFailure.invalidResponse);
+    }
+    if (_ferme || n != _demandeEffets) return;
+    _effets = etat;
+    notifyListeners();
   }
 
   Future<void> _attendre(int n, List<String> ids) async {
