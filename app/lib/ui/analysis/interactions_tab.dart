@@ -4,6 +4,7 @@ import '../../data/analyse.dart';
 import '../../data/ordonnance.dart';
 import '../../l10n/app_localizations.dart';
 import '../api_messages.dart';
+import '../lecture/lecture_screen.dart';
 import '../theme.dart';
 import 'detail_screen.dart';
 import 'diagramme.dart';
@@ -415,9 +416,7 @@ class _Vide extends StatelessWidget {
             style: OutlinedButton.styleFrom(
                 foregroundColor: Color.lerp(a.violet, theme.colorScheme.onSurface, 0.3),
                 side: BorderSide(color: a.violet, width: 1.5)),
-            onPressed: () => ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(l.comingSoon))),
+            onPressed: () => lireUneOrdonnance(context),
             icon: const Icon(Icons.photo_camera_outlined),
             label: Text(l.photoBientot),
           ),

@@ -4,10 +4,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:synapse/data/nomenclature_db.dart';
+import 'package:synapse/lecture/index_nomenclature.dart';
+import 'package:synapse/lecture/service_lecture.dart';
 import 'package:synapse/ui/shell.dart';
 
 import '../app_harness.dart';
 import 'contraste.dart';
+import 'lecture_screen_test.dart' show lignesFictives;
 import 'screen.dart';
 
 /// Grille d'audit de l'étape 9 : chaque écran du parcours d'analyse, en clair, sombre, police ×2 et droite à gauche.
@@ -99,6 +103,13 @@ void main() {
                           : reponse())),
                   200),
         )))!;
+    final tmp = Directory.systemTemp.createTempSync();
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    h.lecture = ServiceLecture(
+      lecteur: FauxLecteur(lignesFictives),
+      choisirImage: (_) async => File('test/fixtures/ordonnance-fictive.png').copySync('${tmp.path}/photo.png').path,
+      indexer: (chemin) async => IndexNomenclature.depuis(NomenclatureDb.open(chemin)),
+    );
     phone(tester,
         brightness: v == Variante.sombre ? Brightness.dark : Brightness.light,
         textScale: v == Variante.police200 ? 2.0 : 1.0);
@@ -166,6 +177,23 @@ void main() {
     'echec': (t, v) async {
       await demarrer(t, v, ShellTab.analysis, ordonnance, panne: true);
       await tap(t, find.textContaining('Interactions'));
+    },
+    'lecture_source': (t, v) async {
+      await demarrer(t, v, ShellTab.analysis, []);
+      await t.tap(find.byTooltip('Lire une ordonnance imprimée'));
+      await t.pumpAndSettle();
+    },
+    'lecture_validation': (t, v) async {
+      await demarrer(t, v, ShellTab.analysis, []);
+      await t.tap(find.byTooltip('Lire une ordonnance imprimée'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Prendre une photo'));
+      await t.pump();
+      for (var i = 0; i < 8; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await t.pump();
+      }
+      await t.pumpAndSettle();
     },
     'axone': (t, v) => demarrer(t, v, ShellTab.axone, ordonnance),
     'axone_reponse': (t, v) async {

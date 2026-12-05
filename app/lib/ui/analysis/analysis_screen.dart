@@ -9,6 +9,7 @@ import '../../services.dart';
 import '../format.dart';
 import '../search/search_screen.dart';
 import '../shell_scope.dart';
+import '../lecture/lecture_screen.dart';
 import '../theme.dart';
 import 'effets_tab.dart';
 import 'fiche_analyse.dart';
@@ -470,9 +471,7 @@ class _BoutonPhoto extends StatelessWidget {
       tooltip: l.photoSoon,
       style: IconButton.styleFrom(
           backgroundColor: a.violet, foregroundColor: a.surAccent, minimumSize: const Size.square(52)),
-      onPressed: () => ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l.comingSoon))),
+      onPressed: () => lireUneOrdonnance(context),
       icon: const Icon(Icons.photo_camera_outlined),
     );
   }

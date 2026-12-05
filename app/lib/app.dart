@@ -11,10 +11,13 @@ import 'ui/format.dart';
 import 'l10n/app_localizations.dart';
 import 'services.dart';
 import 'ui/theme.dart';
+import 'lecture/mlkit.dart';
+import 'lecture/service_lecture.dart';
 
 class SynapseApp extends StatelessWidget {
   const SynapseApp({super.key, required this.store, required this.updates, required this.settings, required this.api,
-      required this.apiClient, required this.ordonnance, required this.axone, required this.home, this.messengerKey});
+      required this.apiClient, required this.ordonnance, required this.axone, required this.home, this.messengerKey,
+      this.lecture});
 
   final NomenclatureStore store;
   final UpdateService updates;
@@ -26,6 +29,11 @@ class SynapseApp extends StatelessWidget {
   final Widget home;
   final GlobalKey<ScaffoldMessengerState>? messengerKey;
 
+  /// Lecture des ordonnances ; par défaut ML Kit et l'appareil photo du téléphone.
+  final ServiceLecture? lecture;
+
+  static final _lectureTelephone = serviceLectureTelephone();
+
   @override
   Widget build(BuildContext context) {
     return Services(
@@ -36,6 +44,7 @@ class SynapseApp extends StatelessWidget {
       apiClient: apiClient,
       ordonnance: ordonnance,
       axone: axone,
+      lecture: lecture ?? _lectureTelephone,
       child: MaterialApp(
         onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
         debugShowCheckedModeBanner: false,

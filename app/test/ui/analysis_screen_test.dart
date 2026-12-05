@@ -71,9 +71,9 @@ void main() {
     expect(find.textContaining('Ajoutez au moins deux médicaments'), findsOneWidget);
     expect(find.text('Marque, DCI ou labo'), findsOneWidget);
     expect(find.byTooltip('Vider l\'ordonnance'), findsNothing);
-    await tester.tap(find.byTooltip('Photo d\'ordonnance (bientôt)'));
-    await tester.pump();
-    expect(find.text('Bientôt disponible'), findsOneWidget);
+    await tester.tap(find.byTooltip('Lire une ordonnance imprimée'));
+    await tester.pumpAndSettle();
+    expect(find.text('Prendre une photo'), findsOneWidget);
   });
 
   testWidgets('ordonnance remplie (écran 2) : cartes, compteurs, bouton', (tester) async {

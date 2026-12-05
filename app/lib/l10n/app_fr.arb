@@ -178,7 +178,7 @@
   "ordonnanceEmptyText": "Ajoutez au moins deux médicaments de l'ordonnance pour vérifier leurs interactions.",
   "addMedicine": "Ajouter un médicament",
   "addMedicineHint": "Marque, DCI ou labo",
-  "photoSoon": "Photo d'ordonnance (bientôt)",
+  "photoSoon": "Lire une ordonnance imprimée",
   "photoSoonNote": "Bientôt : photographiez l'ordonnance, les médicaments sont reconnus pour vous, à vérifier avant l'analyse.",
   "ordonnanceList": "Médicaments de l'ordonnance",
   "swipeToRemove": "Glisser pour retirer",
@@ -485,7 +485,7 @@
   "noteInconnu": "non vérifié (inconnu du serveur).",
   "interactionsVideTitre": "Pas encore d'interactions à vérifier",
   "interactionsVideTexte": "Ajoutez au moins deux médicaments à l'ordonnance pour vérifier leurs interactions.",
-  "photoBientot": "Photo d'ordonnance · bientôt",
+  "photoBientot": "Photo d'ordonnance imprimée",
   "alertesTitre": "{n, plural, =1{1 alerte} other{{n} alertes}}",
   "@alertesTitre": {
     "placeholders": {
@@ -552,7 +552,7 @@
   "tuileEquivalents": "Équivalents marque / DCI",
   "tuileEquivalentsSous": "Même code DCI, même dosage",
   "tuilePhoto": "Photo d'ordonnance",
-  "tuilePhotoSous": "Bientôt",
+  "tuilePhotoSous": "Imprimée, lue sur le téléphone",
   "tuileRetraits": "Retirés et non renouvelés",
   "tuileRetraitsSous": "Avec leurs équivalents",
   "donneesAJour": "Données à jour",
@@ -748,5 +748,78 @@
       }
     }
   },
-  "axoneSansRedaction": "Rédaction indisponible sur le serveur : références seules."
+  "axoneSansRedaction": "Rédaction indisponible sur le serveur : références seules.",
+  "lectureSourceTitre": "Lire une ordonnance imprimée",
+  "lecturePhoto": "Prendre une photo",
+  "lectureGalerie": "Choisir une image",
+  "lectureConfidentialite": "Lue sur le téléphone : l'image ne quitte pas l'appareil et n'est pas conservée.",
+  "lectureConseil": "Ordonnance imprimée, à plat, bien éclairée, cadrée sur les médicaments.",
+  "lectureTitre": "Ordonnance lue",
+  "lectureEnCours": "Lecture de l'ordonnance…",
+  "lectureEchec": "La lecture a échoué. Reprenez la photo, bien à plat et éclairée.",
+  "lectureAucune": "Aucun médicament de la nomenclature n'a été reconnu. Reprenez la photo ou ajoutez les médicaments par la recherche.",
+  "lectureReprendre": "Reprendre une photo",
+  "lectureVerifier": "Comparez chaque ligne à l'image avant de l'ajouter.",
+  "lectureIdentifiee": "Identifié",
+  "lectureAConfirmer": "À confirmer",
+  "lectureLu": "Lu : {texte}",
+  "@lectureLu": {
+    "placeholders": {
+      "texte": {
+        "type": "String"
+      }
+    }
+  },
+  "lecturePosologie": "Posologie lue : {texte}",
+  "@lecturePosologie": {
+    "placeholders": {
+      "texte": {
+        "type": "String"
+      }
+    }
+  },
+  "lectureDci": "Écrit en DCI : choisissez le produit délivré.",
+  "lectureDosageIncoherent": "Le dosage lu n'existe pas pour ce médicament.",
+  "lectureFormeIncoherente": "La forme lue n'existe pas pour ce médicament.",
+  "lectureChoisir": "Choisir le produit",
+  "lectureChanger": "Changer",
+  "lectureRetenir": "Ajouter {produit}",
+  "@lectureRetenir": {
+    "placeholders": {
+      "produit": {
+        "type": "String"
+      }
+    }
+  },
+  "lectureChoixTitre": "Choisir le produit délivré",
+  "lectureGroupe": "{nom} {dosage} · {forme} : équivalents",
+  "@lectureGroupe": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      },
+      "dosage": {
+        "type": "String"
+      },
+      "forme": {
+        "type": "String"
+      }
+    }
+  },
+  "lectureAjouter": "{count, plural, =0{Aucun médicament choisi} =1{Ajouter 1 médicament} other{Ajouter {count} médicaments}}",
+  "@lectureAjouter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lectureAjoutes": "{count, plural, =0{Aucun médicament ajouté} =1{1 médicament ajouté à l'ordonnance} other{{count} médicaments ajoutés à l'ordonnance}}",
+  "@lectureAjoutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

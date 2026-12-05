@@ -7,6 +7,7 @@ import '../format.dart';
 import '../shell_scope.dart';
 import '../theme.dart';
 import 'retraits_screen.dart';
+import '../lecture/lecture_screen.dart';
 
 /// Écran A : champ de recherche, tuiles vives vers les usages principaux, état des données.
 class HomeScreen extends StatelessWidget {
@@ -21,9 +22,7 @@ class HomeScreen extends StatelessWidget {
     final tuiles = [
       _Tuile(Icons.content_paste_search, a.bleu, l.tuileAnalyse, l.tuileAnalyseSous, () => shell?.showAnalysis()),
       _Tuile(Icons.swap_horiz, a.turquoise, l.tuileEquivalents, l.tuileEquivalentsSous, () => shell?.showSearch()),
-      _Tuile(Icons.photo_camera_outlined, a.violet, l.tuilePhoto, l.tuilePhotoSous, () => ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l.comingSoon)))),
+      _Tuile(Icons.photo_camera_outlined, a.violet, l.tuilePhoto, l.tuilePhotoSous, () => lireUneOrdonnance(context)),
       _Tuile(Icons.block, a.vert, l.tuileRetraits, l.tuileRetraitsSous, () => Navigator.of(context)
           .push(MaterialPageRoute<void>(builder: (_) => const RetraitsScreen()))),
     ];

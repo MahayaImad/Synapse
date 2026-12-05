@@ -81,10 +81,10 @@ void main() {
   Finder niveau(String code) => find.byKey(Key('niveau-$code'));
 
   group('écran B : moins de deux médicaments', () {
-    testWidgets('invitation à ajouter, bouton d\'ajout et photo « bientôt »', (tester) async {
+    testWidgets('invitation à ajouter, bouton d\'ajout et photo d\'ordonnance', (tester) async {
       await open(tester, [doliprane], () => rep([]));
       expect(find.text('Pas encore d\'interactions à vérifier'), findsOneWidget);
-      expect(find.text('Photo d\'ordonnance · bientôt'), findsOneWidget);
+      expect(find.text('Photo d\'ordonnance imprimée'), findsOneWidget);
       await tap(tester, find.widgetWithText(FilledButton, 'Ajouter un médicament'));
       expect(find.byType(SearchScreen), findsOneWidget);
     });

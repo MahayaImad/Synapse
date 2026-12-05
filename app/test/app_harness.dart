@@ -9,9 +9,13 @@ import 'package:synapse/data/api_client.dart';
 import 'package:synapse/data/api_settings.dart';
 import 'package:synapse/data/axone.dart';
 import 'package:synapse/data/ordonnance.dart';
+import 'package:synapse/data/nomenclature_db.dart';
 import 'package:synapse/data/settings.dart';
 import 'package:synapse/data/store.dart';
 import 'package:synapse/data/update_service.dart';
+import 'package:synapse/lecture/index_nomenclature.dart';
+import 'package:synapse/lecture/lecture.dart';
+import 'package:synapse/lecture/service_lecture.dart';
 
 import 'data/store_test.dart' show assetsFrom;
 
@@ -29,6 +33,13 @@ class Harness {
   final ApiClient apiClient;
   final Ordonnance ordonnance;
   final ConversationAxone axone;
+
+  /// Lecture d'ordonnance simulée : aucune image choisie par défaut (pas d'appareil photo en test).
+  ServiceLecture lecture = ServiceLecture(
+    lecteur: FauxLecteur(const []),
+    choisirImage: (_) async => null,
+    indexer: (chemin) async => IndexNomenclature.depuis(NomenclatureDb.open(chemin)),
+  );
 
   /// [apiHandler] simule le serveur d'analyse ; [apiAddress] et [apiKey] le préconfigurent.
   static Future<Harness> create({http.Client? client, String manifestUrl = '', MockClientHandler? apiHandler,
@@ -53,12 +64,26 @@ class Harness {
 
   Widget app(Widget home, {GlobalKey<ScaffoldMessengerState>? messenger}) =>
       SynapseApp(store: store, updates: updates, settings: settings, api: api, apiClient: apiClient, ordonnance: ordonnance, axone: axone, home: home,
-          messengerKey: messenger);
+          messengerKey: messenger, lecture: lecture);
 
   void dispose() {
     ordonnance.dispose();
     axone.dispose();
     store.dispose();
     dir.deleteSync(recursive: true);
+  }
+}
+
+/// Faux lecteur de texte : renvoie des lignes fixées (ordonnance FICTIVE).
+class FauxLecteur implements LecteurTexte {
+  FauxLecteur(this.lignes);
+
+  final List<LigneTexte> lignes;
+  final lus = <String>[];
+
+  @override
+  Future<List<LigneTexte>> lire(String cheminImage) async {
+    lus.add(cheminImage);
+    return lignes;
   }
 }

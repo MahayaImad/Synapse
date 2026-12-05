@@ -709,7 +709,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoSoon.
   ///
   /// In fr, this message translates to:
-  /// **'Photo d\'ordonnance (bientôt)'**
+  /// **'Lire une ordonnance imprimée'**
   String get photoSoon;
 
   /// No description provided for @photoSoonNote.
@@ -1159,7 +1159,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoBientot.
   ///
   /// In fr, this message translates to:
-  /// **'Photo d\'ordonnance · bientôt'**
+  /// **'Photo d\'ordonnance imprimée'**
   String get photoBientot;
 
   /// No description provided for @alertesTitre.
@@ -1333,7 +1333,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuilePhotoSous.
   ///
   /// In fr, this message translates to:
-  /// **'Bientôt'**
+  /// **'Imprimée, lue sur le téléphone'**
   String get tuilePhotoSous;
 
   /// No description provided for @tuileRetraits.
@@ -1701,6 +1701,156 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rédaction indisponible sur le serveur : références seules.'**
   String get axoneSansRedaction;
+
+  /// No description provided for @lectureSourceTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire une ordonnance imprimée'**
+  String get lectureSourceTitre;
+
+  /// No description provided for @lecturePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get lecturePhoto;
+
+  /// No description provided for @lectureGalerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une image'**
+  String get lectureGalerie;
+
+  /// No description provided for @lectureConfidentialite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lue sur le téléphone : l\'image ne quitte pas l\'appareil et n\'est pas conservée.'**
+  String get lectureConfidentialite;
+
+  /// No description provided for @lectureConseil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordonnance imprimée, à plat, bien éclairée, cadrée sur les médicaments.'**
+  String get lectureConseil;
+
+  /// No description provided for @lectureTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordonnance lue'**
+  String get lectureTitre;
+
+  /// No description provided for @lectureEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture de l\'ordonnance…'**
+  String get lectureEnCours;
+
+  /// No description provided for @lectureEchec.
+  ///
+  /// In fr, this message translates to:
+  /// **'La lecture a échoué. Reprenez la photo, bien à plat et éclairée.'**
+  String get lectureEchec;
+
+  /// No description provided for @lectureAucune.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun médicament de la nomenclature n\'a été reconnu. Reprenez la photo ou ajoutez les médicaments par la recherche.'**
+  String get lectureAucune;
+
+  /// No description provided for @lectureReprendre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre une photo'**
+  String get lectureReprendre;
+
+  /// No description provided for @lectureVerifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comparez chaque ligne à l\'image avant de l\'ajouter.'**
+  String get lectureVerifier;
+
+  /// No description provided for @lectureIdentifiee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifié'**
+  String get lectureIdentifiee;
+
+  /// No description provided for @lectureAConfirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'À confirmer'**
+  String get lectureAConfirmer;
+
+  /// No description provided for @lectureLu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lu : {texte}'**
+  String lectureLu(String texte);
+
+  /// No description provided for @lecturePosologie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Posologie lue : {texte}'**
+  String lecturePosologie(String texte);
+
+  /// No description provided for @lectureDci.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrit en DCI : choisissez le produit délivré.'**
+  String get lectureDci;
+
+  /// No description provided for @lectureDosageIncoherent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le dosage lu n\'existe pas pour ce médicament.'**
+  String get lectureDosageIncoherent;
+
+  /// No description provided for @lectureFormeIncoherente.
+  ///
+  /// In fr, this message translates to:
+  /// **'La forme lue n\'existe pas pour ce médicament.'**
+  String get lectureFormeIncoherente;
+
+  /// No description provided for @lectureChoisir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le produit'**
+  String get lectureChoisir;
+
+  /// No description provided for @lectureChanger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get lectureChanger;
+
+  /// No description provided for @lectureRetenir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter {produit}'**
+  String lectureRetenir(String produit);
+
+  /// No description provided for @lectureChoixTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le produit délivré'**
+  String get lectureChoixTitre;
+
+  /// No description provided for @lectureGroupe.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nom} {dosage} · {forme} : équivalents'**
+  String lectureGroupe(String nom, String dosage, String forme);
+
+  /// No description provided for @lectureAjouter.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun médicament choisi} =1{Ajouter 1 médicament} other{Ajouter {count} médicaments}}'**
+  String lectureAjouter(int count);
+
+  /// No description provided for @lectureAjoutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun médicament ajouté} =1{1 médicament ajouté à l\'ordonnance} other{{count} médicaments ajoutés à l\'ordonnance}}'**
+  String lectureAjoutes(int count);
 }
 
 class _AppLocalizationsDelegate

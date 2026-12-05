@@ -78,12 +78,12 @@ void main() {
     expect(onglet(tester), ShellTab.search.index);
   });
 
-  testWidgets('« Photo d\'ordonnance » : bientôt, ne mène nulle part', (tester) async {
+  testWidgets('« Photo d\'ordonnance » : propose la photo ou la galerie', (tester) async {
     phone(tester);
     await open(tester);
     await tap(tester, find.text('Photo d\'ordonnance'));
-    expect(onglet(tester), ShellTab.home.index);
-    expect(find.text('Bientôt disponible'), findsOneWidget);
+    expect(find.text('Lire une ordonnance imprimée'), findsOneWidget);
+    expect(find.text('Choisir une image'), findsOneWidget);
   });
 
   testWidgets('« Retirés et non renouvelés » → liste, puis fiche', (tester) async {

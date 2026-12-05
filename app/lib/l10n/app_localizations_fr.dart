@@ -359,7 +359,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addMedicineHint => 'Marque, DCI ou labo';
 
   @override
-  String get photoSoon => 'Photo d\'ordonnance (bientôt)';
+  String get photoSoon => 'Lire une ordonnance imprimée';
 
   @override
   String get photoSoonNote =>
@@ -687,7 +687,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajoutez au moins deux médicaments à l\'ordonnance pour vérifier leurs interactions.';
 
   @override
-  String get photoBientot => 'Photo d\'ordonnance · bientôt';
+  String get photoBientot => 'Photo d\'ordonnance imprimée';
 
   @override
   String alertesTitre(int n) {
@@ -795,7 +795,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tuilePhoto => 'Photo d\'ordonnance';
 
   @override
-  String get tuilePhotoSous => 'Bientôt';
+  String get tuilePhotoSous => 'Imprimée, lue sur le téléphone';
 
   @override
   String get tuileRetraits => 'Retirés et non renouvelés';
@@ -1050,4 +1050,112 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get axoneSansRedaction =>
       'Rédaction indisponible sur le serveur : références seules.';
+
+  @override
+  String get lectureSourceTitre => 'Lire une ordonnance imprimée';
+
+  @override
+  String get lecturePhoto => 'Prendre une photo';
+
+  @override
+  String get lectureGalerie => 'Choisir une image';
+
+  @override
+  String get lectureConfidentialite =>
+      'Lue sur le téléphone : l\'image ne quitte pas l\'appareil et n\'est pas conservée.';
+
+  @override
+  String get lectureConseil =>
+      'Ordonnance imprimée, à plat, bien éclairée, cadrée sur les médicaments.';
+
+  @override
+  String get lectureTitre => 'Ordonnance lue';
+
+  @override
+  String get lectureEnCours => 'Lecture de l\'ordonnance…';
+
+  @override
+  String get lectureEchec =>
+      'La lecture a échoué. Reprenez la photo, bien à plat et éclairée.';
+
+  @override
+  String get lectureAucune =>
+      'Aucun médicament de la nomenclature n\'a été reconnu. Reprenez la photo ou ajoutez les médicaments par la recherche.';
+
+  @override
+  String get lectureReprendre => 'Reprendre une photo';
+
+  @override
+  String get lectureVerifier =>
+      'Comparez chaque ligne à l\'image avant de l\'ajouter.';
+
+  @override
+  String get lectureIdentifiee => 'Identifié';
+
+  @override
+  String get lectureAConfirmer => 'À confirmer';
+
+  @override
+  String lectureLu(String texte) {
+    return 'Lu : $texte';
+  }
+
+  @override
+  String lecturePosologie(String texte) {
+    return 'Posologie lue : $texte';
+  }
+
+  @override
+  String get lectureDci => 'Écrit en DCI : choisissez le produit délivré.';
+
+  @override
+  String get lectureDosageIncoherent =>
+      'Le dosage lu n\'existe pas pour ce médicament.';
+
+  @override
+  String get lectureFormeIncoherente =>
+      'La forme lue n\'existe pas pour ce médicament.';
+
+  @override
+  String get lectureChoisir => 'Choisir le produit';
+
+  @override
+  String get lectureChanger => 'Changer';
+
+  @override
+  String lectureRetenir(String produit) {
+    return 'Ajouter $produit';
+  }
+
+  @override
+  String get lectureChoixTitre => 'Choisir le produit délivré';
+
+  @override
+  String lectureGroupe(String nom, String dosage, String forme) {
+    return '$nom $dosage · $forme : équivalents';
+  }
+
+  @override
+  String lectureAjouter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ajouter $count médicaments',
+      one: 'Ajouter 1 médicament',
+      zero: 'Aucun médicament choisi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lectureAjoutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count médicaments ajoutés à l\'ordonnance',
+      one: '1 médicament ajouté à l\'ordonnance',
+      zero: 'Aucun médicament ajouté',
+    );
+    return '$_temp0';
+  }
 }
