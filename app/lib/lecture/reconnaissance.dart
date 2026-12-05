@@ -73,7 +73,7 @@ List<Product> _trier(List<Product> ps) => [...ps]..sort((a, b) => a.statut.rank.
 
 /// Présentations (marque) ou groupes (DCI) du nom, filtrés par le dosage et la forme écrits.
 ({List<Proposition> propositions, bool dosageIncoherent, bool formeIncoherente}) _propositions(
-    String texte, Correspondance c, IndexNomenclature index) {
+    String texte, Correspondance c, IndexNomenclature index, String suite) {
   final produits = index.produits(c.nom);
   final groupes = <String, List<Product>>{};
   for (final p in produits) {
@@ -93,7 +93,8 @@ List<Product> _trier(List<Product> ps) => [...ps]..sort((a, b) => a.statut.rank.
     final ok = [for (final p in liste) if (memeDosage(quantites(p.dosage), [n])) p];
     if (ok.isNotEmpty) liste = ok;
   }
-  final formes = formesDansTexte(texte);
+  // La forme peut être écrite dans la posologie (« 5 ml de sirop », « 1 sachet ») ; le dosage, sur la ligne du nom
+  final formes = formesDansTexte('$texte $suite');
   if (formes.isNotEmpty) {
     final ok = [for (final p in liste) if (formes.contains(familleDeForme(p.forme))) p];
     ok.isEmpty ? formeIncoherente = true : liste = ok;
@@ -106,7 +107,8 @@ List<Product> _trier(List<Product> ps) => [...ps]..sort((a, b) => a.statut.rank.
 bool _contenu(Correspondance petit, Correspondance grand) =>
     petit.debut >= grand.debut && petit.fin <= grand.fin && petit.nbMots < grand.nbMots;
 
-LigneReconnue reconnaitre(String texte, IndexNomenclature index) {
+/// [suite] : posologie lue sous la ligne, qui peut préciser la forme.
+LigneReconnue reconnaitre(String texte, IndexNomenclature index, {String suite = ''}) {
   final toutes = correspondances(texte, index.noms);
   if (toutes.isEmpty) return LigneReconnue(texte: texte, statut: StatutLigne.incertaine);
   final meilleure = toutes.first;
@@ -115,10 +117,10 @@ LigneReconnue reconnaitre(String texte, IndexNomenclature index) {
     for (final c in toutes.skip(1))
       if (c.nom.cle != meilleure.nom.cle && !_contenu(c, meilleure) && meilleure.score - c.score < 0.03) c,
   ];
-  final r = _propositions(texte, meilleure, index);
+  final r = _propositions(texte, meilleure, index, suite);
   final propositions = [
     ...r.propositions,
-    for (final c in rivales) ..._propositions(texte, c, index).propositions,
+    for (final c in rivales) ..._propositions(texte, c, index, suite).propositions,
   ].take(_maxPropositions).toList();
   final sure = meilleure.score >= 0.95 && rivales.isEmpty && !r.dosageIncoherent && !r.formeIncoherente;
   return LigneReconnue(
