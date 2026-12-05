@@ -59,6 +59,19 @@ Set<FamilleForme> formesDansTexte(String texte) {
 
 final _gelAccent = RegExp(r'\b[gG][éÉ][lL]\b');
 
+/// La forme d'un produit correspond-elle aux formes écrites ? Une poudre ou des granulés buvables sont présentés
+/// en sachets sans que la nomenclature l'écrive (« KARDEGIC 75 MG POUDRE POUR SOLUTION BUVABLE ») : « sachet »
+/// les accepte.
+bool formeCompatible(Set<FamilleForme> ecrites, String formeProduit) {
+  final famille = familleDeForme(formeProduit);
+  if (ecrites.contains(famille)) return true;
+  if (ecrites.contains(FamilleForme.sachet) && famille == FamilleForme.buvable) {
+    final mots = _mots(formeProduit);
+    return mots.any((m) => m.startsWith('POUDRE') || m.startsWith('PDRE') || m.startsWith('GRANUL'));
+  }
+  return false;
+}
+
 /// Quantité normalisée : masses en mg, sinon l'unité telle quelle (UI, ML, %).
 class Quantite {
   const Quantite(this.valeur, this.unite);

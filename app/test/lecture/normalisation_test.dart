@@ -59,6 +59,20 @@ void main() {
     test('rien d\'écrit : aucune forme', () => expect(formesDansTexte('Doliprane 1000'), isEmpty));
   });
 
+  group('forme écrite compatible avec la forme de la nomenclature', () {
+    test('« sachet » écrit : sachet, ou poudre / granulés buvables (souvent en sachets)', () {
+      expect(formeCompatible({FamilleForme.sachet}, 'POUDRE POUR SOLUTION BUVABLE'), isTrue);
+      expect(formeCompatible({FamilleForme.sachet}, 'GRANULE POUR SOLUTION BUVABLE EN SACHETS-DOSE'), isTrue);
+      expect(formeCompatible({FamilleForme.sachet}, 'SIROP'), isFalse);
+      expect(formeCompatible({FamilleForme.sachet}, 'COMPRIME'), isFalse);
+    });
+
+    test('autres formes : même famille', () {
+      expect(formeCompatible({FamilleForme.comprime}, 'COMP. PELLI. SEC.'), isTrue);
+      expect(formeCompatible({FamilleForme.comprime}, 'GELULE'), isFalse);
+    });
+  });
+
   group('quantités', () {
     List<(double, String)> q(String s) => [for (final x in quantites(s)) (x.valeur, x.unite)];
 

@@ -96,7 +96,7 @@ List<Product> _trier(List<Product> ps) => [...ps]..sort((a, b) => a.statut.rank.
   // La forme peut être écrite dans la posologie (« 5 ml de sirop », « 1 sachet ») ; le dosage, sur la ligne du nom
   final formes = formesDansTexte('$texte $suite');
   if (formes.isNotEmpty) {
-    final ok = [for (final p in liste) if (formes.contains(familleDeForme(p.forme))) p];
+    final ok = [for (final p in liste) if (formeCompatible(formes, p.forme)) p];
     ok.isEmpty ? formeIncoherente = true : liste = ok;
   }
   // Présentations en vigueur d'abord
