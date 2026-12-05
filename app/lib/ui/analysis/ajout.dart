@@ -10,7 +10,8 @@ import '../shell_scope.dart';
 
 /// Ajoute [p] à l'ordonnance en cours. Produit retiré : feuille des équivalents en vigueur d'abord (écran 3b).
 /// Confirme par un message « X ajouté · Voir l'analyse » (écran 3c).
-Future<void> ajouterALAnalyse(BuildContext context, Product p) async {
+/// Renvoie vrai si un produit a été ajouté (lui ou l'équivalent choisi).
+Future<bool> ajouterALAnalyse(BuildContext context, Product p) async {
   final o = Services.of(context).ordonnance;
   final l = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -24,10 +25,11 @@ Future<void> ajouterALAnalyse(BuildContext context, Product p) async {
       useSafeArea: true,
       builder: (_) => FeuilleRetire(p),
     );
-    if (r == null) return;
+    if (r == null) return false;
     choix = r;
   }
-  final message = switch (o.ajouter(choix)) {
+  final resultat = o.ajouter(choix);
+  final message = switch (resultat) {
     AjoutResultat.ajoute => l.addedSnack(choix.marque),
     AjoutResultat.dejaPresent => l.alreadyInAnalysis(choix.marque),
     AjoutResultat.complete => l.ordonnanceFull,
@@ -35,6 +37,7 @@ Future<void> ajouterALAnalyse(BuildContext context, Product p) async {
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message), action: SnackBarAction(label: l.seeAnalysis, onPressed: voir)));
+  return resultat == AjoutResultat.ajoute;
 }
 
 /// Action « Voir l'analyse » : onglet Analyse à sa racine dans la coque ; sinon retour au premier écran.
@@ -160,9 +163,12 @@ class _Ajoute extends StatelessWidget {
 
 /// Bouton d'une ligne de résultat en mode ajout : « + » rond, ou « Ajouté ».
 class BoutonAjoutLigne extends StatelessWidget {
-  const BoutonAjoutLigne(this.p, {super.key});
+  const BoutonAjoutLigne(this.p, {super.key, this.onAjoute});
 
   final Product p;
+
+  /// Appelé après un ajout réussi (recherche d'ajout : champ remis à zéro).
+  final VoidCallback? onAjoute;
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +179,9 @@ class BoutonAjoutLigne extends StatelessWidget {
     return IconButton.filled(
       tooltip: p.statut == ProductStatus.retire ? l.addProductRetired(p.marque) : l.addProduct(p.marque),
       style: IconButton.styleFrom(backgroundColor: s.secondaryContainer, foregroundColor: s.onSecondaryContainer),
-      onPressed: () => ajouterALAnalyse(context, p),
+      onPressed: () async {
+        if (await ajouterALAnalyse(context, p)) onAjoute?.call();
+      },
       icon: const Icon(Icons.add),
     );
   }

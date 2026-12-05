@@ -50,6 +50,8 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
       ),
     );
     if (ok == true) {
+      // Nouvelle ordonnance : la conversation avec Axone portait sur l'ancienne, elle est effacée aussi.
+      if (mounted) Services.of(context).axone.nouvelle();
       o.vider();
       _tabs.index = 0;
     }

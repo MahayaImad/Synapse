@@ -54,11 +54,16 @@ void main() {
       expect(find.text('Terminé'), findsOneWidget);
       await tap(tester, find.byTooltip('Ajouter CETIRIPEX').first);
       expect(h.ordonnance.produits.map((p) => p.marque), ['CETIRIPEX']);
-      expect(find.text('Ajouté'), findsOneWidget);
       expect(find.text('CETIRIPEX ajouté'), findsOneWidget);
       expect(find.text('Voir l\'analyse'), findsOneWidget);
       expect(find.text('Terminé · 1 médicament'), findsOneWidget);
+      // Champ remis à zéro après l'ajout, prêt pour le médicament suivant
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+      expect(find.byTooltip('Ajouter ARTIZ'), findsNothing);
       // Produit non renouvelé : ajouté directement (il peut encore être délivré).
+      await tester.enterText(find.byType(TextField), 'cetiri');
+      await tester.pumpAndSettle(const Duration(milliseconds: 200));
+      expect(find.text('Ajouté'), findsOneWidget); // CETIRIPEX, déjà dans l'analyse
       await tap(tester, find.byTooltip('Ajouter ARTIZ'));
       expect(h.ordonnance.contient('d3962245-9aa3-5078-ac35-dfb2cb2176b8'), isTrue);
       expect(find.text('Terminé · 2 médicaments'), findsOneWidget);

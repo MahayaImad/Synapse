@@ -141,6 +141,19 @@ void main() {
     expect(find.text('Aucun médicament'), findsOneWidget);
   });
 
+  testWidgets('vider l\'ordonnance vide aussi la conversation avec Axone', (tester) async {
+    await open(tester, ids: [doliprane, cetiripex]);
+    h.axone.envoyer('posologie ?', [doliprane]);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pumpAndSettle();
+    expect(h.axone.bulles, isNotEmpty);
+    await tester.tap(find.byTooltip('Vider l\'ordonnance'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vider'));
+    await tester.pumpAndSettle();
+    expect(h.axone.bulles, isEmpty);
+  });
+
   testWidgets('carte → fiche depuis l\'analyse', (tester) async {
     await open(tester, ids: [doliprane, cetiripex]);
     await tester.tap(find.text('DOLIPRANE'));

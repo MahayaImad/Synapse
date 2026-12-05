@@ -80,6 +80,15 @@ class _SearchScreenState extends State<SearchScreen> {
     });
   }
 
+  /// Champ vidé et focus rendu : prêt pour le médicament suivant.
+  void _effacer() {
+    if (!mounted) return;
+    _debounce?.cancel();
+    _controller.clear();
+    _run('');
+    _focus.requestFocus();
+  }
+
   void _open(Product p) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProductScreen(productId: p.id)));
 
@@ -131,11 +140,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           : IconButton(
                               tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
                               icon: const Icon(Icons.close),
-                              onPressed: () {
-                                _debounce?.cancel();
-                                _controller.clear();
-                                _run('');
-                              },
+                              onPressed: _effacer,
                             ),
                     ),
                   ),
@@ -178,7 +183,7 @@ class _SearchScreenState extends State<SearchScreen> {
           for (var i = 0; i < _results.length; i++) ...[
             if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
             ProductTile(_results[i],
-                onTap: () => _open(_results[i]), action: widget.addMode ? BoutonAjoutLigne(_results[i]) : null),
+                onTap: () => _open(_results[i]), action: widget.addMode ? BoutonAjoutLigne(_results[i], onAjoute: _effacer) : null),
           ],
         ]),
       ),
