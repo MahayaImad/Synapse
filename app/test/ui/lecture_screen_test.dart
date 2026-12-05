@@ -125,6 +125,34 @@ void main() {
     expect(find.text('Reprendre une photo'), findsOneWidget);
   });
 
+  testWidgets('échec de la lecture du texte : étape et message technique affichés, image supprimée', (tester) async {
+    await open(tester, lignesFictives);
+    h.lecture = ServiceLecture(
+      lecteur: _LecteurEnPanne(),
+      choisirImage: h.lecture.choisirImage,
+      indexer: h.lecture.indexer,
+    );
+    await tester.pumpWidget(h.app(const AnalysisScreen()));
+    await tester.pumpAndSettle();
+    await photographier(tester);
+    expect(find.textContaining('La lecture a échoué'), findsOneWidget);
+    expect(find.textContaining('texte · StateError'), findsOneWidget);
+    expect(File(images.single).existsSync(), isFalse);
+  });
+
+  testWidgets('index en arrière-plan impossible : construit sur place, la lecture aboutit', (tester) async {
+    await open(tester, lignesFictives);
+    h.lecture = ServiceLecture(
+      lecteur: FauxLecteur(lignesFictives),
+      choisirImage: h.lecture.choisirImage,
+      indexer: (_) async => throw StateError('isolat indisponible'),
+    );
+    await tester.pumpWidget(h.app(const AnalysisScreen()));
+    await tester.pumpAndSettle();
+    await photographier(tester);
+    expect(find.byType(DecoupageImage), findsNWidgets(3));
+  });
+
   group('captures', () {
     for (final b in Brightness.values) {
       testWidgets('golden validation ${b.name}', (tester) async {
@@ -160,4 +188,9 @@ void main() {
       await golden(tester, find.byType(MaterialApp), 'lecture_source_light');
     });
   });
+}
+
+class _LecteurEnPanne implements LecteurTexte {
+  @override
+  Future<List<LigneTexte>> lire(String cheminImage) async => throw StateError('modèle de lecture absent');
 }

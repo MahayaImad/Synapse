@@ -1158,4 +1158,7 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get lectureDetail => 'Détail technique (à transmettre) :';
 }

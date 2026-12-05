@@ -98,6 +98,9 @@ class _LectureScreenState extends State<LectureScreen> {
   ui.Image? _image;
   List<_Choix>? _choix;
   bool _echec = false;
+
+  /// Étape et message technique de l'échec (sans texte lu ni donnée patient).
+  String _detail = '';
   bool _lancee = false;
 
   @override
@@ -113,9 +116,13 @@ class _LectureScreenState extends State<LectureScreen> {
     final services = Services.of(context);
     final fichier = File(widget.chemin);
     try {
-      final octets = await fichier.readAsBytes();
-      final codec = await ui.instantiateImageCodec(octets);
-      final image = (await codec.getNextFrame()).image;
+      final ui.Image image;
+      try {
+        final codec = await ui.instantiateImageCodec(await fichier.readAsBytes());
+        image = (await codec.getNextFrame()).image;
+      } catch (e) {
+        throw EchecLecture(EtapeLecture.image, e);
+      }
       final lignes = await services.lecture.lire(widget.chemin, services.store.db);
       if (!mounted) {
         image.dispose();
@@ -125,8 +132,15 @@ class _LectureScreenState extends State<LectureScreen> {
         _image = image;
         _choix = [for (final l in lignes) _Choix(l)];
       });
-    } catch (_) {
-      if (mounted) setState(() => _echec = true);
+    } catch (e) {
+      final (etape, cause) = e is EchecLecture ? (e.etape, e.cause) : (null, e);
+      final texte = '${etape?.name ?? 'autre'} · ${cause.runtimeType} · $cause';
+      if (mounted) {
+        setState(() {
+          _echec = true;
+          _detail = texte.length > 400 ? texte.substring(0, 400) : texte;
+        });
+      }
     } finally {
       try {
         if (fichier.existsSync()) fichier.deleteSync();
@@ -184,7 +198,7 @@ class _LectureScreenState extends State<LectureScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.lectureTitre)),
       body: _echec
-          ? _Message(l.lectureEchec, onReprendre: () => _reprendre(context))
+          ? _Message(l.lectureEchec, detail: _detail, onReprendre: () => _reprendre(context))
           : choix == null || image == null
               ? Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -223,10 +237,13 @@ class _LectureScreenState extends State<LectureScreen> {
 }
 
 class _Message extends StatelessWidget {
-  const _Message(this.texte, {required this.onReprendre});
+  const _Message(this.texte, {required this.onReprendre, this.detail = ''});
 
   final String texte;
   final VoidCallback onReprendre;
+
+  /// Diagnostic technique à transmettre (étape et message de l'erreur).
+  final String detail;
 
   @override
   Widget build(BuildContext context) {
@@ -241,6 +258,14 @@ class _Message extends StatelessWidget {
           Text(texte, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
           const SizedBox(height: 16),
           FilledButton.icon(onPressed: onReprendre, icon: const Icon(Icons.photo_camera_outlined), label: Text(l.lectureReprendre)),
+          if (detail.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Text(l.lectureDetail, style: theme.textTheme.labelLarge),
+            const SizedBox(height: 4),
+            SelectableText(detail,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall!.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ],
         ]),
       ),
     );

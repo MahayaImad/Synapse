@@ -821,5 +821,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "lectureDetail": "Détail technique (à transmettre) :"
 }

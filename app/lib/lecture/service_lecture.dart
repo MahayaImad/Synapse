@@ -10,6 +10,19 @@ import 'lecture.dart';
 
 enum SourceImage { appareil, galerie }
 
+/// Étape de la lecture qui a échoué, pour le diagnostic (le message ne contient jamais le texte lu).
+enum EtapeLecture { image, texte, nomenclature }
+
+class EchecLecture implements Exception {
+  const EchecLecture(this.etape, this.cause);
+
+  final EtapeLecture etape;
+  final Object cause;
+
+  @override
+  String toString() => 'EchecLecture(${etape.name}): $cause';
+}
+
 /// Lecture du texte d'une image (implémentation ML Kit sur le téléphone ; faux lecteur dans les tests).
 abstract class LecteurTexte {
   Future<List<LigneTexte>> lire(String cheminImage);
@@ -37,24 +50,41 @@ class ServiceLecture {
   String? _chemin;
   Future<IndexNomenclature>? _index;
 
-  /// Index de la nomenclature en cours, gardé tant qu'elle ne change pas (mise à jour mensuelle).
+  /// Index de la nomenclature en cours, gardé tant qu'elle ne change pas (mise à jour mensuelle). S'il ne peut pas
+  /// être construit en arrière-plan, il l'est sur place.
   Future<IndexNomenclature> index(NomenclatureDb db) {
     if (_chemin != db.path || _index == null) {
       _chemin = db.path;
-      _index = indexer(db.path);
-      _index!.catchError((_) {
-        _index = null; // nouvel essai à la prochaine lecture
-        return IndexNomenclature(const []);
-      });
+      _index = _construire(db);
     }
     return _index!;
+  }
+
+  Future<IndexNomenclature> _construire(NomenclatureDb db) async {
+    try {
+      return await indexer(db.path);
+    } catch (_) {
+      return IndexNomenclature.depuis(db);
+    }
   }
 
   /// Prépare l'index à l'avance (ouverture de la prise de vue).
   void preparer(NomenclatureDb db) => index(db).ignore();
 
   Future<List<LignePrescription>> lire(String cheminImage, NomenclatureDb db) async {
-    final lignes = await lecteur.lire(cheminImage);
-    return lireOrdonnance(lignes, await index(db));
+    final List<LigneTexte> lignes;
+    try {
+      lignes = await lecteur.lire(cheminImage);
+    } catch (e) {
+      throw EchecLecture(EtapeLecture.texte, e);
+    }
+    final IndexNomenclature idx;
+    try {
+      idx = await index(db);
+    } catch (e) {
+      _index = null;
+      throw EchecLecture(EtapeLecture.nomenclature, e);
+    }
+    return lireOrdonnance(lignes, idx);
   }
 }

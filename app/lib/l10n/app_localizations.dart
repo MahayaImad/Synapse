@@ -1851,6 +1851,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =0{Aucun médicament ajouté} =1{1 médicament ajouté à l\'ordonnance} other{{count} médicaments ajoutés à l\'ordonnance}}'**
   String lectureAjoutes(int count);
+
+  /// No description provided for @lectureDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détail technique (à transmettre) :'**
+  String get lectureDetail;
 }
 
 class _AppLocalizationsDelegate
