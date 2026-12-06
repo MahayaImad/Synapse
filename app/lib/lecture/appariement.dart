@@ -181,7 +181,7 @@ List<Correspondance> correspondances(String ligne, IndexNoms index) {
       if (n > 1) {
         final tries = ([for (final m in fenetre) if (m != 'ET' && m != 'PLUS') m]..sort()).join(' ');
         for (final nom in index.dansUnAutreOrdre(tries)) {
-          garder(Correspondance(nom, i, i + n, 0.97, exact: false));
+          garder(Correspondance(nom, i, i + n, 0.99, exact: false));
         }
       }
       // Début d'une marque de plusieurs mots : la suite (arôme, laboratoire, « enfants »…) n'est pas écrite
@@ -210,7 +210,7 @@ List<Correspondance> correspondances(String ligne, IndexNoms index) {
       }
     }
   }
-  return trouvees.values.toList()..sort((a, b) => _rang(b).compareTo(_rang(a)));
+  return triStable(trouvees.values, (a, b) => _rang(b).compareTo(_rang(a)));
 }
 
 /// Score de classement : la ressemblance, puis la longueur couverte (« CETIRIZINE MYLAN » avant « CETIRIZINE »).

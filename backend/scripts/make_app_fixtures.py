@@ -1,6 +1,7 @@
-"""Génère les fichiers de test de l'app Flutter : nomenclature de test, cas de recherche et d'équivalents.
+"""Génère les fichiers de test de l'app Flutter : nomenclature de test, cas de recherche, d'équivalents et de
+lecture des ordonnances.
 
-Les résultats attendus sont calculés par le code de référence du backend (search.py) :
+Les résultats attendus sont calculés par le code de référence du backend (search.py, lecture.py) :
 l'app doit rendre exactement les mêmes.
 
 Usage : uv run python scripts/make_app_fixtures.py ../app/test/fixtures
@@ -18,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tests"))
 from rows import product  # noqa: E402
 
 from synapse_admin.export import export_sqlite  # noqa: E402
+from synapse_admin.lecture import IndexNomenclature, reconnaitre
 from synapse_admin.search import STATUS_RANK, search  # noqa: E402
 
 LONG_PACKAGING = ("B/1 FLC DE LYOPHILISAT +1 FLC DE 05 ML DE SOLVANT (EAU POUR PREPARATIONS INJECTABLES)"
@@ -109,6 +111,41 @@ QUERIES = [
     '"', "*", "-", "L'ALCOOL", "é", "", "AND OR NOT", "a" * 300, "  doliprane  ", "d'alcool",
 ]
 
+# Lignes d'ordonnance FICTIVES (texte lu, posologie lue dessous) : reconnaissance identique dans l'app
+LECTURE = [
+    ("DOLIPRANE 1G CP", ""), ("D0LIPRANE 1G", ""), ("Dolipran 1g", ""), ("DOLIPRANE comprimé", ""),
+    ("DOLIPRANE 2 g cp", ""), ("Doliprane 1000", ""), ("Doliprane 500 : 2 cp 3 fois par jour", ""),
+    ("1) DOLIPRANE 1G CP", "1 cp 3 fois par jour pendant 5 jours"), ("Amoxil 1 gélule 3 fois par jour", ""),
+    ("Cetiripex sirop 5 ml le soir", ""), ("CETIRIPEX", "5 ml de sirop le soir"), ("CETIRIZINE MYLAN 10 mg", ""),
+    ("Cétirizine 10 mg", ""), ("Amoxicilline 500 mg gélule", ""), ("Amoxicilline 500mg", ""), ("Amoxicilline", ""),
+    ("Amox 500 mg gél", ""), ("Amlodipine 5 mg", ""), ("Paracétamol 1 g comprimé", ""), ("paracetamol codeine", ""),
+    ("codeine + paracetamol 500mg/30mg", ""), ("CLAMOXIL 1g", ""), ("CIAMOXYL 1G", ""), ("CLOMAXIL 1g", ""),
+    ("XYDOL", "1 dose-poids"), ("Glucophage 850", ""), ("GLUC0PHAGE 85O mg", ""), ("Metformine 850 mg cp", ""),
+    ("Omeprazole 20 mg gél.", ""), ("MOPRAL 20", ""), ("Levothyrox 50 µg", ""), ("Levothyrox 100 mcg", ""),
+    ("Ventoline 2 bouffées", ""), ("Spasfon", "1 ampoule injectable"), ("Spasfon 80", ""),
+    ("Docteur Benali, médecin généraliste", ""), ("Nom : patient âge 34 ans", ""), ("1 cp matin et soir", ""),
+    ("Vitam Fort 500", ""), ("Biprofenid 100 mg LP", ""), ("PROFENID", ""), ("", ""), ("١٠ mg", ""),
+    ("Alcool chirurgical 90°", ""), ("ZYTREX ENFANT 5 mg", ""), ("Zytrex 10 mg", ""), ("Histarizine 10 MG", ""),
+]
+
+
+def lecture_cas(base: Path) -> list[dict]:
+    index = IndexNomenclature.depuis(base)
+    out = []
+    for texte, suite in LECTURE:
+        r = reconnaitre(texte, index, suite)
+        out.append({
+            "texte": texte, "suite": suite, "statut": r.statut.value,
+            "type": r.type.value if r.type else None,
+            "nom": r.nom.nom.cle if r.nom else None,
+            "score": round(r.nom.score, 6) if r.nom else None,
+            "exact": r.nom.exact if r.nom else None,
+            "debut": r.nom.debut if r.nom else None, "fin": r.nom.fin if r.nom else None,
+            "dosage_incoherent": r.dosage_incoherent, "forme_incoherente": r.forme_incoherente,
+            "propositions": [[p.id for p in prop.produits] for prop in r.propositions],
+        })
+    return out
+
 
 def build_catalog():
     items = []
@@ -157,7 +194,11 @@ def main(out_dir: Path) -> None:
     (out_dir / "search_cases.json").write_text(json.dumps(cases, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     eq = [equivalents(items, str(i)) for i, _ in items]
     (out_dir / "equivalents_cases.json").write_text(json.dumps(eq, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"{len(items)} produits, {len(cases)} cas de recherche, {len(eq)} cas d'équivalents -> {out_dir}")
+    lecture = lecture_cas(final)
+    (out_dir / "lecture_cases.json").write_text(json.dumps(lecture, ensure_ascii=False, indent=1) + "\n",
+                                                encoding="utf-8")
+    print(f"{len(items)} produits, {len(cases)} cas de recherche, {len(eq)} cas d'équivalents, "
+          f"{len(lecture)} cas de lecture -> {out_dir}")
 
 
 if __name__ == "__main__":

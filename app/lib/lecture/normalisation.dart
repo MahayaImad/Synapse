@@ -125,5 +125,14 @@ bool memeDosage(List<Quantite> a, List<Quantite> b) {
 
 final _nonAlnum = RegExp(r'[^A-Z0-9]+');
 
+/// Tri stable (comme Python) : à égalité, l'ordre d'origine. La parité avec le backend en dépend.
+List<T> triStable<T>(Iterable<T> elements, int Function(T a, T b) comparer) {
+  final indexes = [...elements.indexed]..sort((a, b) {
+      final c = comparer(a.$2, b.$2);
+      return c != 0 ? c : a.$1.compareTo(b.$1);
+    });
+  return [for (final (_, e) in indexes) e];
+}
+
 /// Clé de comparaison d'un nom : majuscules, sans accents, ponctuation remplacée par des espaces.
 String cleNom(String s) => upper(stripAccents(s)).replaceAll(_nonAlnum, ' ').trim();

@@ -15,7 +15,7 @@ def generate(out: Path) -> Path:
 
 def test_fixtures_are_deterministic(tmp_path):
     a, b = generate(tmp_path / "a"), generate(tmp_path / "b")
-    for name in ("search_cases.json", "equivalents_cases.json"):
+    for name in ("search_cases.json", "equivalents_cases.json", "lecture_cases.json"):
         assert (a / name).read_text() == (b / name).read_text()
     rows = lambda p: sqlite3.connect(p / "nomenclature-test.sqlite").execute("select * from produit order by id").fetchall()
     assert rows(a) == rows(b)

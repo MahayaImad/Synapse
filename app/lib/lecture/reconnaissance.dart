@@ -69,7 +69,7 @@ Quantite? _nombreApresNom(String texte, Correspondance c) {
   return Quantite(double.parse(mots[c.fin]), 'MG');
 }
 
-List<Product> _trier(List<Product> ps) => [...ps]..sort((a, b) => a.statut.rank.compareTo(b.statut.rank));
+List<Product> _trier(List<Product> ps) => triStable(ps, (a, b) => a.statut.rank.compareTo(b.statut.rank));
 
 /// Présentations (marque) ou groupes (DCI) du nom, filtrés par le dosage et la forme écrits.
 ({List<Proposition> propositions, bool dosageIncoherent, bool formeIncoherente}) _propositions(
@@ -100,7 +100,7 @@ List<Product> _trier(List<Product> ps) => [...ps]..sort((a, b) => a.statut.rank.
     ok.isEmpty ? formeIncoherente = true : liste = ok;
   }
   // Présentations en vigueur d'abord
-  liste.sort((a, b) => a.produits.first.statut.rank.compareTo(b.produits.first.statut.rank));
+  liste = triStable(liste, (a, b) => a.produits.first.statut.rank.compareTo(b.produits.first.statut.rank));
   return (propositions: liste, dosageIncoherent: dosageIncoherent, formeIncoherente: formeIncoherente);
 }
 

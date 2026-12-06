@@ -49,7 +49,7 @@ class IndexNomenclature {
   }
 
   factory IndexNomenclature.depuis(NomenclatureDb db) =>
-      IndexNomenclature(db.raw.select('SELECT * FROM produit').map(Product.fromRow));
+      IndexNomenclature(db.raw.select('SELECT * FROM produit ORDER BY rowid').map(Product.fromRow));
 
   late final IndexNoms noms;
   final _parMarque = <String, List<Product>>{};
