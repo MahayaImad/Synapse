@@ -1,66 +1,62 @@
-"""Liaison à la nomenclature : la recherche hors connexion de Synapse propose des candidats réels,
-le modèle choisit l'un d'eux ou répond « incertain » (jamais un produit hors de la liste)."""
+"""Liaison à la nomenclature : la reconnaissance de Synapse (synapse_admin.lecture, la même que dans l'app) propose
+des présentations réelles (marque) ou des groupes d'équivalents (DCI : même code DCI, dosage et forme) ; le modèle
+choisit l'une d'elles ou répond « incertain » (jamais une proposition hors de la liste)."""
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
-from pathlib import Path
 
-from rapidfuzz import fuzz
-from synapse_admin.search import SearchHit, search
+from synapse_admin.lecture import (
+    IndexNomenclature,
+    LigneReconnue,
+    Proposition,
+    TypeNom,
+    reconnaitre,
+)
 
 from .schema import LigneLue
-
-MAX_CANDIDATS = 10
 
 
 @dataclass
 class Liaison:
-    candidats: list[SearchHit]
-    produit_id: str | None  # None = incertain
+    reconnue: LigneReconnue | None
+    choisie: Proposition | None  # None = incertain
     raison: str
     hors_liste: bool = False  # le modèle a répondu une référence inexistante (comptée comme incertain)
     erreur: str | None = None
     secondes: float = 0.0
 
+    @property
+    def propositions(self) -> list[Proposition]:
+        return self.reconnue.propositions if self.reconnue else []
 
-_QTE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(MG|G|UG|ΜG|MCG|µG|UI|ML|%)?")
-_MG = {"G": 1000.0, "MG": 1.0, "UG": 0.001, "ΜG": 0.001, "MCG": 0.001, "µG": 0.001}
-
-
-def quantites(dosage: str | None) -> list[tuple[float, str]]:
-    """« 1g » → [(1000, 'MG')] ; « 1G/125MG » → [(1000, 'MG'), (125, 'MG')] ; les autres unités restent telles quelles."""
-    out = []
-    for n, u in _QTE.findall((dosage or "").upper()):
-        v = float(n.replace(",", "."))
-        u = u or "MG"
-        out.append((v * _MG[u], "MG") if u in _MG else (v, u))
-    return out
+    @property
+    def accord(self) -> bool:
+        """Le choix du modèle est aussi la première proposition des règles."""
+        return bool(self.choisie is not None and self.propositions and self.choisie is self.propositions[0])
 
 
-def score_candidat(ligne: LigneLue, h: SearchHit) -> float:
-    nom = fuzz.WRatio(ligne.nom_lu or "", h.marque)
-    lu, nomen = quantites(ligne.dosage_lu), quantites(h.dosage)
-    dosage = 30 if lu and nomen and lu[0] == nomen[0] else 0
-    return nom + dosage
+def requete(ligne: LigneLue) -> str:
+    return " ".join(x for x in (ligne.nom_lu, ligne.dosage_lu, ligne.forme_lue) if x)
 
 
-def candidats(db: Path, ligne: LigneLue) -> list[SearchHit]:
-    """Réservoir de candidats par le nom (la recherche n'indexe pas le dosage), classés par nom puis dosage."""
+def candidats(index: IndexNomenclature, ligne: LigneLue) -> LigneReconnue | None:
+    """Reconnaissance de la ligne lue ; la posologie lue (« 1 sachet ») peut préciser la forme."""
     if not ligne.nom_lu or ligne.lisibilite == "illisible":
-        return []
-    requetes = [f"{ligne.nom_lu} {ligne.dosage_lu or ''}".strip(), ligne.nom_lu, ligne.nom_lu.split()[0]]
-    pool: dict[str, SearchHit] = {}
-    for q in requetes:
-        for h in search(db, q, limit=30):
-            pool.setdefault(h.product_id, h)
-    classes = sorted(pool.values(), key=lambda h: -score_candidat(ligne, h))
-    return classes[:MAX_CANDIDATS]
+        return None
+    return reconnaitre(requete(ligne), index, suite=ligne.posologie.unite or "")
 
 
-def texte_candidats(hits: list[SearchHit]) -> str:
-    return "\n".join(f"p{i} — {h.marque} | {h.dosage} | {h.forme} | {h.conditionnement} | {h.dci} | {h.statut}"
-                     for i, h in enumerate(hits, 1))
+def texte_candidats(propositions: list[Proposition]) -> str:
+    lignes = []
+    for i, p in enumerate(propositions, 1):
+        if p.type == TypeNom.dci:
+            marques = ", ".join(dict.fromkeys(x.marque for x in p.produits[:4]))
+            lignes.append(f"p{i} — DCI {p.nom} | {p.dosage} | {p.forme} | groupe de {len(p.produits)} équivalents "
+                          f"({marques}{'…' if len(p.produits) > 4 else ''})")
+        else:
+            x = p.produits[0]
+            lignes.append(f"p{i} — {x.marque} | {x.dosage} | {x.forme} | {x.dci} | {x.statut}")
+    return "\n".join(lignes)
 
 
 def texte_ligne(ligne: LigneLue) -> str:
@@ -70,16 +66,16 @@ def texte_ligne(ligne: LigneLue) -> str:
             f"posologie : {p.dose_par_prise} {p.unite or ''}, {p.frequence or '?'}, {p.duree or '?'}")
 
 
-def lier(engine, db: Path, ligne: LigneLue) -> Liaison:
-    hits = candidats(db, ligne)
-    if not hits:
-        return Liaison([], None, "aucun candidat dans la nomenclature")
-    choix, secondes, erreur = engine.choose(texte_ligne(ligne), texte_candidats(hits))
+def lier(engine, index: IndexNomenclature, ligne: LigneLue) -> Liaison:
+    r = candidats(index, ligne)
+    if r is None or not r.propositions:
+        return Liaison(r, None, "aucun candidat dans la nomenclature")
+    choix, secondes, erreur = engine.choose(texte_ligne(ligne), texte_candidats(r.propositions))
     if choix is None:
-        return Liaison(hits, None, "", erreur=erreur, secondes=secondes)
+        return Liaison(r, None, "", erreur=erreur, secondes=secondes)
     ref = choix.choix.strip().lower()
     if ref == "incertain":
-        return Liaison(hits, None, choix.raison, secondes=secondes)
-    if ref.startswith("p") and ref[1:].isdigit() and 1 <= int(ref[1:]) <= len(hits):
-        return Liaison(hits, hits[int(ref[1:]) - 1].product_id, choix.raison, secondes=secondes)
-    return Liaison(hits, None, choix.raison, hors_liste=True, secondes=secondes)
+        return Liaison(r, None, choix.raison, secondes=secondes)
+    if ref.startswith("p") and ref[1:].isdigit() and 1 <= int(ref[1:]) <= len(r.propositions):
+        return Liaison(r, r.propositions[int(ref[1:]) - 1], choix.raison, secondes=secondes)
+    return Liaison(r, None, choix.raison, hors_liste=True, secondes=secondes)

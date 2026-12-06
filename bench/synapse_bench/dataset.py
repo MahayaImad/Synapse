@@ -16,6 +16,13 @@ data/ORD-001.yaml :
           posologie: {dose_par_prise: 1, unite: cp, frequence: 2/j, duree: 7 j, voie: null}  # voie : seulement si écrite
           produits_acceptes: []      # optionnel : autres identifiants également justes
           incertain_accepte: false   # optionnel : true si l'ordonnance ne permet pas de trancher
+          ecrit_en: marque           # ou dci : le médecin a écrit la DCI (nom commun)
+          lu: "Augmentin 1g sachet"  # la ligne telle que le pharmacien la lit (mode --recherche, sans modèle)
+        - ecrit_en: dci              # ligne en DCI : groupe attendu = code_dci + dosage (+ forme si écrite)
+          marque: OMEPRAZOLE         # la DCI telle qu'écrite
+          code_dci: 09 A 044
+          dosage: 20MG
+          forme: GELULE
 """
 from __future__ import annotations
 
@@ -38,6 +45,11 @@ class Attendu:
     acceptes: list[str] = field(default_factory=list)
     # L'ordonnance ne permet pas de trancher : « incertain » est alors la bonne réponse.
     incertain_accepte: bool = False
+    # Écrit par le médecin en nom commercial (marque) ou en DCI : une DCI attend un groupe d'équivalents.
+    ecrit_en: str = "marque"
+    code_dci: str | None = None
+    # La ligne telle que le pharmacien la lit : mesure de la recherche seule (banc.py --recherche).
+    lu: str | None = None
 
 
 @dataclass
@@ -59,6 +71,18 @@ class Ordonnance:
         return bool(self.masques) or self.zone is not None
 
 
+def _attendu(fichier: str, l: dict) -> Attendu:
+    ecrit_en = l.get("ecrit_en") or "marque"
+    if ecrit_en not in ("marque", "dci"):
+        raise ValueError(f"{fichier} : ecrit_en doit valoir marque ou dci")
+    if ecrit_en == "dci" and not l.get("code_dci"):
+        raise ValueError(f"{fichier} : une ligne écrite en DCI demande son code_dci (groupe attendu)")
+    lu = l.get("lu")
+    return Attendu(l.get("produit_id"), l["marque"], l.get("dosage"), l.get("forme"), l.get("posologie") or {},
+                   list(l.get("produits_acceptes") or []), bool(l.get("incertain_accepte")),
+                   ecrit_en, l.get("code_dci"), str(lu) if lu is not None else None)
+
+
 def load(folder: Path) -> list[Ordonnance]:
     folder = Path(folder)
     out = []
@@ -76,9 +100,7 @@ def load(folder: Path) -> list[Ordonnance]:
             type=meta["type"],
             masques=[tuple(m) for m in meta.get("masques") or []],
             zone=tuple(meta["zone"]) if meta.get("zone") else None,
-            lignes=[Attendu(l.get("produit_id"), l["marque"], l.get("dosage"), l.get("forme"), l.get("posologie") or {},
-                            list(l.get("produits_acceptes") or []), bool(l.get("incertain_accepte")))
-                    for l in att.get("lignes") or []],
+            lignes=[_attendu(y.name, l) for l in att.get("lignes") or []],
             age=att.get("age"),
             poids=att.get("poids"),
             notes=meta.get("notes", ""),

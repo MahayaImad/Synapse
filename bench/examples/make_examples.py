@@ -5,6 +5,7 @@ Usage : uv run python examples/make_examples.py
 from __future__ import annotations
 
 import random
+import sqlite3
 from pathlib import Path
 
 import yaml
@@ -15,13 +16,34 @@ FONTS = HERE.parents[1] / "app"
 ROBOTO = FONTS / "test" / "fonts" / "Roboto-Regular.ttf"
 NUNITO = FONTS / "assets" / "fonts" / "Nunito-Regular.ttf"
 
-DOLIPRANE = "24914b95-166d-4232-9f4c-22cae90ddd21"   # DOLIPRANE 1000MG COMRPIME (sic, tel que publié)
-AUGMENTIN = "15ea9ae5-c6d6-42b1-8b77-7c96997b6c2b"   # AUGMENTIN 1G/125MG poudre en sachet
-SMECTA = "a510e119-db6e-4aa9-a78c-a0cb3a670f5d"      # SMECTA FRAISE 3G/SACHET
-SMECTA_OV = "6e868a35-622b-41af-a71a-d4f5302c3f71"   # SMECTA ORANGE-VANILLE 3G/SACHET
+NOMENCLATURE = HERE.parents[1] / "app" / "assets" / "nomenclature" / "nomenclature.sqlite"
+
+
+def ident(marque: str, dosage: str) -> str:
+    """Identifiant du produit dans la nomenclature embarquée (les identifiants changent avec les mises à jour)."""
+    with sqlite3.connect(f"file:{NOMENCLATURE}?mode=ro", uri=True) as c:
+        r = c.execute("SELECT id FROM produit WHERE marque = ? AND dosage = ? ORDER BY CASE statut WHEN 'en_vigueur' "
+                      "THEN 0 WHEN 'non_renouvele' THEN 1 ELSE 2 END, rowid LIMIT 1", (marque, dosage)).fetchone()
+    if r is None:
+        raise SystemExit(f"{marque} {dosage} absent de la nomenclature : choisir un autre exemple")
+    return r[0]
+
+
+def code_dci(dci: str, dosage: str) -> str:
+    with sqlite3.connect(f"file:{NOMENCLATURE}?mode=ro", uri=True) as c:
+        return c.execute("SELECT code_dci FROM produit WHERE dci = ? AND dosage = ? AND statut = 'en_vigueur' "
+                         "GROUP BY code_dci ORDER BY count(*) DESC LIMIT 1", (dci, dosage)).fetchone()[0]
+
+
+DOLIPRANE = ident("DOLIPRANE", "1000MG")             # DOLIPRANE 1000MG COMRPIME (sic, tel que publié)
+AUGMENTIN = ident("AUGMENTIN", "1G/125MG")           # poudre en sachet
+SMECTA = ident("SMECTA FRAISE", "3G/SACHET")
+SMECTA_OV = ident("SMECTA ORANGE-VANILLE", "3G/SACHET")
 # « Smecta » sans arôme : les deux présentations sont justes, et « incertain » aussi (le pharmacien demande).
 AMBIGU = {SMECTA: {"produits_acceptes": [SMECTA_OV], "incertain_accepte": True}}
-VENTOLINE = "9c38ffaf-f71d-49c5-bc4c-8de1de9cc7c3"   # VENTOLINE 100µG/DOSE aérosol
+VENTOLINE = ident("VENTOLINE", "100ΜG/DOSE")         # aérosol (mu grec majuscule, tel que publié)
+# Ligne écrite en DCI : le groupe attendu est code DCI + dosage + forme, jamais une marque
+OMEPRAZOLE = {"ecrit_en": "dci", "code_dci": code_dci("OMEPRAZOLE", "20MG")}
 
 ORDONNANCES = {
     "EX-001": ("imprimee", [
@@ -41,6 +63,8 @@ ORDONNANCES = {
          {"dose_par_prise": 1, "unite": "cp", "frequence": "3/j", "duree": "5 j", "voie": None}),
         ("Smecta", "1 sachet x 3/j", SMECTA, "SMECTA FRAISE", "3G/SACHET", None,
          {"dose_par_prise": 1, "unite": "sachet", "frequence": "3/j", "duree": None, "voie": None}),
+        ("Omeprazole 20 mg gél", "1 gél le matin", None, "OMEPRAZOLE", "20MG", "GELULE",
+         {"dose_par_prise": 1, "unite": "gélule", "frequence": "1/j", "duree": None, "voie": None}),
     ]),
 }
 
@@ -82,8 +106,8 @@ def main() -> None:
             "zone": zone,
             "attendu": {"age": "34 ans", "poids": None, "lignes": [
                 {"produit_id": pid, "marque": marque, "dosage": dosage, "forme": forme, "posologie": poso,
-                 **AMBIGU.get(pid, {})}
-                for _, _, pid, marque, dosage, forme, poso in lignes]},
+                 "lu": nom, **AMBIGU.get(pid, {}), **(OMEPRAZOLE if marque == "OMEPRAZOLE" else {})}
+                for nom, _, pid, marque, dosage, forme, poso in lignes]},
         }
         (HERE / f"{oid}.yaml").write_text(yaml.safe_dump(meta, allow_unicode=True, sort_keys=False), encoding="utf-8")
     print(f"{len(ORDONNANCES)} ordonnances fictives -> {HERE}")

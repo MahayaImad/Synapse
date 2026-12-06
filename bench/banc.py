@@ -5,6 +5,7 @@ Exemples :
     uv run python banc.py --claude --data data                  # Claude sur les vraies (masquées) de data/
     uv run python banc.py --local-model qwen3-vl:8b --diagnostic
     uv run python banc.py --apercu --data data                  # seulement les images envoyées, sans appel
+    uv run python banc.py --recherche --data data               # la recherche seule, sur les lignes « lu »
 
 La clé Claude est lue dans ANTHROPIC_API_KEY (jamais en option : elle finirait dans l'historique du shell).
 Résultats : tableaux dans le terminal + results/<horodatage>/ (rapport.html, CSV, images envoyées, trace JSON).
@@ -60,6 +61,8 @@ def options() -> argparse.Namespace:
     g = p.add_argument_group("Modes")
     g.add_argument("--diagnostic", action="store_true", help="tester d'abord chaque moteur local (4 appels courts)")
     g.add_argument("--apercu", action="store_true", help="écrire seulement les images envoyées, sans appel aux modèles")
+    g.add_argument("--recherche", action="store_true",
+                   help="sans modèle ni image : la recherche seule, sur les lignes « lu » annotées (rappel, statuts)")
     g.add_argument("--out", type=Path, default=BENCH / "results")
     return p.parse_args()
 
@@ -115,12 +118,12 @@ def lectures_brutes(details: list[dict]) -> pd.DataFrame:
     for d in details:
         lignes = (d.get("lecture") or {}).get("lignes") or []
         for l, li in zip(lignes, d.get("liaisons") or []):
-            choisi = next((c for c in li["candidats"] if c["product_id"] == li["produit_id"]), None)
+            choisi = li.get("choisie")
             p = l.get("posologie") or {}
             rows.append({"moteur": d["moteur"], "ordonnance": d["ordonnance"], "lu": l.get("texte_brut"),
                          "lisibilite": l.get("lisibilite"),
                          "posologie": " · ".join(f"{k}={v}" for k, v in p.items() if v not in (None, "")),
-                         "produit": "incertain" if choisi is None else f"{choisi['marque']} {choisi['dosage']} {choisi['forme']}",
+                         "produit": "incertain" if choisi is None else f"{choisi['nom']} {choisi['dosage']} {choisi['forme']}",
                          "raison": li.get("raison")})
     return pd.DataFrame(rows, columns=["moteur", "ordonnance", "lu", "lisibilite", "posologie", "produit", "raison"])
 
@@ -163,6 +166,34 @@ def rapport(out: Path, sections: list[tuple[str, str]]) -> Path:
     return f
 
 
+def recherche_seule(ordonnances: list, nomenclature: Path, out: Path) -> None:
+    """Mode sans modèle : rappel des propositions et statuts, à partir des lignes telles que lues (« lu »)."""
+    from synapse_admin.lecture import IndexNomenclature
+
+    from synapse_bench.recherche import mesurer, synthese_recherche
+    df = mesurer(ordonnances, IndexNomenclature.depuis(nomenclature))
+    s = synthese_recherche(df)
+    titre("Recherche seule (sans modèle) : objectif rappel ≈ 98 %, identifié faux = 0")
+    if s.empty:
+        print("Aucune ligne annotée avec « lu » : ajoutez-en (voir README).")
+    else:
+        aff = s.copy()
+        for c in ("rappel", "identifie_juste", "a_confirmer", "absent", "identifie_faux"):
+            aff[c] = aff[c].map(lambda v: f"{v:.0%}")
+        print(aff.to_string(index=False))
+    a_revoir = df[df.verdict.isin(["identifie_faux", "absent"])]
+    if not a_revoir.empty:
+        titre("À revoir : identifiées fausses et absentes")
+        print(a_revoir[["ordonnance", "ecrit_en", "lu", "attendu", "statut", "propose", "verdict"]].to_string(index=False))
+    sans = int((df.verdict == "sans_lecture").sum())
+    if sans:
+        print(f"\n{sans} ligne(s) sans « lu » ignorée(s).")
+    out.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out / "recherche_lignes.csv", index=False)
+    s.to_csv(out / "recherche_synthese.csv", index=False)
+    print(f"\nCSV : {out / 'recherche_lignes.csv'}, {out / 'recherche_synthese.csv'}")
+
+
 def main() -> None:
     a = options()
     data = a.data or BENCH / "examples"
@@ -183,6 +214,9 @@ def main() -> None:
     if not a.nomenclature.exists():
         sys.exit(f"Nomenclature introuvable : {a.nomenclature}")
     out = a.out / time.strftime("%Y%m%d-%H%M%S")
+    if a.recherche:
+        recherche_seule(ordonnances, a.nomenclature, out)
+        return
     (out / "envoyees").mkdir(parents=True, exist_ok=True)
     print(f"{len(ordonnances)} ordonnances dans {data}{' (FICTIVES)' if data.name == 'examples' else ''}"
           f" — nomenclature : {a.nomenclature.name}")

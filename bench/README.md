@@ -45,7 +45,25 @@ attendu:
       posologie: {dose_par_prise: 1, unite: sachet, frequence: 3/j, duree: null, voie: null}
       produits_acceptes: [6e868a35-622b-41af-a71a-d4f5302c3f71]   # SMECTA ORANGE-VANILLE, aussi juste
       incertain_accepte: true     # « Smecta » sans arôme : « incertain » est une bonne réponse
+      lu: "Smecta 1 sach x3/j"    # la ligne telle que VOUS la lisez (mode --recherche)
+    - ecrit_en: dci               # le médecin a écrit la DCI (nom commun) et non une marque
+      marque: OMEPRAZOLE          # la DCI telle qu'écrite
+      code_dci: 10 A 001          # groupe attendu : code DCI + dosage (+ forme si écrite), jamais une marque
+      dosage: 20MG
+      forme: GELULE
+      lu: "Omeprazole 20 gél"
+      posologie: {dose_par_prise: 1, unite: gélule, frequence: 1/j, duree: null, voie: null}
 ```
+
+Les identifiants (`produit_id`) et codes DCI viennent de la nomenclature en cours : ils changent avec les mises à
+jour mensuelles (`uv run python examples/make_examples.py` régénère les exemples fictifs avec les bons).
+
+**Écrit en marque ou en DCI** (`ecrit_en`, défaut `marque`) : une ligne en marque attend le produit exact ; une ligne
+en DCI attend le **groupe d'équivalents** (même `code_dci`, même dosage, même forme si elle est écrite), parmi lesquels
+le pharmacien choisit le produit délivré.
+
+**`lu`** : la ligne recopiée telle que vous la lisez sur l'ordonnance (nom, dosage, forme, comme écrits, fautes
+comprises). Elle sert à mesurer la recherche seule, sans modèle (`--recherche`).
 
 **Annoter seulement ce qui est écrit** : le banc juge la lecture, pas la connaissance du médecin.
 Si l'ordonnance n'écrit pas la voie (« orale »), la durée ou la dose, mettez `null` ; un moteur qui les
@@ -96,6 +114,18 @@ du cahier des charges, le détail ligne par ligne et le temps par ordonnance. Il
 `results/<horodatage>/` (ignoré par git) : `rapport.html` (tableaux colorés, graphique, images envoyées),
 `synthese.csv`, `lignes.csv`, `ordonnances.csv`, et la trace complète `details.json` / `run-*.jsonl`.
 
+## Recherche seule, sans modèle
+
+```bash
+uv run python banc.py --recherche --data data
+```
+
+Aucune image n'est lue, aucun modèle n'est appelé : chaque ligne `lu` passe par la reconnaissance de Synapse
+(`synapse_admin.lecture`, la même que dans l'app). Le banc affiche, par type d'ordonnance et par écriture (marque /
+DCI) : le **rappel** (la bonne réponse figure parmi les propositions ; objectif ≈ 98 %, car un modèle ne pourra jamais
+choisir un produit absent), puis la part identifiée juste, à confirmer, absente, et **identifiée fausse (cible 0)**,
+avec la liste des lignes à revoir. CSV dans `results/<horodatage>/`.
+
 ## Ce que mesure le banc
 
 - **exact** : le produit choisi est celui attendu (identifiant de la nomenclature).
@@ -103,5 +133,7 @@ du cahier des charges, le détail ligne par ligne et le temps par ordonnance. Il
 - **erreur** : mauvais produit choisi avec assurance — le pire cas, doit rester à 0.
 - **posologie_ok** : dose par prise, unité, fréquence, durée et voie identiques après normalisation.
 - **doses inventées** : une dose donnée là où l'ordonnance n'en écrit pas (ou sur une ligne inventée) — cible 0.
-- Le choix du produit se fait toujours **parmi des produits réels** proposés par la recherche Synapse.
+- Le choix du produit se fait toujours **parmi des propositions réelles** de la reconnaissance Synapse : une
+  présentation pour une marque, un groupe d'équivalents pour une DCI (une DCI ne mène jamais à une marque choisie).
+- **accord_regles** : le choix du modèle est aussi la première proposition des règles (sert à fixer la décision).
 

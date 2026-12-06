@@ -6,13 +6,15 @@ from PIL import Image
 
 from synapse_bench.dataset import Attendu, Ordonnance
 from synapse_bench.images import prepare
-from synapse_bench.linking import candidats, lier, quantites
+from synapse_admin.lecture import IndexNomenclature, TypeNom
+
+from synapse_bench.linking import candidats, lier
 from synapse_bench.runner import EnvoiRefuse, garde_fou, run
 from synapse_bench.schema import Choix, Lecture, LigneLue, Posologie
 from synapse_bench.engines.base import EngineResult
 from synapse_bench.scoring import apparier, norm_duree, norm_frequence, posologie_ok, synthese, verdict_produit
 
-DOLIPRANE_1000 = "24914b95-166d-4232-9f4c-22cae90ddd21"
+DOLIPRANE_1000 = "50e89ba8-0e6f-4ca1-ae51-e1ac1be54565"  # DOLIPRANE 1000MG (nomenclature 2026-08)
 
 
 def ligne(nom, dosage, dose=1, unite="cp", freq="3/j", duree="5 j", lisibilite="claire"):
@@ -88,24 +90,29 @@ def test_run_never_sends_unmasked_image_to_external_engine(tmp_path, db):
     assert sent == [] and "refusé" in ords.erreur.iloc[0] and list(lignes.verdict) == ["manquee"]
 
 
-def test_quantites_convert_units():
-    assert quantites("1g") == [(1000.0, "MG")]
-    assert quantites("1G/125MG") == [(1000.0, "MG"), (125.0, "MG")]
-    assert quantites("100µg/dose")[0] == pytest.approx((0.1, "MG"))
+@pytest.fixture(scope="module")
+def index():
+    from conftest import NOMENCLATURE
+    return IndexNomenclature.depuis(NOMENCLATURE)
 
 
-def test_candidates_rank_dosage_with_unit_conversion(db):
-    hits = candidats(db, ligne("Doliprane", "1g"))
-    assert hits[0].product_id == DOLIPRANE_1000  # « 1g » = 1000MG (forme « COMRPIME » telle que publiée)
+def test_candidates_rank_dosage_with_unit_conversion(index):
+    r = candidats(index, ligne("Doliprane", "1g"))
+    assert r.propositions[0].produits[0].id == DOLIPRANE_1000  # « 1g » = 1000MG (forme « COMRPIME » telle que publiée)
 
 
-def test_illegible_line_has_no_candidates(db):
-    assert candidats(db, ligne("xxx", None, lisibilite="illisible")) == []
+def test_dci_line_proposes_groups_not_brands(index):
+    r = candidats(index, ligne("Omeprazole", "20 mg", unite="gélule"))
+    assert r.propositions[0].type == TypeNom.dci and len(r.propositions[0].produits) > 1
 
 
-def test_choice_outside_list_is_uncertain(db):
-    li = lier(FakeEngine(True, None, choix="p99"), db, ligne("Doliprane", "1g"))
-    assert li.produit_id is None and li.hors_liste
+def test_illegible_line_has_no_candidates(index):
+    assert candidats(index, ligne("xxx", None, lisibilite="illisible")) is None
+
+
+def test_choice_outside_list_is_uncertain(index):
+    li = lier(FakeEngine(True, None, choix="p99"), index, ligne("Doliprane", "1g"))
+    assert li.choisie is None and li.hors_liste
 
 
 def test_end_to_end_scoring(tmp_path, db):

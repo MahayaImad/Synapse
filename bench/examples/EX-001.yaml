@@ -18,7 +18,7 @@ attendu:
   age: 34 ans
   poids: null
   lignes:
-  - produit_id: 24914b95-166d-4232-9f4c-22cae90ddd21
+  - produit_id: 50e89ba8-0e6f-4ca1-ae51-e1ac1be54565
     marque: DOLIPRANE
     dosage: 1000MG
     forme: COMPRIME
@@ -28,7 +28,8 @@ attendu:
       frequence: 3/j
       duree: 5 j
       voie: null
-  - produit_id: 15ea9ae5-c6d6-42b1-8b77-7c96997b6c2b
+    lu: DOLIPRANE 1g comprimé
+  - produit_id: 1a30a74e-8896-4ace-8822-f761f01e4083
     marque: AUGMENTIN
     dosage: 1G/125MG
     forme: null
@@ -38,3 +39,4 @@ attendu:
       frequence: 2/j
       duree: 7 j
       voie: null
+    lu: AUGMENTIN 1g/125mg sachet

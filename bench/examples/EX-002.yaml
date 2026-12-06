@@ -18,7 +18,7 @@ attendu:
   age: 34 ans
   poids: null
   lignes:
-  - produit_id: a510e119-db6e-4aa9-a78c-a0cb3a670f5d
+  - produit_id: ac54986d-0775-4a72-b3b2-b7be59ae12e2
     marque: SMECTA FRAISE
     dosage: 3G/SACHET
     forme: null
@@ -28,10 +28,11 @@ attendu:
       frequence: 3/j
       duree: 3 j
       voie: null
+    lu: SMECTA 3g sachet
     produits_acceptes:
-    - 6e868a35-622b-41af-a71a-d4f5302c3f71
+    - 418de082-0a3a-4d94-baa0-c08c51763f0e
     incertain_accepte: true
-  - produit_id: 9c38ffaf-f71d-49c5-bc4c-8de1de9cc7c3
+  - produit_id: 8d51e53c-341f-4b05-a0e6-75519a8eae14
     marque: VENTOLINE
     dosage: 100µG/DOSE
     forme: AEROSOL
@@ -41,3 +42,4 @@ attendu:
       frequence: si besoin
       duree: null
       voie: null
+    lu: VENTOLINE 100µg aérosol

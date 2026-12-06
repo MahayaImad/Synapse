@@ -18,7 +18,7 @@ attendu:
   age: 34 ans
   poids: null
   lignes:
-  - produit_id: 24914b95-166d-4232-9f4c-22cae90ddd21
+  - produit_id: 50e89ba8-0e6f-4ca1-ae51-e1ac1be54565
     marque: DOLIPRANE
     dosage: 1000MG
     forme: COMPRIME
@@ -28,7 +28,8 @@ attendu:
       frequence: 3/j
       duree: 5 j
       voie: null
-  - produit_id: a510e119-db6e-4aa9-a78c-a0cb3a670f5d
+    lu: Doliprane 1g
+  - produit_id: ac54986d-0775-4a72-b3b2-b7be59ae12e2
     marque: SMECTA FRAISE
     dosage: 3G/SACHET
     forme: null
@@ -38,6 +39,20 @@ attendu:
       frequence: 3/j
       duree: null
       voie: null
+    lu: Smecta
     produits_acceptes:
-    - 6e868a35-622b-41af-a71a-d4f5302c3f71
+    - 418de082-0a3a-4d94-baa0-c08c51763f0e
     incertain_accepte: true
+  - produit_id: null
+    marque: OMEPRAZOLE
+    dosage: 20MG
+    forme: GELULE
+    posologie:
+      dose_par_prise: 1
+      unite: gélule
+      frequence: 1/j
+      duree: null
+      voie: null
+    lu: Omeprazole 20 mg gél
+    ecrit_en: dci
+    code_dci: 10 A 001
