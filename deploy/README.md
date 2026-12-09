@@ -92,6 +92,24 @@ chmod 600 ~/.config/synapse/api.env && sudo systemctl restart synapse-api
 `read -rs` attend la clé sans rien afficher : la coller puis Entrée. Pour désactiver : `SYNAPSE_LLM=off` dans
 `api.env`, puis redémarrer. Le modèle se change avec `SYNAPSE_LLM_MODELE` (défaut `claude-opus-5-5`).
 
+### Conseils au patient (démonstration)
+
+Les conseils sont rédigés **à l'avance**, par lots, par Claude à partir des fiches VIDAL (même clé
+`ANTHROPIC_API_KEY`), vérifiés automatiquement, puis publiés avec le statut « à valider ». Au comptoir, l'API ne fait
+que les lire. Seuls des passages VIDAL partent chez Anthropic. Commencer par 20 groupes pour mesurer durée et coût
+(console Anthropic), puis lancer le reste en tâche de fond ; la commande reprend là où elle s'est arrêtée.
+
+```bash
+cd ~/Synapse && set -a && . ~/.config/synapse/api.env && set +a
+uv run --project backend synapse-admin vidal conseils --fiches ~/synapse-donnees/fiches.sqlite --analyse ~/synapse-donnees/analyse.sqlite --limite 20
+ln -sfn ~/Synapse/nomenclature/vidal/conseils-vidal-261120101.sqlite ~/synapse-donnees/conseils.sqlite
+sudo cp deploy/synapse-api.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl restart synapse-api
+nohup uv run --project backend synapse-admin vidal conseils --fiches ~/synapse-donnees/fiches.sqlite --analyse ~/synapse-donnees/analyse.sqlite > ~/conseils.log 2>&1 &
+```
+
+L'API sert aussi les conseils « à valider » (`SYNAPSE_CONSEILS_NON_VALIDES`, 1 par défaut) ; en version finale, mettre
+`SYNAPSE_CONSEILS_NON_VALIDES=0` dans `api.env` pour ne servir que les conseils validés.
+
 ## 3. Clé d'accès (hors git)
 
 ```bash

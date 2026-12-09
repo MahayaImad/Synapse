@@ -15,6 +15,8 @@ Environment=SYNAPSE_NOMENCLATURE=/home/imad/synapse-donnees/nomenclature.sqlite
 Environment=SYNAPSE_ANALYSE=/home/imad/synapse-donnees/analyse.sqlite
 # Fiches VIDAL par groupe DCI (synapse-admin vidal fiches)
 Environment=SYNAPSE_FICHES=/home/imad/synapse-donnees/fiches.sqlite
+# Conseils au patient (synapse-admin vidal conseils) ; absent : /v1/conseils répond 503
+Environment=SYNAPSE_CONSEILS=/home/imad/synapse-donnees/conseils.sqlite
 # Sélection par Claude : SYNAPSE_LLM=claude et ANTHROPIC_API_KEY dans api.env (désactivée sinon).
 # Recherche par le sens : BGE-M3 servi par Ollama sur cette machine (rien ne sort du serveur).
 # Ollama arrêté ou vecteurs absents : l'API continue en plein texte seul.
