@@ -39,6 +39,10 @@ class DemandeAnalyse(BaseModel):
     produits: list[str] = Field(min_length=2, max_length=30, description="Identifiants de produits de la nomenclature")
 
 
+class DemandeConseils(BaseModel):
+    produits: list[str] = Field(min_length=1, max_length=30, description="Identifiants des produits de l'ordonnance")
+
+
 class DemandeEffets(BaseModel):
     produits: list[str] = Field(min_length=1, max_length=30, description="Identifiants des produits de l'ordonnance")
 
@@ -319,6 +323,52 @@ def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: Selec
                 "mode": r.mode if r else "mots-clés", "incertain": not reponse and not extraits,
                 "medicaments": [{"nom": m.nom, "origine": m.origine, "fiche": any(g in fiches_ for g in m.groupes)}
                                 for m in medicaments],
+                "source": f"© VIDAL, livraison {meta.get('vidal_livraison')} ({meta.get('vidal_date')})",
+                "avertissement": AVERTISSEMENT}
+
+    @app.post("/v1/conseils", dependencies=[Depends(cle)])
+    def conseils(demande: DemandeConseils) -> dict:
+        """Conseils au patient par produit, rédigés à l'avance à partir des fiches VIDAL, avec leurs passages.
+        Démonstration : conseils « à valider » servis (SYNAPSE_CONSEILS_NON_VALIDES), signalés dans la réponse."""
+        if config.conseils is None or not config.conseils.exists():
+            raise HTTPException(status_code=503, detail="conseils non installés sur le serveur")
+        ids = list(dict.fromkeys(demande.produits))
+        a = _lecture(config.analyse)
+        try:
+            connus = {pid: (marque, [int(g) for g in (gr or "").split()]) for pid, marque, gr in a.execute(
+                f"SELECT id, marque, groupes FROM produit WHERE id IN ({','.join('?' * len(ids))})", ids)}
+        finally:
+            a.close()
+        statuts = ("valide", "a_valider") if config.conseils_non_valides else ("valide",)
+        c = _lecture(config.conseils)
+        try:
+            meta = dict(c.execute("SELECT cle, valeur FROM meta"))
+            revises = dict(c.execute("SELECT groupe, revise_le FROM groupe"))
+            produits, a_valider = [], False
+            for pid in ids:
+                if pid not in connus:
+                    continue
+                marque, groupes = connus[pid]
+                vus, liste = set(), []
+                for g in groupes:
+                    for cid, theme, fr, ar, statut in c.execute(
+                            "SELECT id, theme, texte_fr, texte_ar, statut FROM conseil WHERE groupe = ? AND statut IN "
+                            f"({','.join('?' * len(statuts))}) ORDER BY ordre", (g, *statuts)):
+                        if (theme, fr) in vus:
+                            continue
+                        vus.add((theme, fr))
+                        a_valider |= statut != "valide"
+                        sources = [{"groupe": g, "rubrique": r, "contexte": ctx, "texte": tx,
+                                    "citation": citation(g, revises.get(g))}
+                                   for r, ctx, tx in c.execute("SELECT rubrique, contexte, texte FROM conseil_source "
+                                                               "WHERE conseil = ? ORDER BY ordre", (cid,))]
+                        liste.append({"theme": theme, "texte_fr": fr, "texte_ar": ar, "statut": statut,
+                                      "sources": sources})
+                produits.append({"id": pid, "marque": marque, "conseils": liste, "sans_conseil": not liste})
+        finally:
+            c.close()
+        return {"produits": produits, "inconnus": [pid for pid in ids if pid not in connus],
+                "a_valider": a_valider,
                 "source": f"© VIDAL, livraison {meta.get('vidal_livraison')} ({meta.get('vidal_date')})",
                 "avertissement": AVERTISSEMENT}
 

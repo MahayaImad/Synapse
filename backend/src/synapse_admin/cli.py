@@ -251,6 +251,35 @@ def vidal_fiches(ctx: typer.Context,
     typer.echo(f"Fichier des fiches : {sortie}")
 
 
+@vidal_app.command("conseils")
+def vidal_conseils(ctx: typer.Context,
+                   fiches: Path = typer.Option(..., "--fiches", exists=True, dir_okay=False, help="Fichier des fiches (vidal fiches)"),
+                   analyse: Path = typer.Option(..., "--analyse", exists=True, dir_okay=False, help="Fichier d'analyse (vidal publier)"),
+                   sortie: Path = typer.Option(None, "--sortie", help="Fichier des conseils (défaut : <workdir>/vidal/conseils-vidal-<livraison>.sqlite)"),
+                   limite: int = typer.Option(None, "--limite", min=1, help="Nombre de groupes à traiter dans ce lot"),
+                   modele: str = typer.Option("claude-opus-5-5", "--modele", help="Modèle Claude")):
+    """Rédige les conseils au patient par groupe DCI (Claude, clé ANTHROPIC_API_KEY) ; reprend là où il s'est arrêté.
+    Démonstration : conseils publiés « à valider »."""
+    import os
+    import sqlite3
+
+    from . import vidal_conseils as vc
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        _fail("ANTHROPIC_API_KEY absente : la définir dans ce terminal (read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY)")
+    if sortie is None:
+        with sqlite3.connect(f"file:{fiches}?mode=ro", uri=True) as c:
+            livraison = dict(c.execute("SELECT cle, valeur FROM meta")).get("vidal_livraison", "inconnue")
+        sortie = ctx.obj["workdir"] / "vidal" / f"conseils-vidal-{livraison}.sqlite"
+    sortie.parent.mkdir(parents=True, exist_ok=True)
+
+    def progression(n: int, total: int, groupe: int, nb: int) -> None:
+        typer.echo(f"  {n}/{total}   groupe {groupe} : {nb} conseil(s)")
+    r = vc.publier_conseils(fiches, analyse, sortie, vc.Redacteur(vc.client_claude(), modele), limite, progression)
+    typer.echo(f"{r['groupes']} groupe(s) traité(s), {r['conseils']} conseil(s) publiés « à valider », "
+               f"{r['refus']} retiré(s) par la vérification ; {r['deja_faits']} groupe(s) déjà faits")
+    typer.echo(f"Fichier des conseils : {sortie}")
+
+
 @vidal_app.command("vecteurs")
 def vidal_vecteurs(fiches: Path = typer.Option(..., "--fiches", exists=True, dir_okay=False, help="Fichier des fiches (vidal fiches)"),
                    url: str = typer.Option("http://127.0.0.1:11434", "--url", help="Ollama local"),

@@ -97,6 +97,15 @@ _SENSIBLES = re.compile(
 _NEGATION = re.compile(r"\b(pas|aucun|aucune|jamais|sans|non|ni|plus)\b|\bn'")
 
 
+_TERMINAISONS = re.compile(r"(ez|er|ons|ent|ees|ee|es|e)$")
+
+
+def _racines(mot: str) -> tuple[str, ...]:
+    """Racine du terme (7 lettres), et celle du verbe sans sa terminaison : « évitez » s'appuie sur « éviter »."""
+    verbe = _TERMINAISONS.sub("", mot) if " " not in mot else mot
+    return (mot[:7], verbe[:7]) if len(verbe) >= 4 else (mot[:7],)
+
+
 def phrase_refusee(texte: str, cites: list[Trouve], marques: dict[int, list[str]]) -> str | None:
     """Raison du refus si la phrase dit autre chose que les passages qu'elle cite, sinon None."""
     if not texte or len(texte) > MAX_PHRASE:
@@ -114,8 +123,7 @@ def phrase_refusee(texte: str, cites: list[Trouve], marques: dict[int, list[str]
             return f"nombre en lettres : {m}"
     sensibles = [m.group(0) for m in _SENSIBLES.finditer(phrase)]
     for m in sensibles:
-        racine = m.strip()[:7]
-        if racine not in source:
+        if not any(r in source for r in _racines(m.strip())):
             return f"terme absent des passages : {m}"
     if sensibles:
         for neg in _NEGATION.findall(phrase):

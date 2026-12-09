@@ -22,6 +22,8 @@ class Config:
     embedding_seuil: float = 0.5       # similarité cosinus minimale d'un passage retenu par le sens
     llm: str = "off"                   # off | claude : Claude choisit les passages pertinents (clé ANTHROPIC_API_KEY)
     llm_modele: str = "claude-opus-5-5"
+    conseils: Path | None = None       # conseils au patient (synapse-admin vidal conseils), facultatif
+    conseils_non_valides: bool = True  # démonstration : servir aussi les conseils « à valider »
 
 
 def lire_config() -> Config:
@@ -45,4 +47,6 @@ def lire_config() -> Config:
     return Config(Path(os.environ["SYNAPSE_NOMENCLATURE"]), Path(os.environ["SYNAPSE_ANALYSE"]), cles, sans_cle,
                   Path(fiches) if fiches else None, os.environ.get("SYNAPSE_EMBEDDING_URL") or None,
                   os.environ.get("SYNAPSE_EMBEDDING_MODELE") or "bge-m3", seuil, llm,
-                  os.environ.get("SYNAPSE_LLM_MODELE") or "claude-opus-5-5")
+                  os.environ.get("SYNAPSE_LLM_MODELE") or "claude-opus-5-5",
+                  Path(conseils) if (conseils := os.environ.get("SYNAPSE_CONSEILS")) else None,
+                  os.environ.get("SYNAPSE_CONSEILS_NON_VALIDES", "1") != "0")

@@ -1,0 +1,70 @@
+{
+  "demande": {
+    "produits": [
+      "p3",
+      "p11",
+      "p2",
+      "zzz"
+    ]
+  },
+  "reponse": {
+    "produits": [
+      {
+        "id": "p3",
+        "marque": "ZECLAR",
+        "conseils": [
+          {
+            "theme": "prise",
+            "texte_fr": "Prenez ce médicament au cours du repas.",
+            "texte_ar": "تناول هذا الدواء أثناء الوجبة.",
+            "statut": "a_valider",
+            "sources": [
+              {
+                "groupe": 6,
+                "rubrique": "Modalitsdadministrationdutraitement",
+                "contexte": "Modalités d'administration du traitement",
+                "texte": "Administrer au cours du repas",
+                "citation": "© VIDAL — fiche VMP 6, révision du 04/05/2022"
+              }
+            ]
+          }
+        ],
+        "sans_conseil": false
+      },
+      {
+        "id": "p11",
+        "marque": "PARALIQ",
+        "conseils": [
+          {
+            "theme": "prise",
+            "texte_fr": "Prenez ce médicament au cours du repas.",
+            "texte_ar": "تناول هذا الدواء أثناء الوجبة.",
+            "statut": "a_valider",
+            "sources": [
+              {
+                "groupe": 11,
+                "rubrique": "Modalitsdadministrationdutraitement",
+                "contexte": "Modalités d'administration du traitement",
+                "texte": "Administrer au cours du repas",
+                "citation": "© VIDAL — fiche VMP 11, révision du 04/05/2022"
+              }
+            ]
+          }
+        ],
+        "sans_conseil": false
+      },
+      {
+        "id": "p2",
+        "marque": "COUMADINE",
+        "conseils": [],
+        "sans_conseil": true
+      }
+    ],
+    "inconnus": [
+      "zzz"
+    ],
+    "a_valider": true,
+    "source": "© VIDAL, livraison 999 (Novembre 2026)",
+    "avertissement": "Outil d'aide à la dispensation : la décision reste au pharmacien."
+  }
+}
