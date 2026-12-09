@@ -73,6 +73,14 @@ void main() {
     return jsonDecode(texte) as Map<String, Object?>;
   }
 
+  Map<String, Object?> reponseConseils() {
+    var texte = jsonEncode((jsonDecode(File('test/fixtures/api_conseils.json').readAsStringSync()) as Map)['reponse']);
+    for (final (a, b) in [('p3', doliprane), ('p11', amlor), ('p2', amoxil)]) {
+      texte = texte.replaceAll('"$a"', '"$b"');
+    }
+    return jsonDecode(texte) as Map<String, Object?>;
+  }
+
   Map<String, Object?> reponseAxone() =>
       jsonDecode(File('test/fixtures/api_axone.json').readAsStringSync()) as Map<String, Object?>;
 
@@ -100,7 +108,9 @@ void main() {
                       ? reponseAxone()
                       : r.url.path.endsWith('/v1/effets')
                           ? reponseEffets()
-                          : reponse())),
+                          : r.url.path.endsWith('/v1/conseils')
+                              ? reponseConseils()
+                              : reponse())),
                   200),
         )))!;
     final tmp = Directory.systemTemp.createTempSync();
@@ -164,6 +174,12 @@ void main() {
     'effets': (t, v) async {
       await demarrer(t, v, ShellTab.analysis, ordonnance);
       await tap(t, find.text('Effets indésirables'));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await t.pumpAndSettle();
+    },
+    'conseils': (t, v) async {
+      await demarrer(t, v, ShellTab.analysis, ordonnance);
+      await tap(t, find.text('Conseils'));
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       await t.pumpAndSettle();
     },

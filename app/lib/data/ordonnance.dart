@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'analyse.dart';
 import 'api_client.dart';
+import 'conseils.dart';
 import 'effets.dart';
 import 'product.dart';
 
@@ -59,6 +60,41 @@ class EffetsEchec extends EtatEffets {
   final ApiFailure echec;
 }
 
+/// État d'un contenu d'onglet chargé à la demande (conseils) : rien tant que l'onglet n'a pas été ouvert, puis tenu
+/// à jour à chaque changement de l'ordonnance.
+sealed class EtatChargement<T> {
+  const EtatChargement();
+}
+
+class ChargementAttente<T> extends EtatChargement<T> {
+  const ChargementAttente();
+}
+
+class ChargementEnCours<T> extends EtatChargement<T> {
+  const ChargementEnCours();
+}
+
+class ChargementTermine<T> extends EtatChargement<T> {
+  const ChargementTermine(this.resultat);
+
+  final T resultat;
+}
+
+class ChargementEchec<T> extends EtatChargement<T> {
+  const ChargementEchec(this.echec);
+
+  final ApiFailure echec;
+}
+
+class _Suivi<T> {
+  _Suivi(this.charger);
+
+  final Future<T> Function(List<String> ids)? charger;
+  EtatChargement<T> etat = ChargementAttente<T>();
+  int demande = 0;
+  bool suivi = false;
+}
+
 /// Produit retiré, gardé pour « Annuler ».
 class Retrait {
   const Retrait._(this.produit, this.position);
@@ -70,12 +106,17 @@ class Retrait {
 /// Ordonnance en cours, en mémoire seulement : jamais écrite sur le téléphone (aucune donnée patient).
 /// Seuls les identifiants des produits partent vers le serveur ; l'analyse est relancée à chaque changement.
 class Ordonnance extends ChangeNotifier {
-  Ordonnance(this._analyser, {Future<ResultatEffets> Function(List<String> ids)? effets}) : _chargerEffets = effets;
+  Ordonnance(this._analyser,
+      {Future<ResultatEffets> Function(List<String> ids)? effets,
+      Future<ResultatConseils> Function(List<String> ids)? conseils})
+      : _chargerEffets = effets,
+        _conseils = _Suivi(conseils);
 
   static const maximum = 30;
 
   final Future<ResultatAnalyse> Function(List<String> ids) _analyser;
   final Future<ResultatEffets> Function(List<String> ids)? _chargerEffets;
+  final _Suivi<ResultatConseils> _conseils;
   final _produits = <Product>[];
   EtatAnalyse _analyse = const AnalyseInactive();
 
@@ -106,6 +147,51 @@ class Ordonnance extends ChangeNotifier {
   EtatAnalyse get analyse => _analyse;
 
   EtatEffets get effets => _effets;
+
+  EtatChargement<ResultatConseils> get conseils => _conseils.etat;
+
+  /// Onglet des conseils ouvert : les charge s'ils ne sont ni à jour ni en cours, puis les tient à jour.
+  void suivreConseils() => _suivre(_conseils);
+
+  /// Relance le chargement des conseils (bouton « Réessayer »).
+  void rechargerConseils() {
+    _lancerSuivi(_conseils);
+    notifyListeners();
+  }
+
+  void _suivre<T>(_Suivi<T> s) {
+    if (s.charger == null) return;
+    s.suivi = true;
+    if (s.etat is ChargementAttente<T> && _produits.isNotEmpty) {
+      _lancerSuivi(s);
+      notifyListeners();
+    }
+  }
+
+  void _lancerSuivi<T>(_Suivi<T> s) {
+    final n = ++s.demande;
+    final charger = s.charger;
+    if (charger == null || !s.suivi || _produits.isEmpty) {
+      s.etat = ChargementAttente<T>();
+      return;
+    }
+    s.etat = ChargementEnCours<T>();
+    _attendreSuivi(s, n, charger, [for (final p in _produits) p.id]);
+  }
+
+  Future<void> _attendreSuivi<T>(_Suivi<T> s, int n, Future<T> Function(List<String>) charger, List<String> ids) async {
+    EtatChargement<T> etat;
+    try {
+      etat = ChargementTermine<T>(await charger(ids));
+    } on ApiException catch (e) {
+      etat = ChargementEchec<T>(e.failure);
+    } catch (_) {
+      etat = ChargementEchec<T>(ApiFailure.invalidResponse);
+    }
+    if (_ferme || n != s.demande) return;
+    s.etat = etat;
+    notifyListeners();
+  }
 
   /// Onglet des effets ouvert : charge les effets s'ils ne sont ni à jour ni en cours, puis les tient à jour.
   void suivreEffets() {
@@ -160,6 +246,7 @@ class Ordonnance extends ChangeNotifier {
   void _changement() {
     _lancer();
     _lancerEffets();
+    _lancerSuivi(_conseils);
     notifyListeners();
   }
 

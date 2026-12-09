@@ -11,6 +11,7 @@ import '../search/search_screen.dart';
 import '../shell_scope.dart';
 import '../lecture/lecture_screen.dart';
 import '../theme.dart';
+import 'conseils_tab.dart';
 import 'effets_tab.dart';
 import 'fiche_analyse.dart';
 import 'interactions_tab.dart';
@@ -25,7 +26,7 @@ class AnalysisScreen extends StatefulWidget {
 }
 
 class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProviderStateMixin {
-  late final _tabs = TabController(length: 3, vsync: this);
+  late final _tabs = TabController(length: 4, vsync: this);
 
   /// Niveau affiché seul dans la synthèse et le détail (en mémoire).
   final _filtre = ValueNotifier<Niveau?>(null);
@@ -78,14 +79,15 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
             color: theme.colorScheme.surfaceContainerLowest,
             child: TabBar(
               controller: _tabs,
-              // Texte agrandi : onglets défilants plutôt que coupés en plein mot.
-              isScrollable: MediaQuery.textScalerOf(context).scale(14) > 18,
-              tabAlignment: MediaQuery.textScalerOf(context).scale(14) > 18 ? TabAlignment.start : null,
-              labelPadding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+              // Quatre onglets : défilants, chaque libellé sur sa largeur (jamais coupé en plein mot).
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              labelPadding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
               tabs: [
                 _Onglet(l.tabOrdonnance, compteur: _compteurOrdonnance(context, o)),
                 _Onglet(l.tabInteractions, compteur: _compteurInteractions(context, o.analyse)),
                 _Onglet(l.tabEffets),
+                _Onglet(l.tabConseils),
               ],
             ),
           ),
@@ -97,6 +99,9 @@ class _AnalysisScreenState extends State<AnalysisScreen> with SingleTickerProvid
                   onAjouter: () => Navigator.of(context)
                       .push(MaterialPageRoute<void>(builder: (_) => const SearchScreen(addMode: true)))),
               EffetsTab(o,
+                  onAjouter: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => const SearchScreen(addMode: true)))),
+              ConseilsTab(o,
                   onAjouter: () => Navigator.of(context)
                       .push(MaterialPageRoute<void>(builder: (_) => const SearchScreen(addMode: true)))),
             ]),

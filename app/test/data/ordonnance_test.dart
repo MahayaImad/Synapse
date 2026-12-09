@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:synapse/data/analyse.dart';
 import 'package:synapse/data/api_client.dart';
+import 'package:synapse/data/conseils.dart';
 import 'package:synapse/data/effets.dart';
 import 'package:synapse/data/ordonnance.dart';
 import 'package:synapse/data/product.dart';
@@ -254,6 +255,52 @@ void main() {
       o2.suivreEffets();
       expect(o2.effets, isA<EffetsAttente>());
       o2.dispose();
+    });
+  });
+
+  group('conseils', () {
+    late List<(List<String>, Completer<ResultatConseils>)> appels;
+    late Ordonnance oc;
+    ResultatConseils vide(String s) =>
+        ResultatConseils(produits: const [], inconnus: const [], aValider: false, source: s, avertissement: '');
+
+    setUp(() {
+      appels = [];
+      oc = Ordonnance(serveur.call, conseils: (ids) {
+        final c = Completer<ResultatConseils>();
+        appels.add((ids, c));
+        return c.future;
+      });
+    });
+    tearDown(() => oc.dispose());
+
+    test('chargés à l\'ouverture de l\'onglet, puis à chaque changement ; réponse périmée ignorée', () async {
+      oc.ajouter(produit('a'));
+      expect(appels, isEmpty);
+      expect(oc.conseils, isA<ChargementAttente<ResultatConseils>>());
+      oc.suivreConseils();
+      expect(oc.conseils, isA<ChargementEnCours<ResultatConseils>>());
+      oc.suivreConseils();
+      expect(appels, hasLength(1));
+      oc.ajouter(produit('b'));
+      expect(appels.last.$1, ['a', 'b']);
+      appels.last.$2.complete(vide('ab'));
+      await pumpEventQueue();
+      appels.first.$2.complete(vide('a'));
+      await pumpEventQueue();
+      expect((oc.conseils as ChargementTermine<ResultatConseils>).resultat.source, 'ab');
+      oc.vider();
+      expect(oc.conseils, isA<ChargementAttente<ResultatConseils>>());
+    });
+
+    test('échec typé puis « Réessayer »', () async {
+      oc.ajouter(produit('a'));
+      oc.suivreConseils();
+      appels.single.$2.completeError(const ApiException(ApiFailure.server, 'HTTP 503'));
+      await pumpEventQueue();
+      expect((oc.conseils as ChargementEchec<ResultatConseils>).echec, ApiFailure.server);
+      oc.rechargerConseils();
+      expect(oc.conseils, isA<ChargementEnCours<ResultatConseils>>());
     });
   });
 }

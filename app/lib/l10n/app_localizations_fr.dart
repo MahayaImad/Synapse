@@ -1161,4 +1161,76 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lectureDetail => 'Détail technique (à transmettre) :';
+
+  @override
+  String get tabConseils => 'Conseils';
+
+  @override
+  String get conseilsVideTitre => 'Pas encore de conseils à afficher';
+
+  @override
+  String get conseilsVideTexte =>
+      'Ajoutez un médicament à l\'ordonnance pour voir les conseils à donner au patient.';
+
+  @override
+  String get conseilsChargement => 'Recherche des conseils…';
+
+  @override
+  String get conseilsAValider =>
+      'Conseils générés à partir de VIDAL, à valider : vérifiez-les avant de les transmettre au patient.';
+
+  @override
+  String get conseilsLangue => 'Langue des conseils';
+
+  @override
+  String get conseilsFrancais => 'Français';
+
+  @override
+  String get conseilsArabe => 'العربية';
+
+  @override
+  String get conseilsAucun => 'Pas de conseil VIDAL pour ce médicament.';
+
+  @override
+  String conseilsInconnus(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count médicaments inconnus du serveur : sans conseil.',
+      one: '1 médicament inconnu du serveur : sans conseil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String conseilsSource(int n, String rubrique) {
+    return 'Source $n : $rubrique. Ouvrir la fiche VIDAL.';
+  }
+
+  @override
+  String get themePrise => 'Prise';
+
+  @override
+  String get themeInformation => 'Information';
+
+  @override
+  String get themeMesures => 'Mesures';
+
+  @override
+  String get themeAlimentation => 'Alimentation';
+
+  @override
+  String get themeConduite => 'Conduite';
+
+  @override
+  String get themeSoleil => 'Soleil';
+
+  @override
+  String get themeAlerte => 'Signes d\'alerte';
+
+  @override
+  String get themeSurveillance => 'Surveillance';
+
+  @override
+  String get themeGrossesse => 'Grossesse';
 }

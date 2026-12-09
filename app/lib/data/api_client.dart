@@ -8,6 +8,7 @@ import 'analyse.dart';
 import 'api_settings.dart';
 import 'fiche_vidal.dart';
 import 'axone.dart';
+import 'conseils.dart';
 import 'effets.dart';
 
 enum ApiFailure { notConfigured, unreachable, timeout, unauthorized, server, invalidResponse }
@@ -75,6 +76,15 @@ class ApiClient {
       throw ArgumentError.value(produits.length, 'ids', 'de 1 à 30 produits distincts');
     }
     return ResultatEffets.fromJson(await _send('POST', '/v1/effets', body: {'produits': produits}));
+  }
+
+  /// Conseils au patient (VIDAL) de 1 à 30 produits (doublons retirés). Seuls les identifiants partent.
+  Future<ResultatConseils> conseils(List<String> ids) async {
+    final produits = ids.toSet().toList();
+    if (produits.isEmpty || produits.length > 30) {
+      throw ArgumentError.value(produits.length, 'ids', 'de 1 à 30 produits distincts');
+    }
+    return ResultatConseils.fromJson(await _send('POST', '/v1/conseils', body: {'produits': produits}));
   }
 
   /// Un tour de conversation avec Axone : ordonnance en cours (0 à 30 identifiants) et conversation (20 tours au

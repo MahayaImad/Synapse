@@ -1857,6 +1857,126 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Détail technique (à transmettre) :'**
   String get lectureDetail;
+
+  /// No description provided for @tabConseils.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conseils'**
+  String get tabConseils;
+
+  /// No description provided for @conseilsVideTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de conseils à afficher'**
+  String get conseilsVideTitre;
+
+  /// No description provided for @conseilsVideTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez un médicament à l\'ordonnance pour voir les conseils à donner au patient.'**
+  String get conseilsVideTexte;
+
+  /// No description provided for @conseilsChargement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche des conseils…'**
+  String get conseilsChargement;
+
+  /// No description provided for @conseilsAValider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conseils générés à partir de VIDAL, à valider : vérifiez-les avant de les transmettre au patient.'**
+  String get conseilsAValider;
+
+  /// No description provided for @conseilsLangue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue des conseils'**
+  String get conseilsLangue;
+
+  /// No description provided for @conseilsFrancais.
+  ///
+  /// In fr, this message translates to:
+  /// **'Français'**
+  String get conseilsFrancais;
+
+  /// No description provided for @conseilsArabe.
+  ///
+  /// In fr, this message translates to:
+  /// **'العربية'**
+  String get conseilsArabe;
+
+  /// No description provided for @conseilsAucun.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de conseil VIDAL pour ce médicament.'**
+  String get conseilsAucun;
+
+  /// No description provided for @conseilsInconnus.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 médicament inconnu du serveur : sans conseil.} other{{count} médicaments inconnus du serveur : sans conseil.}}'**
+  String conseilsInconnus(int count);
+
+  /// No description provided for @conseilsSource.
+  ///
+  /// In fr, this message translates to:
+  /// **'Source {n} : {rubrique}. Ouvrir la fiche VIDAL.'**
+  String conseilsSource(int n, String rubrique);
+
+  /// No description provided for @themePrise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prise'**
+  String get themePrise;
+
+  /// No description provided for @themeInformation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Information'**
+  String get themeInformation;
+
+  /// No description provided for @themeMesures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mesures'**
+  String get themeMesures;
+
+  /// No description provided for @themeAlimentation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alimentation'**
+  String get themeAlimentation;
+
+  /// No description provided for @themeConduite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conduite'**
+  String get themeConduite;
+
+  /// No description provided for @themeSoleil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soleil'**
+  String get themeSoleil;
+
+  /// No description provided for @themeAlerte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signes d\'alerte'**
+  String get themeAlerte;
+
+  /// No description provided for @themeSurveillance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Surveillance'**
+  String get themeSurveillance;
+
+  /// No description provided for @themeGrossesse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grossesse'**
+  String get themeGrossesse;
 }
 
 class _AppLocalizationsDelegate

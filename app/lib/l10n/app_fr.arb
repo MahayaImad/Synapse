@@ -822,5 +822,42 @@
       }
     }
   },
-  "lectureDetail": "Détail technique (à transmettre) :"
+  "lectureDetail": "Détail technique (à transmettre) :",
+  "tabConseils": "Conseils",
+  "conseilsVideTitre": "Pas encore de conseils à afficher",
+  "conseilsVideTexte": "Ajoutez un médicament à l'ordonnance pour voir les conseils à donner au patient.",
+  "conseilsChargement": "Recherche des conseils…",
+  "conseilsAValider": "Conseils générés à partir de VIDAL, à valider : vérifiez-les avant de les transmettre au patient.",
+  "conseilsLangue": "Langue des conseils",
+  "conseilsFrancais": "Français",
+  "conseilsArabe": "العربية",
+  "conseilsAucun": "Pas de conseil VIDAL pour ce médicament.",
+  "conseilsInconnus": "{count, plural, =1{1 médicament inconnu du serveur : sans conseil.} other{{count} médicaments inconnus du serveur : sans conseil.}}",
+  "@conseilsInconnus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conseilsSource": "Source {n} : {rubrique}. Ouvrir la fiche VIDAL.",
+  "@conseilsSource": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "rubrique": {
+        "type": "String"
+      }
+    }
+  },
+  "themePrise": "Prise",
+  "themeInformation": "Information",
+  "themeMesures": "Mesures",
+  "themeAlimentation": "Alimentation",
+  "themeConduite": "Conduite",
+  "themeSoleil": "Soleil",
+  "themeAlerte": "Signes d'alerte",
+  "themeSurveillance": "Surveillance",
+  "themeGrossesse": "Grossesse"
 }

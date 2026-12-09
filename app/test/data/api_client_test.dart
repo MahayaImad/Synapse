@@ -129,4 +129,17 @@ void main() {
     expect(() => c.effets([]), throwsArgumentError);
     expect(() => c.effets([for (var i = 0; i < 31; i++) 'p$i']), throwsArgumentError);
   });
+
+  test('conseils : identifiants seulement vers /v1/conseils, réponse lue', () async {
+    late http.Request seen;
+    final c = client((r) async {
+      seen = r;
+      return http.Response.bytes(utf8.encode(jsonEncode(jsonDecode(File('test/fixtures/api_conseils.json').readAsStringSync())['reponse'])), 200);
+    });
+    final r = await c.conseils(['p3', 'p3', 'p11']);
+    expect(seen.url.path, '/v1/conseils');
+    expect(jsonDecode(seen.body), {'produits': ['p3', 'p11']});
+    expect(r.produits, isNotEmpty);
+    expect(() => c.conseils([]), throwsArgumentError);
+  });
 }
