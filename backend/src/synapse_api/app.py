@@ -118,8 +118,9 @@ def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: Selec
         # Question : 3 s au plus pour le sens (Ollama occupé, par ex. pendant le calcul des vecteurs), puis mots-clés seuls
         encodeur = EncodeurOllama(config.embedding_url, config.embedding_modele, delai=3)
     if selecteur is None and config.llm == "claude":
-        import anthropic  # clé lue dans ANTHROPIC_API_KEY ; 20 s au plus, puis passages de la recherche seule
         import os
+
+        import anthropic  # clé lue dans ANTHROPIC_API_KEY ; 20 s au plus, puis passages de la recherche seule
         # Toujours api.anthropic.com avec ANTHROPIC_API_KEY (jamais un autre serveur réglé dans l'environnement)
         reglages = {"api_key": os.environ.get("ANTHROPIC_API_KEY"), "auth_token": None,
                     "base_url": "https://api.anthropic.com", "max_retries": 1}
