@@ -30,6 +30,7 @@ THEMES = ("prise", "information", "mesures", "alimentation", "conduite", "soleil
           "grossesse")
 MAX_CONSEILS = 6
 MAX_PASSAGES = 80
+PANNES_AVANT_ARRET = 3
 
 # Rubrique (premier titre du contexte) → thème
 _RUBRIQUES = {
@@ -141,6 +142,7 @@ class Redacteur:
         self.client, self.modele = client, modele
         self.refus = 0      # conseils retirés après réécriture
         self.pannes = 0     # appels à Claude en échec
+        self.derniere_panne = ""   # type et message de la dernière erreur (aucun texte de patient)
 
     def _appel(self, messages: list[dict]) -> list[dict] | None:
         try:
@@ -154,7 +156,8 @@ class Redacteur:
                 fallbacks="default",
             )
         except anthropic.APIError as e:
-            journal.warning("conseils : Claude indisponible (%s)", type(e).__name__)
+            self.derniere_panne = f"{type(e).__name__} : {str(e)[:200]}"
+            journal.warning("conseils : Claude indisponible (%s)", self.derniere_panne)
             return None
         if r.stop_reason != "end_turn":
             journal.warning("conseils : réponse interrompue (%s)", r.stop_reason)
@@ -221,9 +224,15 @@ class Redacteur:
         return gardes
 
 
+API_ANTHROPIC = "https://api.anthropic.com"
+
+
 def client_claude():
-    """Client Anthropic du serveur (clé dans ANTHROPIC_API_KEY) ; 90 s par appel, une nouvelle tentative."""
-    return anthropic.Anthropic(timeout=90.0, max_retries=1)
+    """Client Anthropic du serveur : toujours api.anthropic.com avec ANTHROPIC_API_KEY, même si le terminal branche
+    Claude Code sur un autre serveur (ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN) ; 90 s par appel, un nouvel essai."""
+    import os
+    return anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"], auth_token=None, base_url=API_ANTHROPIC,
+                               timeout=90.0, max_retries=1)
 
 
 # --- Publication -----------------------------------------------------------------------------------------------
@@ -277,13 +286,21 @@ def publier_conseils(fiches: Path, analyse: Path, sortie: Path, redacteur: Redac
         a_faire = [x for x in groupes_a_traiter(fiches, analyse) if x[0] not in faits]
         if limite is not None:
             a_faire = a_faire[:limite]
-        total = 0
+        total = traites = en_panne = de_suite = 0
+        arret = ""
         for n, (g, titre, revise_le) in enumerate(a_faire, 1):
             conseils = redacteur.rediger(passages_conseil(fiches, g), titre)
             if not conseils and redacteur.pannes:
-                # panne : groupe laissé à refaire au prochain lot
+                # panne : groupe laissé à refaire au prochain lot ; trois de suite, on s'arrête
                 redacteur.pannes = 0
+                en_panne += 1
+                de_suite += 1
+                if de_suite >= PANNES_AVANT_ARRET:
+                    arret = redacteur.derniere_panne
+                    break
                 continue
+            de_suite = 0
+            traites += 1
             for ordre, c in enumerate(conseils):
                 cid = o.execute("INSERT INTO conseil (groupe, ordre, theme, texte_fr, texte_ar, statut) "
                                 "VALUES (?,?,?,?,?, 'a_valider')", (g, ordre, c.theme, c.texte_fr, c.texte_ar)).lastrowid
@@ -298,4 +315,7 @@ def publier_conseils(fiches: Path, analyse: Path, sortie: Path, redacteur: Redac
                 progression(n, len(a_faire), g, len(conseils))
     finally:
         o.close()
-    return {"groupes": len(a_faire), "conseils": total, "deja_faits": len(faits), "refus": redacteur.refus}
+    if en_panne and not traites:
+        arret = arret or redacteur.derniere_panne
+    return {"groupes": len(a_faire), "traites": traites, "en_panne": en_panne, "arret": arret, "conseils": total,
+            "deja_faits": len(faits), "refus": redacteur.refus}

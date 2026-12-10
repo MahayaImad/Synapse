@@ -274,10 +274,17 @@ def vidal_conseils(ctx: typer.Context,
 
     def progression(n: int, total: int, groupe: int, nb: int) -> None:
         typer.echo(f"  {n}/{total}   groupe {groupe} : {nb} conseil(s)")
+    for v in ("ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN"):
+        if os.environ.get(v):
+            typer.echo(f"{v} ignorée : les conseils sont rédigés par api.anthropic.com avec ANTHROPIC_API_KEY.")
     r = vc.publier_conseils(fiches, analyse, sortie, vc.Redacteur(vc.client_claude(), modele), limite, progression)
-    typer.echo(f"{r['groupes']} groupe(s) traité(s), {r['conseils']} conseil(s) publiés « à valider », "
-               f"{r['refus']} retiré(s) par la vérification ; {r['deja_faits']} groupe(s) déjà faits")
+    typer.echo(f"{r['traites']} groupe(s) traité(s), {r['conseils']} conseil(s) publiés « à valider », "
+               f"{r['refus']} retiré(s) par la vérification ; {r['en_panne']} en panne (à refaire) ; "
+               f"{r['deja_faits']} groupe(s) déjà faits")
     typer.echo(f"Fichier des conseils : {sortie}")
+    if r["arret"]:
+        _fail(f"Arrêt : Claude ne répond pas ({r['arret']}). Vérifier la clé ANTHROPIC_API_KEY, le crédit et le "
+              f"modèle (--modele), puis relancer : les groupes en panne seront refaits.")
 
 
 @vidal_app.command("vecteurs")

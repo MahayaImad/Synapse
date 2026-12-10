@@ -190,6 +190,7 @@ def test_cli_conseils(tmp_path, fiches, analyse, monkeypatch):
                                  "--sortie", str(sortie), "--limite", "1"])
     assert r.exit_code == 0, r.output
     assert "1 groupe(s) traité(s)" in r.output and "1 conseil(s)" in r.output and str(sortie) in r.output
+    assert "0 en panne" in r.output
 
 
 def test_cli_conseils_sans_cle(tmp_path, fiches, analyse, monkeypatch):
@@ -277,3 +278,23 @@ def test_fixture_app_conseils_identique_a_l_api(api):
     if os.environ.get("SYNAPSE_MAJ_FIXTURES"):
         FIXTURE_APP.write_text(texte, encoding="utf-8")
     assert FIXTURE_APP.read_text(encoding="utf-8") == texte
+
+
+def test_client_toujours_vers_anthropic(monkeypatch):
+    """Les réglages qui branchent Claude Code ailleurs (Ollama…) ne détournent jamais la génération."""
+    import synapse_admin.vidal_conseils as vc
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://localhost:11434")
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "ollama")
+    c = vc.client_claude()
+    assert str(c.base_url).startswith("https://api.anthropic.com") and c.api_key == "sk-ant-test"
+    assert c.auth_token is None
+
+
+def test_pannes_successives_arretent_le_lot(tmp_path, fiches, analyse):
+    panne = anthropic.NotFoundError("modèle introuvable", response=httpx2.Response(404, request=httpx2.Request(
+        "POST", "https://api.anthropic.com/v1/messages")), body=None)
+    r = publier_conseils(fiches, analyse, tmp_path / "c.sqlite", Redacteur(FauxClaude(erreur=panne), "claude-test"))
+    assert r["arret"] and "NotFoundError" in r["arret"]
+    assert r["conseils"] == 0 and r["traites"] == 0 and r["en_panne"] == 2
+    assert sqlite3.connect(tmp_path / "c.sqlite").execute("SELECT count(*) FROM groupe").fetchone()[0] == 0

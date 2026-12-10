@@ -119,10 +119,13 @@ def creer_app(config: Config, encodeur: Encodeur | None = None, selecteur: Selec
         encodeur = EncodeurOllama(config.embedding_url, config.embedding_modele, delai=3)
     if selecteur is None and config.llm == "claude":
         import anthropic  # clé lue dans ANTHROPIC_API_KEY ; 20 s au plus, puis passages de la recherche seule
-        client_llm = anthropic.Anthropic(timeout=20.0, max_retries=1)
-        selecteur = SelecteurClaude(client_llm, config.llm_modele)
+        import os
+        # Toujours api.anthropic.com avec ANTHROPIC_API_KEY (jamais un autre serveur réglé dans l'environnement)
+        reglages = {"api_key": os.environ.get("ANTHROPIC_API_KEY"), "auth_token": None,
+                    "base_url": "https://api.anthropic.com", "max_retries": 1}
+        selecteur = SelecteurClaude(anthropic.Anthropic(timeout=20.0, **reglages), config.llm_modele)
         if axone is None:
-            axone = Axone(anthropic.Anthropic(timeout=30.0, max_retries=1), config.llm_modele)
+            axone = Axone(anthropic.Anthropic(timeout=30.0, **reglages), config.llm_modele)
     # Journal des motifs de refus et des pannes de Claude (jamais le texte des questions) : sortie standard → journald
     j = logging.getLogger("synapse")
     if not j.handlers:
