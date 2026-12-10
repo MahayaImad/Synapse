@@ -7,7 +7,6 @@ import '../api_messages.dart';
 import '../axone/fiche_vidal_screen.dart';
 import '../theme.dart';
 import 'interactions_tab.dart' show marqueDe;
-import 'niveaux.dart' show AvecPied;
 
 /// Onglet Conseils : conseils au patient rédigés à l'avance à partir des fiches VIDAL, par médicament, en français ou
 /// en arabe, chacun renvoyant à ses passages. Démonstration : conseils « à valider », signalés par un bandeau.
@@ -81,9 +80,11 @@ class _ConseilsState extends State<_Conseils> {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
     final r = widget.r;
-    return AvecPied(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
-      pied: _Pied(r),
+    // Une seule liste, la mention VIDAL à la fin (pas de pied fixe) : on atteint toujours le dernier conseil.
+    final bas = MediaQuery.viewPaddingOf(context).bottom;
+    return ListView(
+      key: const Key('conseils-liste'),
+      padding: EdgeInsetsDirectional.fromSTEB(16, 14, 16, 24 + bas),
       children: [
         if (r.aValider) ...[
           DecoratedBox(
@@ -125,6 +126,7 @@ class _ConseilsState extends State<_Conseils> {
           _CarteProduit(p, marque: marqueDe(widget.o, p.id, p.marque), arabe: _arabe),
           const SizedBox(height: 12),
         ],
+        _Pied(r),
       ],
     );
   }
@@ -259,16 +261,10 @@ class _Pied extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(color: s.surfaceContainerLowest, border: Border(top: BorderSide(color: s.outlineVariant))),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 12),
-          child: Text('${r.source} · ${r.avertissement}',
-              textAlign: TextAlign.center, style: theme.textTheme.bodySmall!.copyWith(color: s.onSurfaceVariant)),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 4),
+      child: Text('${r.source} · ${r.avertissement}',
+          textAlign: TextAlign.center, style: theme.textTheme.bodySmall!.copyWith(color: s.onSurfaceVariant)),
     );
   }
 }

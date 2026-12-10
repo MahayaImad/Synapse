@@ -119,7 +119,9 @@ void main() {
     expect(find.text('Prenez ce médicament au cours du repas.'), findsOneWidget);
     expect(find.text('Prise'), findsOneWidget);
     expect(find.text('Signes d\'alerte'), findsOneWidget);
-    await tester.ensureVisible(find.text('Pas de conseil VIDAL pour ce médicament.'));
+    final liste = find.byKey(const Key('conseils-liste'));
+    await tester.scrollUntilVisible(find.textContaining(source), 300,
+        scrollable: find.descendant(of: liste, matching: find.byType(Scrollable)));
     expect(find.text('Pas de conseil VIDAL pour ce médicament.'), findsOneWidget);
     expect(find.textContaining(source), findsOneWidget);
   });
